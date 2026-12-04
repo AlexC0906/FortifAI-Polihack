@@ -1,0 +1,30 @@
+# personal, never shared
+.audit/
+CLAUDE.local.md
+.claude/settings.local.json
+.env
+.env.*
+!.env.example
+
+# dependencies and builds
+node_modules/
+.expo/
+dist/
+build/
+.next/
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# big media: keep in cloud storage, link from docs/social/posts.md or docs/pitch/story.md
+*.mov
+*.mp4
+!docs/pitch/*-backup-demo.mp4
