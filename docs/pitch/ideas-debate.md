@@ -1,5 +1,7 @@
 # 🗳️ Dezbatere: ce construim la PoliHack v.20?
 
+> ✅ **Decis (D-003):** AEGIS ca gateway între agenții AI și uși, plus TRAPDOOR. Varianta finală e în [`idea.md`](idea.md). Documentul de mai jos e doar istoricul dezbaterii.
+
 > **Tema:** *Multilayer cyber defence — security of the digital, AI and physical surface*
 > **Constrângere:** doar software (camera laptopului și o foaie de hârtie sunt OK, fără hardware de construit)
 > **Criteriile juriului:** **50% tehnic · 25% pitch · 12,5% validare · 12,5% piață**

@@ -9,9 +9,9 @@
 | # | Milestone | Date | Done when |
 |---|---|---|---|
 | M1 | Problem locked ✅ | 2026-12-04 | decision logged (D-002), sourced numbers in evidence.md |
-| M2 | Demo script + scope frozen | H+4 (2026-12-04) | brief.md "one flow" filled ✅, critical test passed, docs/pitch/story.md draft v0 |
-| M3 | Brand + core screens | H+12 | brand.md filled, split-screen dashboard designed |
-| M4 | Core flow works end to end | H+20 | someone outside the team runs the printed-sheet attack and sees it blocked |
+| M2 | Demo script + scope frozen | H+3 (2026-12-04) | brief.md "one flow" filled ✅ (D-003), critical loop test passed (≥8/10 injections land on the unprotected agent), story.md draft v0 |
+| M3 | Brand + core screens | H+12 | brand.md filled, split-screen dashboard + "IMPOSTOR IDENTIFICAT" screen designed |
+| M4 | Core flow works end to end | H+20 | someone outside the team runs email → TRAPDOOR → QR scan at camera and sees the impostor screen + timeline |
 | M5 | Feature freeze | H+34 | only bug fixes and polish after this |
 | M6 | Deck + script freeze | H+42 | full run-through under time limit, backup video recorded |
 | M7 | Event pitch | 2026-12-06 | code pushed before deadline, pitched |

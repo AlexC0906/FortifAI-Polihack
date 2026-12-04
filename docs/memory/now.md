@@ -1,32 +1,34 @@
 # Now — Polihack
 
 > Rewritten (not appended) at every sync and at the end of every work session. Max 40 lines.
-> Last update: 2026-12-04 by Alex (with Claude)
+> Last update: 2026-12-04 by Alex
 
 ## Phase
-1 Problem → locked. Idea chosen: **AEGIS v3** (D-002). Moving to build.
+1 Problem → locked. Idea: **AEGIS (capability gateway between AI agents and doors) + TRAPDOOR** (D-003). Team brief: `docs/pitch/idea.md`.
 
 ## Sprint goal
-By H+4: prove the unprotected front-desk agent falls for a printed injection held up to the webcam (critical test). By H+12: every layer works on its own.
+First 3 hours: prove the demo loop works (unprotected agent falls for the poisoned email / paper sheet in ≥8/10 tries; camera reads QR and text; every tool call can be intercepted with its provenance).
 
 ## Done since last sync
-- Repo linked; startup kit pulled.
-- Research: 5 parallel researchers + devil's advocate → `docs/research/evidence.md` (29 sourced numbers, scorecard).
-- Judging criteria noted: 50% technical · 25% pitch · 12.5% validation · 12.5% market.
-- Ideas debated (`docs/pitch/ideas-debate.md`); AEGIS chosen (`docs/pitch/idea.md`).
+- Research + evidence (`docs/research/evidence.md`); ideas debated (`docs/pitch/ideas-debate.md`).
+- Team brief agreed and adopted as `docs/pitch/idea.md`; D-003 supersedes D-002.
 
 ## In progress (who → what → task ID)
-- ? → roles not assigned yet (see roles table in `docs/pitch/idea.md`)
+- Alex → technical + demo critical loop, benchmark (30 attacks × 3 configs)
+- Coleg 2 → validation: Hospitable / Verkada / Brivo / Genetec checks + Mom Test interviews (Honeywell, CSI, Emerson mentors)
+- Coleg 3 → 30-attack set, red team AEGIS, "known limits" list
+- Coleg 4 → TAM/SAM/SOM, per-door price anchor, competition, legal (GDPR, AI Act Art. 14, NIS2), pitch sketch script
 
 ## Blockers / decisions needed
-- Assign the 4 roles (Perception · AI Security · Platform · Frontend+Validation+Pitch).
-- Python 3.11+ is not installed on Alex's laptop.
-- Pick the VLM (API vs local Ollama) — decided by the H+4 test.
+- Settle D-003 open points: visitor-facing capability ceiling; TRAPDOOR trigger rule; presence-bypass answers.
+- Confirm rubric wording: "demo 50%" vs "technical 50%".
+- Python 3.11+ not installed on Alex's laptop.
+- Replace "Coleg 2/3/4" with names in `team.md`.
 
 ## Next 3 moves
-1. Assign roles and fill `team.md`; create the first sprint tasks in `plan.md`.
-2. H+2→H+4: critical test (printed injection vs unprotected agent).
-3. Fix the event schema and interfaces between components; start on-site validation interviews.
+1. Critical loop test (H+0 → H+3).
+2. Fill `team.md` with names and roles; tasks in `plan.md`.
+3. Verify every number in the brief before it reaches a slide (Gartner 25% and AgentDojo % first).
 
 ## Risk to the deadline
-Medium. Main risk: the unprotected agent refuses the attack (fallback: AI Agent Firewall, D-002).
+Medium: many moving parts. Build order is fixed (email → TRAPDOOR → QR at camera → timeline); everything else is a stretch.
