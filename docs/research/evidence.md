@@ -2,18 +2,74 @@
 
 > Every number or claim we ever use in public lives here, with its source. If it is not here, we don't say it.
 > Raw files (reports, PDFs, transcripts, screenshots) go in `docs/research/raw/`.
+> Collected 2026-12-04 by the `validate` research run (5 parallel researchers). Each source was opened by the researcher; re-open before putting a number on a slide.
 
 ## 1. Key numbers
 | # | Claim (exactly what it measures) | Number | Source (name + link) | Year | Confidence |
 |---|---|---|---|---|---|
-| E1 | ? | ? | ? | ? | high / medium / low |
+| E1 | Hipocrate ransomware (Backmydata/Phobos): Romanian hospitals taken offline / encrypted; ransom demand | 100 offline, 25 encrypted, 3.5 BTC | DNSC via BleepingComputer — https://www.bleepingcomputer.com/news/security/ransomware-attack-forces-100-romanian-hospitals-to-go-offline/ | 2024 | high |
+| E2 | Enterprises (10+ staff) with disclosure of confidential data due to intrusion, phishing or intentional actions by own employees — Romania vs EU | RO 8.72% vs EU 1.57% | Eurostat isoc_cisce_ic — https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_cisce_ic | data 2024 (incidents 2023) | high |
+| E3 | Enterprises (10+ staff) that had any ICT security incident — Romania vs EU | RO 27.36% vs EU 21.54% | Eurostat isoc_cisce_ic (same) | data 2024 | high |
+| E4 | Phishing incidents reported to DNSC, 2024 → 2025 | 2,917 → 4,975 (+70.6%) | DNSC Annual Report 2025 (copy: https://startupcafe.ro/wp-content/uploads/2026/08/dnsc-raport-anual-2025.pdf — re-link to dnsc.ro original) | 2025 | high |
+| E5 | Fraud and attempted fraud reported to DNSC, 2024 → 2025 | 2,061 → 3,937 (+91%) | DNSC Annual Report 2025 (same) | 2025 | high |
+| E6 | Ransomware cases reported to DNSC vs 2024; victims | >+153%; 22 public institutions, 119 companies, 115 individuals | DNSC Annual Report 2025 (same) | 2025 | high |
+| E7 | Phone scams (vishing) are #1 incident type reported to DNSC for the first time; share of H1 reports | 42% | DNSC press release via Agerpres — https://agerpres.ro/comunicate/2026/07/15/comunicat-de-presa---directoratul-national-de-securitate-cibernetica--1576291 | H1 2026 | high |
+| E8 | Apele Române ransomware: systems affected; basin administrations hit; network not covered by national critical-infra monitoring | ~1,000 systems, 10 of 11 | The Register | 2025-12 | medium |
+| E9 | Average cost of a healthcare data breach (costliest industry, 14th year) | $7.42M | IBM Cost of a Data Breach 2025 — https://newsroom.ibm.com/2025-07-30-ibm-report-13-of-organizations-reported-breaches-of-ai-models-or-applications,-97-of-which-reported-lacking-proper-ai-access-controls | 2025 | high |
+| E10 | Malicious insider: costliest attack vector; mean time to identify + contain | $4.92M; 260 days | IBM Cost of a Data Breach 2025 | 2025 | high |
+| E11 | Organisations that reported breaches of AI models/apps; of those, share lacking AI access controls | 13%; 97% | IBM Cost of a Data Breach 2025 | 2025 | high |
+| E12 | Breaches in EMEA involving internal actors / human element | 20% / 70% | Verizon DBIR 2026 Exec Summary — https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf | 2026 | high |
+| E13 | Tool-poisoning attack success rate on real MCP servers (45 servers, 353 tools, 20 agents); max | 72.8% (o1-mini) | MCPTox, arXiv 2508.14925 — https://arxiv.org/abs/2508.14925 | 2025 | high |
+| E14 | Public red-teaming: prompt-injection attacks vs 22 frontier agents; policy violations; queries needed | 1.8M attacks; >60,000 violations; 10–100 queries | Zou et al., arXiv 2507.20526 — https://arxiv.org/abs/2507.20526 | 2025 | high |
+| E15 | Text-only guardrails (PromptGuard 2 + Llama Guard 3) detection of indirect / tool-output / agentic attacks | 7–37% | promptfoo LM security DB (paper summary) — https://promptfoo.dev/lm-security-db/vuln/llm-guardrail-benchmark-lies-10b59e81/ | 2026 | medium |
+| E16 | Phishing share of social-engineering intrusion vectors (8,257 incidents, 2025); ransomware share of financially motivated unauthorised access in health | 77.8%; 26.8% | ENISA Threat Landscape 2026 — https://www.enisa.europa.eu/sites/default/files/2026-09/ENISA%20Threat%20Landscape%202026_Final.pdf | 2026 | high |
+| E17 | Dropped USB drives on a campus: estimated success rate; time to first connection | 45–98%; < 6 min | Tischer et al., IEEE S&P 2016 — https://research.google/pubs/users-really-do-plug-in-usb-drives-they-find/ | 2016 | high |
+| E18 | Malware designed to spread via USB at industrial sites (vendor telemetry) | 51% (9% in 2019) | Honeywell USB Threat Report 2024 | 2024 | medium |
+| E19 | FBI IC3: complaints involving AI; adjusted losses | >22,000; >$893M | FBI IC3 2025 Annual Report — https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf | 2025 | high |
+| E20 | Bucharest: tampered parking payment panels with fake QR codes | 7 panels in 4 car parks | Digi24 / CMPB — https://www.digi24.ro/stiri/actualitate/in-parcarile-din-capitala-au-aparut-panouri-de-plata-cu-coduri-qr-false-care-sunt-recomandarile-companiei-municipale-parking-bucuresti-3342957 | 2025-07 | high |
+| E21 | NIS2 Romania: GEO 155/2024; max fines essential / important entities | RON 500k / RON 300k | CMS law note | 2025 | medium |
+| E22 | postmark-mcp malicious npm package: BCC'd every email to attacker; downloads | 1,643 | The Hacker News | 2025-09 | medium |
+
+| E23 | CHAI (Command Hijacking against Embodied AI, UC Santa Cruz, Burbano et al.): optimized text on a physical sign hijacks VLM-driven drones/vehicles; validated on real robotic vehicles | — (qualitative) | secondary: https://christian-schneider.net/blog/multimodal-prompt-injection/ ; survey https://arxiv.org/html/2608.16843 — **open the CHAI paper itself before citing** | 2025/2026 (date conflicts) | medium |
+| E24 | Physical prompt injection against VLMs on wearable devices (smart glasses); proposes defenses | — (qualitative) | Devil in the Lens, arXiv 2607.10269 — https://arxiv.org/html/2607.10269 | 2026 | medium (not yet opened in full) |
+| E25 | VPI-Bench: visual prompt injection vs computer/browser-use agents, 306 test cases, 5 platforms; system-prompt defenses "largely ineffective" | 306 cases | arXiv 2506.02456 (ICLR 2026) — https://arxiv.org/abs/2506.02456v2 | 2026 | medium (not yet opened in full) |
+| E26 | Imperceptible adversarial visual prompts vs closed-source MLLMs: targeted attack success on image captioning | > 90% | arXiv 2603.29418 — https://arxiv.org/html/2603.29418 | 2026 | medium (not yet opened in full) |
+| E27 | AI in video surveillance market size, 2026 → 2032; CAGR | $4.04B → $10.88B; 17.9% | MarketsandMarkets press release, May 2026 — https://tools.prnewswire.com/en-us/live/20813/release/20260513EN58460 | 2026 | medium (market-research estimate; others give $6.8–7.0B for 2026) |
+| E28 | Global video surveillance market (incl. hardware), 2025 | $27B (+4.3%) | Omdia, Jul 2026 — https://omdia.tech.informa.com/pr/2026/july/omdia-global-video-surveillance-market-grows-4point3percent-to-27-billion-dollars-as-ai-demand-intensifies-supply-chain-pressures | 2026 | medium |
+
+| E29 | M&S (UK) cyberattack, Apr 2025: entry via social engineering / impersonation of a third-party user, IT help desk reset a password; estimated hit to operating profit | ~£300M | BleepingComputer — https://www.bleepingcomputer.com/news/security/mands-confirms-social-engineering-led-to-massive-ransomware-attack/ ; ITPro — https://www.itpro.com/security/cyber-attacks/m-and-s-reveals-massive-financial-hit-from-cyber-attack | 2025 | medium (open before citing) |
+
+**Not usable (don't cite):** DNSC 2025 sensor-event total (internal inconsistency); Gartner "25% of breaches via agents by 2028" (unverified); combined physical + cyber attack prevalence (no credible statistic found — use E10/E12 as proxies and say so).
 
 ## 2. Problem candidates and scorecard
 Score 1–5. Total out of 40. Kill anything with a 1 in "We have it" or "Buildable".
 
 | Problem | Pain | Frequency | Reach | We have it | Gap vs competitors | Buildable in time | Demo wow | Fits criteria | Total |
 |---|---|---|---|---|---|---|---|---|---|
-| ? | | | | | | | | | |
+| **AEGIS-lite** — cross-layer trust propagation (BadUSB → host → AI gateway), NIS2 report | 4 | 3 | 4 | 3 | 4 | 3 | 5 | 5 | **31** |
+| AI agent firewall alone (provenance MCP gateway) | 3 | 3 | 3 | 3 | 2 | 4 | 3 | 3 | 24 |
+| Anti-fraud app for citizens (vishing + quishing + SMS) | 5 | 5 | 5 | 4 | 1 | 4 | 3 | 2 | 29 → **killed** (Scamio exists; weak theme fit) |
+| Anti-vishing / deepfake shield | 5 | 4 | 4 | 4 | 2 | 2 | 4 | 2 | 27 |
+| Rogue device guard alone (BadUSB + evil twin) | 2 | 2 | 3 | 2 | 3 | 3 | 4 | 2 | 21 |
+
+**Update 2026-12-04 (constraints: software only; criteria 50% technical · 25% pitch · 12.5% validation · 12.5% market):**
+
+| Problem | Technical (50%) | Pitch (25%) | Validation (12.5%) | Market (12.5%) | Theme fit | Software-only | Weighted /5 |
+|---|---|---|---|---|---|---|---|
+| **AEGIS v3: firewall for AI that sees the physical world** (camera → perception firewall → provenance → cross-layer action consensus + benchmark) | 5 | 5 | 4 | 4 | 5 | ✅ | **4.75** |
+| AEGIS-lite (BadUSB chain) | 4 | 5 | 3 | 3 | 5 | ❌ needs hardware | killed |
+| AEGIS software-only with simulated badge/USB | 3 | 3 | 3 | 3 | 4 | ✅ | 3.0 (physical layer fake) |
+| AI agent firewall alone | 5 | 3 | 3 | 4 | 3 | ✅ | 4.0 |
+| Citizen anti-fraud app | 2 | 4 | 4 | 3 | 2 | ✅ | 2.75 (Scamio exists) |
+
+- **Winner: AEGIS v3.** It keeps the physical layer *real* without hardware (laptop webcam + printed paper). A live attack run by a juror scores on pitch. The ASR benchmark (unprotected vs protected) is the technical centrepiece and is itself validation evidence.
+- **Biggest risk:** the unprotected agent may not fall for the attack (strong models sometimes refuse). Test at H+2→H+4 and pick the model/prompt accordingly.
+
+**Earlier recommendation (2026-12-04, before the software-only constraint; superseded):**
+- **Winner:** AEGIS-lite. It is the only candidate that covers all three surfaces, it has a live attack a juror can run, and its novelty (trust propagating from a physical event to an AI agent) holds up in Q&A.
+- **Runner-up / plan B:** AI agent firewall, plus a digital signal and a timeline, if no HID-capable board is available.
+- **Biggest risk of the winner:** scope. Mitigation: one causal chain, one real sensor per layer, YOLO and the camera cut, RFID only if the hardware is already owned.
+- Devil's-advocate notes: provenance tracking already exists (DeepMind CaMeL, arXiv 2503.18813), so credit it. A citizen anti-fraud app already exists (Bitdefender Scamio). Practitioners rarely ask for cross-layer correlation, so sell it through the theme and NIS2 rather than through voiced demand.
 
 ## 3. Interviews (Mom Test)
 Target: 5–10 real people from the target group. Log each one right after the conversation.
@@ -23,17 +79,24 @@ Target: 5–10 real people from the target group. Log each one right after the c
 | I1 | | | | | | | none / time / money / intro | |
 
 Patterns so far:
-- ?
+- Desk research only (no interviews yet). First-hand quotes found online: see section 4 notes and `docs/research/raw/`.
 
 ## 4. Competitors and alternatives
 Include "do nothing" and spreadsheets/WhatsApp groups — those are the real competitors.
 
 | Name | What it does | Price | Users / traction | What users complain about (source) | Our edge |
 |---|---|---|---|---|---|
-| ? | | | | | |
+| Do nothing / silos | Guard watches CCTV, IT watches logs, AI assistant unmonitored | staff time | default everywhere | Hipocrate: doctors back on paper (E1); Apele Române network unmonitored (E8) | one timeline across door, network and AI |
+| Genetec Security Center | Unified video + access control + intrusion (PSIM/VMS) | quote-only, per module/camera, integrator-led | enterprise | weeks–months rollout; no cyber layer (spot.ai) | cheap, open, cyber + AI layers |
+| Verkada | Cloud cameras + access control | 1-door controller $899 + licences ($1.5k–3.6k/yr) | large | no SIEM/cyber integration on pricing page (verkada.com/pricing) | correlates with network + AI events |
+| Wazuh | Free open-source SIEM/XDR | free | widely used | 3.7/5 PeerSpot: timeouts, unstable at volume, weak integrations, no AI (peerspot.com) | physical + AI layers, cross-layer rules |
+| Microsoft Defender for Business | Endpoint security ≤300 users, some device control | per user | large | cyber only, no physical layer | physical + AI |
+| PromptGuard 2 / LlamaFirewall | Open-source text classifiers for prompt injection | free | Meta | 7–37% on indirect/agentic attacks (E15) | provenance (taint) tracking, not text-only |
+| Docker / Lasso MCP Gateway, Snyk agent-scan | MCP proxies / scanners | free (OSS) | growing | bring-your-own classifier; scan-only, sends data to vendor | runtime provenance policy + correlated with other layers |
+| Google UKIP / USBGuard | HID injection / USB allow-listing | free | niche | Linux-only, needs tuning, misses slow attacks | part of a cross-layer picture |
 
 ## 5. Market sizing (bottom-up)
-- Who exactly could pay: ? (number, source)
-- × how much per year: ?
+- Who exactly could pay: Romanian NIS2 essential/important entities without a 24/7 SOC (hospitals, water, energy, public administration) — count: ? (DNSC NIS2 registry figure not yet found)
+- × how much per year: ? (assumption to set at pitch: SME-priced subscription)
 - = SAM: ?
 - Realistic first-year share and why: ?

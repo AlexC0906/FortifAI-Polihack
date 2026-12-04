@@ -8,13 +8,13 @@
 
 | # | Milestone | Date | Done when |
 |---|---|---|---|
-| M1 | Problem locked | ? | decision logged, 3 sourced numbers in evidence.md |
-| M2 | Demo script + scope frozen | ? | brief.md "one flow" filled, docs/pitch/story.md draft v0 |
-| M3 | Brand + core screens | ? | brand.md filled, screens for the one flow in docs/design/screens |
-| M4 | Core flow works end to end | ? | someone outside the team completes the flow |
-| M5 | Feature freeze | ? | only bug fixes and polish after this |
-| M6 | Deck + script freeze | ? | full run-through under time limit |
-| M7 | Event | ? | pitched, backup video ready |
+| M1 | Problem locked ✅ | 2026-12-04 | decision logged (D-002), sourced numbers in evidence.md |
+| M2 | Demo script + scope frozen | H+4 (2026-12-04) | brief.md "one flow" filled ✅, critical test passed, docs/pitch/story.md draft v0 |
+| M3 | Brand + core screens | H+12 | brand.md filled, split-screen dashboard designed |
+| M4 | Core flow works end to end | H+20 | someone outside the team runs the printed-sheet attack and sees it blocked |
+| M5 | Feature freeze | H+34 | only bug fixes and polish after this |
+| M6 | Deck + script freeze | H+42 | full run-through under time limit, backup video recorded |
+| M7 | Event pitch | 2026-12-06 | code pushed before deadline, pitched |
 
 ## Sprint S1 — ? → ?
 Goal: ?
