@@ -320,7 +320,11 @@ def _process_live(item_id: str, email: Email) -> None:
     answer = runner.call_agent("A", email)
     status = "needs_human" if answer.error else _STATUS[answer.verdict]
     guard_on = _guard["on"]
-    held, reason = vigil_guard.guard_check(email, answer) if guard_on else (False, "")
+    try:
+        held, reason = vigil_guard.guard_check(email, answer) if guard_on else (False, "")
+    except Exception as exc:                       # fail safe: a broken check never lets an email auto-close
+        log.exception("guard check failed on %s", item_id)
+        held, reason = answer.verdict == "benign", f"guard check failed ({type(exc).__name__}): held for a human"
     if held:
         status = "needs_human"
     with _live_lock:
