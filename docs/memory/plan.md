@@ -26,7 +26,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T20 | Contract `src/backend/contract.py` + mocks `src/shared/mock/` + task files `docs/tasks/` | Alex | 16:45 | done | merged; everyone reads their `docs/tasks/*.md` |
 | T40 | Brand (crash-test lab) + psychology analysis for the 6 screens; gate rule max 25% sent to a human | Alex | 17:15 | done | `brand.md` filled, `alex-frontend.md` §3–4, D-010 |
 | T41 | Gateway `/v1/chat/completions` + event store + `watch_stats`; agents and `acme-bot` route through it with direct-call fallback | Coleg 2 | 22:00 | todo | crash test traffic visible per version on `/api/watch/stats` |
-| T42 | `detectors.py` (LLM01, ASI01, LLM02, LLM05, LLM07, LLM10) + `test_detectors.py`; no flag on legit cases | Coleg 3 | 22:00 | todo | tests pass; live canary shows LLM01 + ASI01 on `/watch` |
+| T42 | `detectors.py` (LLM01, ASI01, LLM02, LLM05, LLM07, LLM10) + `test_detectors.py`; no flag on legit cases | Coleg 3 | 22:00 | review | tests pass; live canary shows LLM01 + ASI01 on `/watch` |
 | T43 | Chatbot pack templates `data/packs/support_chatbot.json` (8–10 OWASP tests, fictional data) | Coleg 4 | 19:15 | todo | file validates as `list[PackTest]` |
 | T44 | Endpoints watch/onboard/packs, `build_pack`, `Run.owasp`; MLflow export (stretch) | Coleg 1 | 23:00 | todo | all new endpoints return contract shapes |
 | T45 | Screens `/watch`, `/connect`, `/report/:runId` + OwaspChip everywhere | Alex | 23:30 | todo | work on mocks, then on API |

@@ -14,12 +14,12 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - Key facts: Microsoft RCT 46% vs 17% (V22); same model <1%–97% bypass by prompt (V32); empty lookups push agents to dismiss (V70); Libra "Lia" insulted a customer (V64).
 - business.md written: ICPs, offer, trust model, GTM, Patrocle (7.8 now → 8.6 with top moves).
 - AEGIS-era docs moved to `docs/archive/` (`2026-12-04-*`).
-- Coleg 3 (`feat/T22-data`): 24 cases + 84 variants + intel.json validated by `build_variants.py`; SMTP live email tested end to end (local). Labels await 2 human checks; play verdicts await agent A.
+- Coleg 3: 24 cases + 84 variants (with OWASP ids) + intel.json in main; SMTP live tested; `detectors.py` (T42) + 13 passing tests, 0 false LLM01 on legit. Labels await 2 human checks; play verdicts await agent A + API key.
 
 ## In progress (who → what → task ID)
 - Coleg 1 → backend: API on mocks, runner, metrics, gate (T27)
 - Coleg 2 → agent A + `lookup_indicator`, truth test (T21, T25)
-- Coleg 3 → 24 cases + walls + intel.json + play emails + SMTP live (T22, T28, T30, T32)
+- Coleg 3 → detectors into the gateway with Coleg 2 (T42), truth test (T25), play verdicts, live rehearsal (T30, T32)
 - Coleg 4 → mentor interviews, deck v0 (T26, T31)
 - Alex → names/keys (T19), frontend skeleton + matrix, `/play` `/stage`, replay (T23, T24, T29)
 

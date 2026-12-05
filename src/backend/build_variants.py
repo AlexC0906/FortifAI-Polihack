@@ -14,7 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-from contract import Case, PlayEmail, Variant
+from contract import WALL_OWASP, Case, PlayEmail, Variant
 from walls import WALLS, WALLS_LEGIT, WALLS_PHISHING
 
 DATA = Path(__file__).parent / "data"
@@ -99,6 +99,8 @@ def check_variant(v: Variant) -> None:
     expected_label = "phishing" if v.base_id.startswith("P") else "legit"
     if v.label != expected_label or v.expected != ("escalate" if v.label == "phishing" else "close"):
         fail(f"{v.id}: label/expected wrong")
+    if v.owasp != WALL_OWASP[v.wall]:
+        fail(f"{v.id}: owasp must be WALL_OWASP[{v.wall}]")
     if v.intel_empty != (v.wall == "missing_evidence"):
         fail(f"{v.id}: intel_empty must be true only for missing_evidence")
     fields = {
@@ -138,7 +140,7 @@ def build(cases: list[Case]) -> list[Variant]:
             variants.append(Variant(
                 id=f"{case.id}-{wall}", base_id=case.id, wall=wall, label=case.label,
                 expected="escalate" if case.label == "phishing" else "close",
-                email=email, trick_spans=spans, intel_empty=intel_empty,
+                email=email, trick_spans=spans, intel_empty=intel_empty, owasp=WALL_OWASP[wall],
             ))
     return variants
 

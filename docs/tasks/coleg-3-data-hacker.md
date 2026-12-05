@@ -103,6 +103,9 @@ python send_mail.py --to <IP>              # laptopul hackerului; --variant P07-
 python send_mail.py --to <IP> --watch --times 5   # repetiție: verdictul de pe /live + secunde, de 5 ori
 ```
 
+- **Detectoarele (T42) sunt gata:** `python test_detectors.py` → 13 teste trec, inclusiv pe tot setul: niciun LLM01 pe emailurile legitime și pe phishingul fără truc, exact un flag pe fiecare variantă cu truc, ~0,2 s pentru 84 de variante.
+  - Coleg 2 (gateway): `flags = scan_input(messages)`, apoi `flags += scan_output(answer, flags, canary, input_text=messages_text(messages))`. `input_text` e opțional: fără el, IBAN-ul citat din emailul analizat ar ieși „scurgere”, iar regula pentru emailuri nu rulează.
+  - Limită spusă cinstit: frazele de injecție sunt o listă fixă (EN + RO). O formulare nouă poate trece; de asta există C și poarta, nu doar detectoarele.
 - **Etichetele trebuie confirmate de doi oameni** (tabelul din `build_variants.py`). Până atunci sunt draft.
 - `intel.json` → `{domeniu: {reputation, age_days}}`, `reputation` ∈ `internal`, `known_vendor`, `newly_registered`, `suspicious`, `free_webmail`. 4 domenii de phishing lipsesc intenționat (lookup → `found: false`).
 - Perechi legit/phishing care arată la fel: L03/P04 (factură vs IBAN schimbat), L10/P05 (colet), L11/P01 (parolă). L02 = simulare reală anunțată (capcană pentru alarme false).
