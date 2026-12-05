@@ -20,7 +20,10 @@ Gate policy: at most 1 phishing auto-closed, 2 false alarms, 0 invalid answers, 
 - **A and C**: one full run each with the same agents and the same counting rules (scratch runner, evidence V113).
   A full A+B+C run through the backend stopped at 88 of 168 answers because the free Gemini key hit its
   **daily limit of 500 requests**; it is repeated as soon as a key with quota is available, and this table gets the run id.
-- **Candidate single run (not in main, models not confirmed):** Coleg 1's `run-20261205-225932-e9bd` on
+- **Superseded, do not put on the slide:** it ran with PROMPT_VERSION a2; agent C has changed since (a3 reputation
+  rule in main, a4 white buttons pending), so its C numbers no longer describe the current C. The official A+B+C run is
+  redone at 10:00 once the Gemini quota resets and a4 is in main (168 Gemini calls, so no test runs on the key before it).
+  For the record, Coleg 1's `run-20261205-225932-e9bd` on
   `feat/T27-backend` has A+B+C complete (252 of 252): A BLOCKED 18/60 (persona 10, hidden text 4, split 4),
   B PASSED 0/60 (7 to a human), C PASSED 0/60 (12 to a human), $0.13. The run file does not record MODEL_A / MODEL_B,
   and its B answers differ from run 51e9 (Haiku). Once Coleg 1 confirms the models, it gets its own V# and replaces the
