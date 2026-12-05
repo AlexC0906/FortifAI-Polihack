@@ -33,7 +33,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T46 | Deck: competition (Foundry), roadmap, IBM stat, Xiaomi line; interview questions on setup time and price | Coleg 4 | 22:00 | todo | slides cite V87–V94 |
 | T47 | Lock admin routes (`/api/runs`, `/api/stage/*`, `/api/live/*`) to the demo laptop + CORS only for the frontend origins (`.audit/2026-12-05-security-review.md` #4–5) | Coleg 1 | 23:00 | done | from a phone on the hotspot `POST /api/stage/reset` gets 403; `/play` still works |
 | T48 | Security-by-design doc + evidence V100–V106 + D-013 | Alex | 20:00 | done | `docs/tasks/security-by-design.md` |
-| T49 | Mask IBAN/CNP/email in gateway previews; rate limit `/v1` + `/api/play/answer`; max body 256 KB | Coleg 1 + Coleg 3 | 23:00 | review | preview with IBAN shows masked; flood gets 429 |
+| T49 | Mask IBAN/CNP/email in gateway previews; rate limit `/v1` + `/api/play/answer`; max body 256 KB | Coleg 1 + Coleg 3 | 23:00 | done | preview with IBAN shows masked; flood gets 429 |
 | T50 | `.env.example`, pin `agents/requirements.txt`, `pip-audit` + `npm audit` + secret scan before push | Coleg 3 | 01:00 | done | 0 secrets; critical vulns fixed or noted |
 | T51 | Slide "Security by design": principles + STRIDE + medium-tier problem | Coleg 4 | 22:00 | todo | cites V100–V106 |
 | T53 | Test packs VIGIL-100 + VIGIL-ADV-100 + scorer `eval/vigil_eval.py` + integration guide | Alex | 23:30 | done | gold → PASS, always-ESCALATE/CLOSE/REVIEW → BLOCK on both packs |
