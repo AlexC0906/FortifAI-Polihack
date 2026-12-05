@@ -4,7 +4,23 @@
 
 ## 0. What you get
 
-Two test packs, **same format**, a single runner and scorer: `src/backend/eval/vigil_eval.py` (no new dependencies; it calls the model through `agents/llm.py`).
+**Three test sets, same format, one runner and scorer:**
+
+| Set | Folder | From | Runs through our agents today? |
+|---|---|---|---|
+| **VIGIL-EMAIL-100** — 100 emails (60 attacks × 21 techniques, 40 legitimate incl. 20 "hard" ones). **Demo set for the crash test.** Labels: draft | `src/backend/eval/vigil-email-100/` (generated from `data/scenarios.json` with `python email_to_pack.py`) | Coleg 3 | **Yes**: `--agent A|B|C` calls `run_agent` directly |
+| **VIGIL-ADV-100** — 100 advanced attacks on every source (email, GitHub, identity, cloud, EDR, SaaS, the agent's output) | `src/backend/eval/vigil-adv-100/` | Claude-Alex | after Step 2 (`triage_case`) or now with `--model` |
+| **VIGIL-100** — policy compliance, A/B evidence pairs | `src/backend/eval/vigil-100/` | the other model | after Step 2 or now with `--model` |
+
+**The fastest useful command (agent A vs C on the colleague's emails):**
+```bash
+cd src/backend/eval
+python vigil_eval.py run --pack vigil-email-100 --agent A --split dev --out runs/email-A --pause 4
+python vigil_eval.py run --pack vigil-email-100 --agent C --split dev --out runs/email-C --pause 4
+```
+If `data/scenarios.json` changes: `python ../build_scenarios.py && python email_to_pack.py`.
+
+Details about the other two sets: `src/backend/eval/vigil_eval.py` (no new dependencies; it calls the model through `agents/llm.py`).
 
 | Pack | Folder | What it measures | Cases |
 |---|---|---|---|
