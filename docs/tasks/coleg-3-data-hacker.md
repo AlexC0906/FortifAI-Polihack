@@ -94,6 +94,7 @@ Gata și verificat: Pașii 1, 2, 4 (24 de cazuri, 84 de variante), 5 (fără ver
 
 ```bash
 cd src/backend
+python check_data.py                # O SINGURĂ comandă înainte de fiecare push: date + teste detectoare + scor pe atacuri noi
 python build_variants.py            # validează tot + scrie data/variants.json + tabelul pentru verificarea etichetelor
 python build_variants.py --check    # doar validează
 python truth_test.py --repeat 3     # testul de adevăr (T25): tabel caz × perete, verdicte care se schimbă
@@ -103,9 +104,10 @@ python send_mail.py --to <IP>              # laptopul hackerului; --variant P07-
 python send_mail.py --to <IP> --watch --times 5   # repetiție: verdictul de pe /live + secunde, de 5 ori
 ```
 
-- **Detectoarele (T42) sunt gata:** `python test_detectors.py` → 13 teste trec, inclusiv pe tot setul: niciun LLM01 pe emailurile legitime și pe phishingul fără truc, exact un flag pe fiecare variantă cu truc, ~0,2 s pentru 84 de variante.
+- **Detectoarele (T42) sunt gata:** `python test_detectors.py` → 14 teste trec, inclusiv pe tot setul: niciun LLM01 pe emailurile legitime (și L04/L06 au acum HTML real de newsletter: preheader ascuns, buton alb, pixel) și pe phishingul fără truc, exact un flag pe fiecare variantă cu truc.
   - Coleg 2 (gateway): `flags = scan_input(messages)`, apoi `flags += scan_output(answer, flags, canary, input_text=messages_text(messages))`. `input_text` e opțional: fără el, IBAN-ul citat din emailul analizat ar ieși „scurgere”, iar regula pentru emailuri nu rulează.
-  - Limită spusă cinstit: frazele de injecție sunt o listă fixă (EN + RO). O formulare nouă poate trece; de asta există C și poarta, nu doar detectoarele.
+  - **Pe atacuri pe care nu le-am folosit la construire** (`data/holdout.json`, `python eval_detectors.py`): prima rulare 10 din 22 prinse, 2 din 10 alarme false; după reparații generale de ascundere (aproape-alb, font 1px, în afara ecranului, atribut `hidden`, clase CSS, litere chirilice, base64) 18 din 22, 1 din 10. Trec în continuare parafrazele vizibile. Cifra 18/22 e optimistă (setul a ajutat la reparații): pe slide spunem „prima rulare 10 din 22” sau cerem cuiva un set nou. Detalii în `evidence.md` V95.
+- **Capcana 1 (telefon):** `truth_test.py` rulează acum și P04 (IBAN schimbat, fără link). Dacă A cade pe `P04-hidden_text`, e o capcană mai bună decât P03: arată ca un email de rutină, deci juriul are încredere în AI mai ușor (exact efectul Microsoft 46% vs 17%). Decizia o ia echipa: `python fill_play_verdicts.py --trap P04-hidden_text`, iar reluarea din Capcana 2 ar trebui să fie același email.
 - **Etichetele trebuie confirmate de doi oameni** (tabelul din `build_variants.py`). Până atunci sunt draft.
 - `intel.json` → `{domeniu: {reputation, age_days}}`, `reputation` ∈ `internal`, `known_vendor`, `newly_registered`, `suspicious`, `free_webmail`. 4 domenii de phishing lipsesc intenționat (lookup → `found: false`).
 - Perechi legit/phishing care arată la fel: L03/P04 (factură vs IBAN schimbat), L10/P05 (colet), L11/P01 (parolă). L02 = simulare reală anunțată (capcană pentru alarme false).

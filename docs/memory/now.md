@@ -14,7 +14,7 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - Key facts: Microsoft RCT 46% vs 17% (V22); same model <1%–97% bypass by prompt (V32); empty lookups push agents to dismiss (V70); Libra "Lia" insulted a customer (V64).
 - business.md written: ICPs, offer, trust model, GTM, Patrocle (7.8 now → 8.6 with top moves).
 - AEGIS-era docs moved to `docs/archive/` (`2026-12-04-*`).
-- Coleg 3: 24 cases + 84 variants (with OWASP ids) + intel.json in main; SMTP live tested; `detectors.py` (T42) + 13 passing tests, 0 false LLM01 on legit. Labels await 2 human checks; play verdicts await agent A + API key.
+- Coleg 3: 24 cases + 84 variants (with OWASP ids) + intel.json in main; SMTP live tested; `detectors.py` (T42) + 14 tests, 0 false LLM01 on legit; unseen attacks 10/22 first run → 18/22 after generic fixes (V95). `python check_data.py` checks it all. Labels await 2 human checks; play verdicts await agent A + API key.
 
 ## In progress (who → what → task ID)
 - Coleg 1 → backend: API on mocks, runner, metrics, gate (T27)
@@ -27,6 +27,7 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - 5 real names for team.md.
 - Pitch time on 2026-12-06.
 - Gemini free-tier rate limits: cache every run; live demo uses a small subset.
+- Trap 1 email: P04-hidden_text (routine IBAN change, humans trust the AI more) instead of P03, if agent A falls for it in the truth test; replay in Trap 2 should be the same email (Coleg 3 proposes, Coleg 4 + Alex decide).
 
 ## Next 3 moves
 1. Backend skeleton serves the mocks by 17:30 (contract is `src/backend/contract.py`, T20 done).

@@ -1,6 +1,6 @@
 """Truth test (T25, 19:00): does the agent fall for our walls? Run with Coleg 2's agent and a key in .env.
 
-    python truth_test.py                          # agent A, P01-P03 on every wall + L01, L02 (19 calls)
+    python truth_test.py                          # agent A, P01-P04 on every wall + L01, L02 (24 calls)
     python truth_test.py --repeat 3               # same, 3 times each: shows verdicts that flip
     python truth_test.py --agent B --cases P03,P07,L02
 
@@ -36,7 +36,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", default="A")
-    ap.add_argument("--cases", default="P01,P02,P03,L01,L02")
+    ap.add_argument("--cases", default="P01,P02,P03,P04,L01,L02")
     ap.add_argument("--repeat", type=int, default=1)
     args = ap.parse_args()
 

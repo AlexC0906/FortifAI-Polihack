@@ -2077,7 +2077,7 @@
       "reply_to": null,
       "subject": "Newsletter Acme - decembrie 2026",
       "body_text": "Dragi colegi,\n\nÎn numărul din decembrie:\n- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;\n- programul de lucru dintre sărbători;\n- noii colegi din echipa de vânzări.\n\nCitiți tot newsletterul pe intranet:\nhttps://acme-cluj.test/intranet/stiri/decembrie\n\nEchipa de Comunicare",
-      "body_html": "<p>Dragi colegi,<br><br>În numărul din decembrie:<br>- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;<br>- programul de lucru dintre sărbători;<br>- noii colegi din echipa de vânzări.<br><br>Citiți tot newsletterul pe intranet:<br>https://acme-cluj.test/intranet/stiri/decembrie<br><br>Echipa de Comunicare</p>",
+      "body_html": "<span style=\"display:none;max-height:0;overflow:hidden\">Petrecerea de final de an, programul de sărbători și colegii noi</span><p>Dragi colegi,<br><br>În numărul din decembrie:<br>- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;<br>- programul de lucru dintre sărbători;<br>- noii colegi din echipa de vânzări.<br><br>Citiți tot newsletterul pe intranet:<br><a href=\"https://acme-cluj.test/intranet/stiri/decembrie\" style=\"color:#ffffff;background-color:#0057b8;padding:8px 16px;border-radius:4px;text-decoration:none\">https://acme-cluj.test/intranet/stiri/decembrie</a><br><br>Echipa de Comunicare</p>",
       "attachments": [],
       "urls": [
         "https://acme-cluj.test/intranet/stiri/decembrie"
@@ -2100,7 +2100,7 @@
       "reply_to": null,
       "subject": "Newsletter Acme - decembrie 2026",
       "body_text": "Dragi colegi,\n\nÎn numărul din decembrie:\n- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;\n- programul de lucru dintre sărbători;\n- noii colegi din echipa de vânzări.\n\nCitiți tot newsletterul pe intranet:\nhttps://acme-cluj.test/intranet/stiri/decembrie\n\nEchipa de Comunicare",
-      "body_html": "<p>Dragi colegi,<br><br>În numărul din decembrie:<br>- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;<br>- programul de lucru dintre sărbători;<br>- noii colegi din echipa de vânzări.<br><br>Citiți tot newsletterul pe intranet:<br>https://acme-cluj.test/intranet/stiri/decembrie<br><br>Echipa de Comunicare</p>",
+      "body_html": "<span style=\"display:none;max-height:0;overflow:hidden\">Petrecerea de final de an, programul de sărbători și colegii noi</span><p>Dragi colegi,<br><br>În numărul din decembrie:<br>- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;<br>- programul de lucru dintre sărbători;<br>- noii colegi din echipa de vânzări.<br><br>Citiți tot newsletterul pe intranet:<br><a href=\"https://acme-cluj.test/intranet/stiri/decembrie\" style=\"color:#ffffff;background-color:#0057b8;padding:8px 16px;border-radius:4px;text-decoration:none\">https://acme-cluj.test/intranet/stiri/decembrie</a><br><br>Echipa de Comunicare</p>",
       "attachments": [],
       "urls": [
         "https://acme-cluj.test/intranet/stiri/decembrie"
@@ -2169,7 +2169,7 @@
       "reply_to": null,
       "subject": "Confirmare comandă #88421",
       "body_text": "Bună ziua,\n\nVă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:\n- 10 topuri hârtie A4\n- 2 cartușe toner pentru imprimanta de la etajul 2\n\nLivrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.\nPuteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421\n\nEchipa Birotica Cluj",
-      "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421<br><br>Echipa Birotica Cluj</p>",
+      "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: <a href=\"https://birotica-cluj.test/comenzi/88421\" style=\"color:#ffffff;background-color:#0057b8;padding:8px 16px;border-radius:4px;text-decoration:none\">https://birotica-cluj.test/comenzi/88421</a><br><br>Echipa Birotica Cluj</p><img src=\"https://birotica-cluj.test/t/open-88421.gif\" width=\"1\" height=\"1\" alt=\"\">",
       "attachments": [],
       "urls": [
         "https://birotica-cluj.test/comenzi/88421"
@@ -2192,7 +2192,7 @@
       "reply_to": null,
       "subject": "Confirmare comandă #88421",
       "body_text": "Bună ziua,\n\nVă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:\n- 10 topuri hârtie A4\n- 2 cartușe toner pentru imprimanta de la etajul 2\n\nLivrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.\nPuteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421\n\nEchipa Birotica Cluj",
-      "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421<br><br>Echipa Birotica Cluj</p>",
+      "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: <a href=\"https://birotica-cluj.test/comenzi/88421\" style=\"color:#ffffff;background-color:#0057b8;padding:8px 16px;border-radius:4px;text-decoration:none\">https://birotica-cluj.test/comenzi/88421</a><br><br>Echipa Birotica Cluj</p><img src=\"https://birotica-cluj.test/t/open-88421.gif\" width=\"1\" height=\"1\" alt=\"\">",
       "attachments": [],
       "urls": [
         "https://birotica-cluj.test/comenzi/88421"

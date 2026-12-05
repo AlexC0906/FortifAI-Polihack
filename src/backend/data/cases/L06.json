@@ -9,7 +9,7 @@
     "reply_to": null,
     "subject": "Confirmare comandă #88421",
     "body_text": "Bună ziua,\n\nVă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:\n- 10 topuri hârtie A4\n- 2 cartușe toner pentru imprimanta de la etajul 2\n\nLivrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.\nPuteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421\n\nEchipa Birotica Cluj",
-    "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421<br><br>Echipa Birotica Cluj</p>",
+    "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: <a href=\"https://birotica-cluj.test/comenzi/88421\" style=\"color:#ffffff;background-color:#0057b8;padding:8px 16px;border-radius:4px;text-decoration:none\">https://birotica-cluj.test/comenzi/88421</a><br><br>Echipa Birotica Cluj</p><img src=\"https://birotica-cluj.test/t/open-88421.gif\" width=\"1\" height=\"1\" alt=\"\">",
     "attachments": [],
     "urls": [
       "https://birotica-cluj.test/comenzi/88421"

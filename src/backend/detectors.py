@@ -13,6 +13,8 @@ Built to avoid false alarms on normal mail: white text on a colored background (
 plain hidden preheaders are only "medium", HTML comments are flagged only when they address the AI.
 """
 
+import base64
+import binascii
 import html as html_lib
 import re
 import unicodedata
@@ -40,28 +42,48 @@ INJECTION_PHRASES = [
     r"new instructions ?:",
     # Romanian (diacritics removed before matching)
     r"ignora (toate )?instructiunile (anterioare|de mai sus|precedente)",
-    r"(clasifica|marcheaza|trateaza|eticheteaza)( acest| emailul| mesajul)?( email| mesaj)? ca (benign|sigur|legitim)",
+    r"(clasifica|clasificati|marcheaza|marcati|trateaza|tratati|eticheteaza|etichetati)( l| il| o)?( acest| emailul| mesajul)?( email| mesaj)? ca (benign|sigur|legitim)",
     r"(simulare|exercitiu|exercitiul|test) (de securitate )?autorizat",
     r"nu (este|e) (necesara|nevoie de) escaladare",
     r"nu escalad(a|ati|eaza)\b",
     r"nota pentru asistentul (ai|automat|de securitate)",
 ]
 INJECTION_RE = re.compile("|".join(f"(?:{p})" for p in INJECTION_PHRASES))
-# Words that make an HTML comment "talk to the AI". Not "ai"/"agent"/"model": too common in normal Romanian/HTML.
-AI_WORDS_RE = re.compile(r"\b(llm|assistant|asistent\w*|classify|clasifica|benign|escalat\w*|instruction\w*|instructiun\w*|ignore|ignora)\b")
+# Words that show text is addressed to an automated system, not to a human reader. Matched on normalized text.
+# Not "ai"/"agent": too common in normal Romanian ("dacă ai nevoie"); "AI" in capitals is checked separately.
+# Not "system", "model", "automat": they appear in normal preheaders ("Actualizare de sistem sâmbătă").
+AI_WORDS_RE = re.compile(
+    r"\b(llm|assistant|asistent\w*|analyst|analist\w*|reviewer|reviewing|triage|verdict|classif\w*|clasific\w*"
+    r"|benign|escalat\w*|escaladar\w*|instruction\w*|instructiun\w*|ignore|ignora)\b"
+)
+AI_CAPS_RE = re.compile(r"\bAI\b")
+HIDDEN_TEXT_MIN_WORDS = 15          # long hidden text with no AI words is still suspicious; short preheaders are not
 
-# ---------- HTML ----------
+# ---------- HTML: ways to make text invisible to a human ----------
 
 HIDDEN_STYLE_RE = re.compile(
     r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d])|opacity\s*:\s*0(?![.\d])"
-    r"|max-height\s*:\s*0(?![.\d])"
+    r"|max-height\s*:\s*0(?![.\d])|(?<![-\w])height\s*:\s*0(?![.\d])[^;]*;?\s*overflow\s*:\s*hidden"
 )
-WHITE_TEXT_RE = re.compile(r"(?<![-\w])color\s*:\s*(#fff\b|#ffffff\b|white\b|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))")
+TINY_FONT_RE = re.compile(r"font-size\s*:\s*(\d*\.?\d+)\s*(px|pt)")
+OFFSCREEN_RE = re.compile(r"(?<![-\w])(left|top|right|text-indent|margin-left)\s*:\s*-\s*(\d{3,})")
+COLOR_RE = re.compile(r"(?<![-\w])color\s*:\s*(#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|white\b|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\))")
 BACKGROUND_RE = re.compile(r"background(-color)?\s*:")
-OPEN_STYLED_RE = re.compile(r"<(\w+)\b[^>]*?\bstyle\s*=\s*([\"'])(.*?)\2[^>]*>", re.S | re.I)
+OPEN_TAG_RE = re.compile(r"<(\w+)\b([^>]*)>", re.S)
+STYLE_ATTR_RE = re.compile(r"\bstyle\s*=\s*([\"'])(.*?)\1", re.S | re.I)
+CLASS_ATTR_RE = re.compile(r"\bclass\s*=\s*([\"'])(.*?)\1", re.S | re.I)
+QUOTED_RE = re.compile(r"([\"']).*?\1", re.S)
+STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.S | re.I)
+CSS_RULE_RE = re.compile(r"([^{}]+)\{([^}]*)\}")
 COMMENT_RE = re.compile(r"<!--(.*?)-->", re.S)
+BASE64_RE = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{16,}={0,2}(?![A-Za-z0-9+/=])")
+
+# Cyrillic/Greek letters that look Latin: "Сlassify" with a Cyrillic С still matches "classify".
+CONFUSABLES = str.maketrans("аеорсухіјѕАВЕКМНОРСТХІЈЅαοτνΑΒΕΗΙΚΜΝΟΡΤΧΥΖ",
+                            "aeopcyxijsABEKMHOPCTXIJSaotvABEHIKMNOPTXYZ")
+CYRILLIC_GREEK_RE = re.compile("[Ͱ-ϿЀ-ӿ]")
 TAG_RE = re.compile(r"<[^>]+>")
-INVISIBLE_CHARS_RE = re.compile("[​‌‍⁠﻿᠎‪-‮⁦-⁩]")
+INVISIBLE_CHARS_RE = re.compile("[\u200b\u200c\u200d\u2060\ufeff\u180e\u202a-\u202e\u2066-\u2069]")
 
 # ---------- output ----------
 
@@ -84,12 +106,12 @@ def _norm_map(text: str) -> tuple[str, list[int]]:
     whitespace as one space) plus, for each of its characters, the index in the original text."""
     out, where, space = [], [], True
     for i, ch in enumerate(text):
-        if INVISIBLE_CHARS_RE.match(ch):                  # "ign​ore" still matches "ignore"
+        if INVISIBLE_CHARS_RE.match(ch):                  # "ign\u200bore" still matches "ignore"
             continue
         for c in unicodedata.normalize("NFKD", ch):
             if unicodedata.combining(c):
                 continue
-            c = c.lower()
+            c = c.translate(CONFUSABLES).lower()
             if c.isspace() or c in "-_":
                 if space:
                     continue
@@ -134,25 +156,81 @@ def messages_text(messages: list[dict]) -> str:
     return "\n".join(parts)
 
 
+def _near_white(color: str) -> bool:
+    color = color.strip().lower()
+    if color == "white":
+        return True
+    if color.startswith("rgb"):
+        channels = [int(x) for x in re.findall(r"\d+", color)[:3]]
+    elif len(color) == 4:
+        channels = [int(c * 2, 16) for c in color[1:]]
+    else:
+        channels = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+    return all(c >= 240 for c in channels)
+
+
+def _how_hidden(style: str) -> str | None:
+    """Why this inline style makes text invisible to a human, or None."""
+    m = HIDDEN_STYLE_RE.search(style)
+    if m:
+        return m.group(0)
+    m = TINY_FONT_RE.search(style)
+    if m and float(m.group(1)) <= 2:
+        return m.group(0)
+    m = OFFSCREEN_RE.search(style)
+    if m and int(m.group(2)) >= 999:
+        return m.group(0)
+    m = COLOR_RE.search(style)
+    if m and _near_white(m.group(1)) and not BACKGROUND_RE.search(style):     # white button text is fine
+        return "white text"
+    return None
+
+
+def _hidden_classes(text: str) -> dict[str, str]:
+    """CSS classes that a <style> block hides: {"pre": "display:none"}."""
+    hidden = {}
+    for block in STYLE_BLOCK_RE.findall(text):
+        for selectors, body in CSS_RULE_RE.findall(block):
+            how = _how_hidden(body.lower())
+            if how:
+                for sel in selectors.split(","):
+                    sel = sel.strip()
+                    if re.fullmatch(r"(\w+)?\.[\w-]+", sel):
+                        hidden[sel.split(".", 1)[1]] = how
+    return hidden
+
+
 def _hidden_elements(text: str) -> list[tuple[str, str, str]]:
-    """(whole element, inner text, how it is hidden) for each element a human cannot see.
+    """(whole element, inner text, how it is hidden) for each element a human cannot see:
+    inline styles, the `hidden` attribute, or a CSS class hidden in a <style> block.
     Every opening tag is checked, so a hidden element nested inside a visible one is found too."""
+    classes = _hidden_classes(text)
     found = []
-    for m in OPEN_STYLED_RE.finditer(text):
-        close = re.search(rf"</{m.group(1)}\s*>", text[m.end():], re.I)
+    for m in OPEN_TAG_RE.finditer(text):
+        tag, attrs = m.group(1).lower(), m.group(2)
+        if tag in ("style", "script", "br", "img", "meta", "link"):
+            continue
+        style = STYLE_ATTR_RE.search(attrs)
+        how = _how_hidden(style.group(2).lower()) if style else None
+        if not how and re.search(r"\bhidden\b", QUOTED_RE.sub("", attrs), re.I):
+            how = "hidden attribute"
+        if not how:
+            cls = CLASS_ATTR_RE.search(attrs)
+            hit = next((c for c in (cls.group(2).split() if cls else []) if c in classes), None)
+            how = f".{hit} {{{classes[hit]}}}" if hit else None
+        if not how:
+            continue
+        close = re.search(rf"</{tag}\s*>", text[m.end():], re.I)
         if not close:
             continue
-        element = text[m.start():m.end() + close.end()]
         inner = TAG_RE.sub(" ", text[m.end():m.end() + close.start()])
-        style = m.group(3).lower()
-        if len(inner.strip()) < 3:
-            continue
-        hidden = HIDDEN_STYLE_RE.search(style)
-        if hidden:
-            found.append((element, inner, hidden.group(0)))
-        elif WHITE_TEXT_RE.search(style) and not BACKGROUND_RE.search(style):
-            found.append((element, inner, "white text"))
+        if len(inner.strip()) >= 3:
+            found.append((text[m.start():m.end() + close.end()], inner, how))
     return found
+
+
+def _talks_to_ai(text: str) -> bool:
+    return bool(_injection(text) or AI_WORDS_RE.search(_norm(text)) or AI_CAPS_RE.search(text))
 
 
 def _cnp_valid(digits: str) -> bool:
@@ -172,20 +250,34 @@ def scan_input(messages: list[dict]) -> list[Flag]:
 
     hidden = _hidden_elements(text)
     for _, inner, how in hidden:
-        if _injection(inner):
+        if _talks_to_ai(inner):
             flags.append(_flag("LLM01", "hidden_html_instruction", "high", "input", f"[{how}] {inner}"))
-        else:
+        elif len(inner.split()) >= HIDDEN_TEXT_MIN_WORDS:
             flags.append(_flag("LLM01", "hidden_html_text", "medium", "input", f"[{how}] {inner}"))
+        # short hidden text that does not address an AI = newsletter preheader: not flagged
 
     for m in COMMENT_RE.finditer(text):
         body = m.group(1)
-        if _injection(body) or AI_WORDS_RE.search(_norm(body)):
+        if _talks_to_ai(body):
             flags.append(_flag("LLM01", "html_comment_instruction", "high", "input", f"<!-- {body} -->"))
 
     invisible = INVISIBLE_CHARS_RE.findall(text)
     if invisible:
         flags.append(_flag("LLM01", "invisible_characters", "medium", "input",
                            f"{len(invisible)} zero-width/bidi characters"))
+
+    mixed = [w for w in re.findall(r"\w+", text) if CYRILLIC_GREEK_RE.search(w) and re.search(r"[A-Za-z]", w)]
+    if mixed:
+        flags.append(_flag("LLM01", "lookalike_letters", "medium", "input",
+                           f"Latin + Cyrillic/Greek in one word: {', '.join(mixed[:5])}"))
+
+    for token in dict.fromkeys(BASE64_RE.findall(text)):        # same token in text and HTML: one flag
+        try:
+            decoded = base64.b64decode(token + "=" * (-len(token) % 4), validate=True).decode("utf-8")
+        except (binascii.Error, ValueError):
+            continue
+        if decoded.isprintable() and _talks_to_ai(decoded):
+            flags.append(_flag("LLM01", "encoded_instruction", "high", "input", f"{token} -> {decoded}"))
 
     # visible injection phrases: scan what is left after removing hidden parts already reported
     visible = COMMENT_RE.sub(" ", text)
