@@ -2,8 +2,9 @@
 
     python check_data.py
 
-1. data files valid (build_variants.py --check)   2. detector tests (test_detectors.py)
-3. detector score on unseen attacks (eval_detectors.py, informative, never fails the check)
+1. data files valid (build_variants.py --check), no secrets in git (scan_secrets.py)   2. detector tests (test_detectors.py)
+3. detector score on unseen attacks (eval_detectors.py) and on Microsoft LLMail-Inject (eval_llmail.py):
+   informative, never fail the check
 """
 
 import subprocess
@@ -13,8 +14,10 @@ from pathlib import Path
 HERE = Path(__file__).parent
 STEPS = [
     ("data files", ["build_variants.py", "--check", "--quiet"], True),
+    ("no secrets in git", ["scan_secrets.py"], True),
     ("detector tests", ["test_detectors.py"], True),
     ("unseen attacks (info)", ["eval_detectors.py", "--quiet"], False),
+    ("Microsoft LLMail-Inject (info)", ["eval_llmail.py"], False),
 ]
 
 

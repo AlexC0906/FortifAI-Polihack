@@ -5,6 +5,10 @@
 > Pitch-ul + validarea + piața = **50% din notă**. Demo-ul (cealaltă jumătate) depinde de regia ta.
 
 
+
+## 🔒 Update 22:30 — security (D-013, `security-by-design.md`)
+- **T51** (until 23:00): "Security by design" slide: (1) the medium-tier problem (alerts nobody looks at, V100–V101), (2) the principles in VIGIL: least privilege, fail-safe, zero customer data, defense in depth, (3) the STRIDE table in short, (4) "we tested ourselves: we found and fixed a DoS in our own detectors". Cite the sources. Also rehearse the 20-second sentence and the 3 Q&A answers in §4 of the file.
+
 ## ⚡ Update 18:00 (D-011) — ce se adaugă la tine
 Citește `README.md` §0. Mesajul pitch-ului se lărgește: **„Xiaomi-ul testelor de securitate AI: cât mai mult pentru cât mai puțin, pus în fluxul vostru cu o linie.”** Adaugi:
 1. **Șabloanele de teste pentru chatbot** (18:15 → 19:15) în `src/backend/data/packs/support_chatbot.json` = listă de `PackTest` (vezi `contract.py` și `src/shared/mock/onboard-pack.json`), 8–10 teste mapate pe OWASP LLM01, LLM02, LLM05, LLM07, LLM09, LLM10, cu `{rule}` unde intră regula clientului. Doar date fictive. Pornești din exemplele OWASP pentru fiecare categorie (paginile genai.owasp.org) și scrii sursa în `evidence.md`.

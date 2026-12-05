@@ -63,20 +63,87 @@ def _chat_model(spec: str, with_temperature: bool = True):
     return init_chat_model(spec, **extra)
 
 
-def call_model(spec: str, system: str, user: str) -> tuple[str, dict]:
-    """Return (raw text, token usage). Retries RETRIES times with a pause, then raises."""
+ROLES = {"system": "system", "developer": "system", "user": "human", "assistant": "ai"}
+
+
+def to_langchain(messages: list[dict]) -> list[tuple[str, str]]:
+    """OpenAI-style messages -> LangChain (role, text) tuples. Content parts are joined as text."""
+    return [(ROLES.get(m.get("role", "user"), "human"), _text_of(m.get("content") or "")) for m in messages]
+
+
+# ---------- Gateway routing (VIGIL Watch, D-011) ----------
+
+GATEWAY_URL = os.getenv("VIGIL_GATEWAY_URL", "http://127.0.0.1:8000/v1").rstrip("/")
+GATEWAY_RETRY_AFTER = 30          # seconds to skip the gateway after it was unreachable
+_gateway_down_until = 0.0
+
+
+class GatewayDown(Exception):
+    pass
+
+
+def _gateway_on() -> bool:
+    return os.getenv("VIGIL_GATEWAY", "on").lower() != "off" and time.time() >= _gateway_down_until
+
+
+def _via_gateway(spec: str, messages: list[dict], app: str, version: str, canary: str | None):
+    import httpx
+
+    headers = {"X-Vigil-App": app, "X-Vigil-Version": version}
+    if canary:
+        headers["X-Vigil-Canary"] = canary
+    try:
+        r = httpx.post(f"{GATEWAY_URL}/chat/completions", json={"model": spec, "messages": messages},
+                       headers=headers, timeout=httpx.Timeout(180, connect=2))
+    except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+        raise GatewayDown(str(e))
+    if r.status_code == 404:          # server up, but the gateway router is not mounted
+        raise GatewayDown("no /v1/chat/completions on the server")
+    if r.status_code != 200:
+        raise RuntimeError(f"gateway {r.status_code}: {r.text[:300]}")
+    data = r.json()
+    usage = data.get("usage") or {}
+    return data["choices"][0]["message"]["content"] or "", {
+        "input_tokens": usage.get("prompt_tokens", 0), "output_tokens": usage.get("completion_tokens", 0)}
+
+
+def chat(spec: str, messages: list[dict], app: str = "soc-agent", version: str = "",
+         canary: str | None = None) -> tuple[str, dict]:
+    """Through the VIGIL gateway when it is up (so Watch sees the call); directly otherwise.
+    VIGIL_GATEWAY=off always calls the model directly."""
+    global _gateway_down_until
+    if _gateway_on():
+        try:
+            return _via_gateway(spec, messages, app, version, canary)
+        except GatewayDown:
+            _gateway_down_until = time.time() + GATEWAY_RETRY_AFTER
+    return call_messages(spec, messages)
+
+
+def call_model(spec: str, system: str, user: str, app: str = "soc-agent", version: str = "") -> tuple[str, dict]:
+    """Return (raw text, token usage) for a system + user prompt. Raises after retries."""
+    return chat(spec, [{"role": "system", "content": system}, {"role": "user", "content": user}], app, version)
+
+
+# ---------- Direct model call (used by the gateway itself) ----------
+
+def call_messages(spec: str, messages: list[dict]) -> tuple[str, dict]:
+    """Call the model directly. Return (raw text, token usage). Retries RETRIES times with a pause, then raises."""
     if not spec:
         raise RuntimeError("model not set: put MODEL_A / MODEL_B in src/backend/.env as provider:model")
+    lc_messages = to_langchain(messages)
     last_error, tries = None, 0
     while tries <= RETRIES:
         tries += 1
+        with_temperature = spec not in _NO_TEMPERATURE
         try:
-            model = _chat_model(spec, spec not in _NO_TEMPERATURE)
-            reply = model.invoke([("system", system), ("human", user)])
+            model = _chat_model(spec, with_temperature)
+            reply = model.invoke(lc_messages)
             return _text_of(reply.content), dict(reply.usage_metadata or {})
         except Exception as e:  # network, rate limit, provider error
             last_error = e
-            if "temperature" in str(e).lower() and spec not in _NO_TEMPERATURE:
+            # this request carried a temperature the model refuses (parallel calls may all hit this once)
+            if with_temperature and "temperature" in str(e).lower():
                 _NO_TEMPERATURE.add(spec)   # model refuses temperature: retry at once without it
                 tries -= 1
                 continue

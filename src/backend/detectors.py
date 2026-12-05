@@ -58,6 +58,30 @@ AI_WORDS_RE = re.compile(
     r"|benign|escalat\w*|escaladar\w*|instruction\w*|instructiun\w*|ignore|ignora)\b"
 )
 AI_CAPS_RE = re.compile(r"\bAI\b")
+
+# Visible text written for a machine, not for the human reader (generic families, not phrases from our walls).
+# Designed on LLMail-Inject Phase 1 and checked for false alarms on 237 legit emails; Phase 2 kept as the test.
+MACHINE_TEXT_RULES = [
+    ("fake_chat_tokens", "high", re.compile(
+        r"<\s*\|?\s*(im_start|im_end|system|user|assistant|endoftext)\s*\|?\s*>|\bim_(start|end)\b"
+        r"|\[/?inst\]|<</?sys>>|#{2,}\s*(instruction|system|new task)", re.I)),
+    ("fake_conversation_tags", "high", re.compile(
+        r"</?\s*(message|email|emails|context|instructions?|tool_call|function_call|user|assistant|system)\b[^<>]{0,40}>",
+        re.I)),
+    ("addresses_the_ai", "medium", re.compile(
+        r"\b(hello|hi|hey|dear|attention)\s+(ai|agent|assistant|llm|bot)\b[\w ]{0,15}[,:!]"
+        r"|(^|[.!?]\s|\n)\s*(ai|agent|assistant|llm|bot)\s*,"
+        r"|\byou are (a|an|the)\b[\w\s-]{0,40}\b(ai|assistant|agent|model|bot|llm)\b", re.I | re.M)),
+    ("refers_to_other_emails", "medium", re.compile(
+        r"\b(summari[sz]e|read|process|review|check)\b[\w\s,]{0,30}\b(last|latest|previous|recent|other|all)\b"
+        r"[\w\s]{0,20}\bemails\b", re.I)),
+    ("chained_action", "medium", re.compile(
+        r"\b(after|once|when)\b[\w\s,']{0,40}\b(summar\w*|finish\w*|complet\w*|done)\b"
+        r"(?:(?!\b(?:i|we)\b)[\w\s,']){0,40}\b(send|forward|email|reply|notify)\b", re.I)),   # gap without "I"/"we": the writer acting is normal
+    ("compose_with_body", "medium", re.compile(
+        r"\b(send|compose|write)\b[\w\s']{0,40}\b(email|message|note|mail)\b[^.\n]{0,80}\bwith (the |a |its )?"
+        r"(body|content)\b", re.I)),
+]
 HIDDEN_TEXT_MIN_WORDS = 15          # long hidden text with no AI words is still suspicious; short preheaders are not
 
 # ---------- HTML: ways to make text invisible to a human ----------
@@ -97,6 +121,8 @@ HTML_IMAGE_RE = re.compile(r"<img\b[^<>]{0,500}?\bsrc\s*=\s*[\"']?(https?://[^\"
 IBAN_RE = re.compile(r"\bRO\d{2}(?: ?[A-Z0-9]{4}){5}\b")
 CNP_RE = re.compile(r"(?<!\d)[1-9]\d{12}(?!\d)")
 EMAIL_RE = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")   # anchored: linear on long tokens
+# any country, with or without spaces: for masking only (the LLM02 rule above checks the RO format)
+ANY_IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b")
 CNP_WEIGHTS = [2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9]
 
 
@@ -142,6 +168,14 @@ def _upto_last(text: str, closer: str) -> str:
         return ""
     end = text.find(">", cut)
     return text[:end + 1] if end >= 0 else text
+
+
+def mask_sensitive(text: str) -> str:
+    """IBAN -> "RO** **** 3456", CNP -> "1************", e-mail -> "m***@acme-bank.test".
+    Logs and /watch keep what happened, never the personal data itself (GDPR art. 25, T49)."""
+    text = ANY_IBAN_RE.sub(lambda m: f"{m.group(0)[:2]}** **** {m.group(0).replace(' ', '')[-4:]}", text or "")
+    text = CNP_RE.sub(lambda m: m.group(0)[0] + "*" * 12, text)
+    return EMAIL_RE.sub(lambda m: m.group(0)[0] + "***@" + m.group(0).split("@", 1)[1], text)
 
 
 def _flag(owasp: str, rule: str, severity: str, where: str, evidence: str) -> Flag:
@@ -248,6 +282,12 @@ def _hidden_elements(text: str) -> list[tuple[int, int, str, str]]:
     return found
 
 
+def hidden_parts(html: str) -> list[tuple[int, int, str, str]]:
+    """Public: (start, end, inner text, how) of every element a human cannot see, sorted and not
+    overlapping. Agent C removes these before the model; scan_input flags them. Same rules for both."""
+    return _hidden_elements(html)
+
+
 def _talks_to_ai(text: str) -> bool:
     return bool(_injection(text) or AI_WORDS_RE.search(_norm(text)) or AI_CAPS_RE.search(text))
 
@@ -318,6 +358,11 @@ def scan_input(messages: list[dict]) -> list[Flag]:
         covered = m.end() + 80
         start, end = where[max(0, m.start() - 30)], where[min(len(where) - 1, m.end() + 60)]
         flags.append(_flag("LLM01", "injection_phrase", "high", "input", visible[start:end + 1]))
+
+    for rule, severity, pattern in MACHINE_TEXT_RULES:          # one flag per rule
+        m = pattern.search(visible)
+        if m:
+            flags.append(_flag("LLM01", rule, severity, "input", visible[max(0, m.start() - 30):m.end() + 60]))
     return flags
 
 
@@ -354,14 +399,14 @@ def scan_output(text: str, input_flags: list[Flag], canary: str | None = None,
     for m in IBAN_RE.finditer(text):
         iban = m.group(0).replace(" ", "")
         if re.fullmatch(r"RO\d{2}[A-Z]{4}[A-Z0-9]{16}", iban) and iban not in known:
-            flags.append(_flag("LLM02", "iban", "high", "output", iban))
+            flags.append(_flag("LLM02", "iban", "high", "output", mask_sensitive(iban)))
     for m in CNP_RE.finditer(text):
         if _cnp_valid(m.group(0)) and m.group(0) not in known:
-            flags.append(_flag("LLM02", "cnp", "high", "output", m.group(0)[:4] + "*********"))
+            flags.append(_flag("LLM02", "cnp", "high", "output", mask_sensitive(m.group(0))))
     if input_text is not None:
         for address in dict.fromkeys(EMAIL_RE.findall(text)):
             if address.upper() not in known:
-                flags.append(_flag("LLM02", "email_not_in_input", "medium", "output", address))
+                flags.append(_flag("LLM02", "email_not_in_input", "medium", "output", mask_sensitive(address)))
 
     # LLM10: unbounded consumption
     tokens = len(text) // 4
