@@ -242,9 +242,9 @@ def _hidden_elements(text: str) -> list[tuple[int, int, str, str]]:
             continue
         close_start, close_end = closes[tag][i]
         inner = TAG_RE.sub(" ", text[m.end():close_start])
+        covered = close_end                               # nested elements hold even less text: skip them too
         if len(inner.strip()) >= 3:
             found.append((m.start(), close_end, inner, how))
-            covered = close_end
     return found
 
 
