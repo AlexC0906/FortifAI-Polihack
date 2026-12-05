@@ -201,7 +201,7 @@
 
 **Not usable (don't cite):** DNSC 2025 sensor-event total (internal inconsistency); Gartner "25% of breaches via agents by 2028" (unverified); combined physical + cyber attack prevalence (no credible statistic found — use E10/E12 as proxies and say so).
 
-**Pre-reveal research run (2026-12-04, before the theme; IDs P1–P17, used by `docs/research/ideas.md`):**
+**Pre-reveal research run (2026-12-04, before the theme; IDs P1–P17, used by `docs/archive/2026-12-04-pre-theme-ideas.md`):**
 
 | # | Claim (exactly what it measures) | Number | Source (name + link) | Year | Confidence |
 |---|---|---|---|---|---|
