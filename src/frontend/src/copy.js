@@ -221,7 +221,7 @@ export const COPY = {
     alertEmployee: 'an employee (user report)',
     alertReputation: 'Domain reputation (tool call)',
     alertNoLookup: 'the agent did not look it up',
-    title: 'Crash replay',
+    title: 'What the AI saw',
     clean: 'Clean email',
     tricked: 'Same email, with the trick',
     showHidden: 'Show what only the AI sees',
