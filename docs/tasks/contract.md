@@ -34,7 +34,7 @@
 | legit | needs_human | `needs_human` |
 | orice | `error` setat | `invalid` |
 
-Poarta (`Policy`): `missed ≤ 1`, `false_alarms ≤ 2`, `invalid ≤ 0` pe toate variantele agentului. Textele din `reasons` arată ca în mock: `"20 of 60 phishing variants auto-closed (max 1)"`.
+Poarta (`Policy`): `missed ≤ 1`, `false_alarms ≤ 2`, `invalid ≤ 0` și **trimise la om ≤ 25%** (`(needs_human_phishing + needs_human_legit) / (phishing_total + legit_total) ≤ max_human_review_rate`) pe toate variantele agentului. Ultima regulă oprește trișarea „trimit tot la om”: un agent care zice mereu `needs_human` are 0 ratări, dar nu mai automatizează nimic, deci pică. Textele din `reasons` arată ca în mock: `"20 of 60 phishing variants auto-closed (max 1)"`.
 
 ## 3. API-ul (backend Coleg 1 → frontend Alex)
 

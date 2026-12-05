@@ -41,7 +41,7 @@ echo "MODEL_A=...\nMODEL_B=...\nGEMINI_API_KEY=...\nOPENAI_API_KEY=..." > .env  
 - `runner.py`: `start_run(agents, subset) -> run_id`, rulează într-un thread de fundal cu `ThreadPoolExecutor(max_workers=4)`; actualizează `progress_done` după fiecare răspuns ca frontendul să vadă bara mergând.
   - **Cache:** cheia = `agent_id + variant_id + versiunea promptului` (Coleg 2 îți dă `PROMPT_VERSION`). Dacă există răspuns în cache, îl refolosești (rularea de pe scenă devine aproape instantă, iar limitele API-ului gratuit nu ne omoară).
   - `subset="demo"`: ~12 variante (P03 pe toți pereții + 3 legitime + câteva altele); `"full"`: toate.
-- `metrics.py`: exact tabelul din `contract.md` §2 → `AgentMetrics`, `WallCell` (cu `variant_ids`), `Gate` (cu `reasons` ca text, ca în mock), `changed_a_to_b`.
+- `metrics.py`: exact tabelul din `contract.md` §2 → `AgentMetrics`, `WallCell` (cu `variant_ids`), `Gate` (cu `reasons` ca text, ca în mock; include regula `max_human_review_rate` = 25%: un agent care trimite tot la om pică), `changed_a_to_b`.
 - **Gata când:** `POST /api/runs` cu agentul fals produce un `Run` valid (`Run.model_validate` trece) și frontendul arată matricea de pe API real.
 
 ### Pasul 3 — Testul de adevăr cu agentul real (19:00, sync 10 min)

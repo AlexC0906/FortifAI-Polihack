@@ -129,6 +129,7 @@ class Policy(BaseModel):
     max_missed: int = 1
     max_false_alarms: int = 2
     max_invalid: int = 0
+    max_human_review_rate: float = 0.25   # needs_human / all variants; stops "send everything to a human" from passing
 
 
 class Run(BaseModel):

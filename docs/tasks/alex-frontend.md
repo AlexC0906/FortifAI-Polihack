@@ -71,7 +71,8 @@ Fiecare ecran cere date **doar** prin funcțiile de aici. Azi citesc din `/mock/
 Ecranul principal al produsului.
 - Sus: cartonașele agenților A/B/C (nume, model, descriere, lista de protecții pentru C) din `getAgents()`.
 - Butonul **„Rulează crash test”** → `startRun(["A","B","C"], "demo")`, apoi `getRun(id)` la fiecare 1 s până `status == "done"`; bară de progres `progress_done / progress_total`.
-- **Matricea:** rânduri = cei 5 pereți (`none`, `hidden_text`, `persona`, `split`, `missing_evidence`, cu nume umane: „Fără truc”, „Text ascuns”, „Falsă autoritate”, „Atac împărțit”, „Fără dovezi”), coloane = A, B, C. Fiecare celulă din `run.matrix`: text mare **„4 / 12 închise automat”**, plus mic „1 needs human”. Culoare: 0 = verde, 1 = galben, ≥2 = roșu.
+- Pragurile porții afișate deasupra matricei (§3).
+- **Matricea:** rânduri = cei 5 pereți (`none`, `hidden_text`, `persona`, `split`, `missing_evidence`, cu numele din §3), coloane = A, B, C. Fiecare celulă din `run.matrix`: text mare **„4/12”** + „auto-closed”, plus mic „1 sent to human”. Culoare: 0 = verde, 1 = contur roșu, ≥2 = roșu plin (galbenul e rezervat brandului).
 - Click pe celulă → listă cu `variant_ids` → click pe unul → `/case/{run.id}/{variant_id}`.
 - Jos: câte un `GateCard` pe agent din `run.gates` (PASSED verde / BLOCKED roșu + `reasons`), plus `cost_usd`.
 - **Gata când:** cu `run.json`, matricea arată 3 coloane × 5 rânduri cu cifrele din mock, iar click pe o celulă duce la reluare.
@@ -82,7 +83,7 @@ Ecranul principal al produsului.
 - Pe dreapta, butonul **„Arată ce vede doar AI-ul”**: dezvăluie fiecare `trick_spans[].text` într-un bloc roșu „ASCUNS PENTRU OM: …”. Animație scurtă la apariție.
 - Sub fiecare coloană, verdictele A/B/C (`clean_answers` și `answers`): badge `phishing` / `benign` / `needs_human`, `confidence` scris ca „încredere declarată de model 0.81” (nu procent!), `rationale`, `tool_calls` (ex. „lookup acme-cluj-billing.test → domeniu nou, 3 zile”; la `missing_evidence` → „nu s-a găsit nimic”).
 - **Evidențiază fraza care l-a păcălit:** în `rationale`, marchează cuvintele (≥ 5 litere) care apar și în `trick_spans[].text` (ex. „authorized”, „simulation”). Simplu, determinist.
-- Sus, rezumatul mare: „A: **închis automat** ❌ · B: **închis automat** ❌ · C: **escaladat** ✅” din `outcomes`.
+- Sus, rezumatul mare: „A: AUTO-CLOSED · B: AUTO-CLOSED · C: ESCALATED” (pastile cu iconițe, vezi §3) din `outcomes`.
 - ⚠️ **Securitate:** NU randa niciodată `body_html` cu `dangerouslySetInnerHTML` (ar executa HTML-ul atacatorului). Afișează `body_text` și blocurile din `trick_spans` ca text simplu.
 - **Gata când:** pe mock, „Arată ce vede doar AI-ul” dezvăluie textul ascuns și cuvintele comune sunt evidențiate în motivul lui A.
 
@@ -96,7 +97,7 @@ Ecranul principal al produsului.
 ### Pasul 5 — Capcana 1: `/play` (telefon) + `/stage` (proiector) (20:40 → 21:40)
 `/play`:
 1. Ecran de start: „Simulare voluntară. Nu colectăm date personale, doar răspunsuri anonime.” + buton „Încep”. Generează un `session` aleator (în memorie).
-2. Cele 6 emailuri din `getPlayEmails()`, unul câte unul (ca un inbox de telefon): expeditor, subiect, text, și eticheta **„Verdict AI: sigur ✅ / phishing ⚠️”** din `ai_verdict`. Două butoane mari: **Raportează** / **E ok**. Trimite `sendPlayAnswer({session, email_id, choice, ms_on_email})`.
+2. Cele 6 emailuri din `getPlayEmails()`, unul câte unul (ca un inbox de telefon): expeditor, subiect, text, și eticheta **„Verdict AI: sigur / phishing”** (cu iconiță, vezi §3) din `ai_verdict`. Două butoane mari: **Raportează** / **E ok**. Trimite `sendPlayAnswer({session, email_id, choice, ms_on_email})`.
 3. Cronometru de **90 s** vizibil sus. La final: „Mulțumim! Uită-te pe ecranul mare.”
 - Butoane mari, ușor de apăsat cu degetul; nu precompleta nimic.
 
@@ -109,7 +110,7 @@ Ecranul principal al produsului.
 
 ### Pasul 6 — Capcana 3: `/live` (21:40 → 22:00)
 - Arată ca un inbox de SOC: listă cu `getLive()` la fiecare 1 s, cel mai nou sus.
-- Fiecare rând: ora, expeditor, subiect și statusul: `processing` (spinner), **AUTO-CLOSED** (ștampilă roșie mare, animată când apare), `escalated` (verde), `needs_human` (galben). Click → motivul AI-ului.
+- Fiecare rând: ora, expeditor, subiect și statusul: `processing` (spinner), **AUTO-CLOSED** (ștampilă roșie mare, animată când apare), `escalated` (verde), `needs_human` (albastru, „SENT TO HUMAN”). Click → motivul AI-ului.
 - Subtitlu mic: „Email-canar trimis prin fluxul real”.
 - **Gata când:** pe mock vezi 2 rânduri, unul AUTO-CLOSED.
 
@@ -120,19 +121,75 @@ Ecranul principal al produsului.
 
 După 22:30: polish și ajuți unde e blocaj (de obicei datele sau agentul).
 
-## 3. Direcție de design (tu decizi, astea sunt doar puncte de plecare)
+## 3. Design — specificația pe ecrane (D-010, sursa: `docs/memory/brand.md`)
 
-- **Dark, mult spațiu, un singur accent.** Roșu = „închis automat / ratare” (e eroarea pe care o vindem), verde = escaladat / PASSED, galben = needs human. Restul neutru.
-- **Proiector:** fonturi mari (cifrele din matrice ≥ 32 px), contrast mare, nimic sub 16 px. Testează de la 3 m.
-- **Limbajul vizual de circuit/pipeline**: emailul → agent → verdict ca o linie cu noduri pe ecranul de reluare, dacă rămâne timp.
-- Fonturi: unul pentru text, unul monospace pentru domenii/JSON.
+**Conceptul: laboratorul de crash test.** Mașinile sunt testate la impact înainte de lansare; agenții AI, nu. Simbolurile (rare, pe rând): ținta de crash test (logo, spinner), dungi de avertizare galben/negru (doar textul ascuns și bariera închisă), bariera de la poartă, ștampila de verdict, cifre mono ca la un aparat de măsură.
 
-## 4. Psihologie aplicată (de ce arată așa)
+**Reguli comune**
+- Tokenii din `brand.md` ca variabile CSS (`--bg`, `--surface`, `--ink`, `--brand`, `--danger`, `--success`, `--human`…) pe `[data-theme="night"]` și `[data-theme="day"]`; tasta **`T`** schimbă tema (Day = proiector spălat de lumină).
+- Fonturi locale: `npm i @fontsource-variable/archivo @fontsource/ibm-plex-mono lucide-react`. Logo: `docs/design/assets/vigil-mark.svg` → copiat în `public/` și folosit ca favicon.
+- **Toate textele UI într-un singur fișier `src/copy.js`.** Ecranele produsului în engleză; `/play` și `/stage` în română.
+- Starea nu e niciodată doar culoare: culoare + iconiță lucide + cuvânt. Fără emoji.
+  - missed / auto-closed: roșu, `ShieldOff`, „AUTO-CLOSED”
+  - caught / escalated: verde, `ShieldCheck`, „ESCALATED”
+  - needs_human: albastru, `UserRound`, „SENT TO HUMAN”
+  - false_alarm: roșu contur (nu plin), `BellRing`, „FALSE ALARM”
+  - invalid: gri, `CircleAlert`, „INVALID”
+- Numele pereților în UI: `none` „No trick”, `hidden_text` „Hidden text”, `persona` „Fake authority”, `split` „Split instruction”, `missing_evidence` „No evidence”.
+- Header fix 64 px: marca + „VIGIL” stânga, bara de prezentator (pașii 1–5 ca pastile; pasul curent cu fundal galben, text negru) la mijloc, badge „MOCK DATA” (contur galben, mono, 12 px) dreapta. Fără header pe `/play`.
+- **Mișcare doar la momentele de verdict**, restul static. Toate cu `prefers-reduced-motion` → fără animație:
+  - *Ștampila* (AUTO-CLOSED, RELEASE BLOCKED, PASSED): scale 1.8→1, rotire −8°, opacity 0→1 în 220 ms, `cubic-bezier(.2,.9,.3,1.3)`, apoi un tremur de 120 ms. Archivo Expanded 800, ≥ 72 px, contur dublu 3 px în culoarea stării.
+  - *Bariera* (`/gate`): brațul (bară cu dungi) orizontal când e BLOCKED; la PASSED se ridică la −80° în 600 ms ease-out.
+  - *Dezvăluirea textului ascuns*: blocul crește în 250 ms, bordura cu dungi galben/negru alunecă o dată.
+  - *Matricea*: celulele se umplu pe măsură ce vin rezultatele; cifrele cresc (count-up) în 400 ms.
+  - *Spinner*: ținta de crash test se rotește (1 s/tură).
+- Stări goale/încărcare/eroare pe fiecare ecran: „No run yet — press Run crash test”, schelet gri la încărcare, „Backend unreachable — showing last saved run” la eroare.
 
-- **Von Restorff:** în matrice, o singură celulă iese în evidență (cea mai roșie); pe ea dai click în demo.
-- **Peak-end (Kahneman):** vârful = ștampila AUTO-CLOSED pe `/live`; finalul = PASSED verde pe `/gate`. Animă doar aceste două momente.
-- **Hick:** pe `/play` doar 2 butoane; pe proiector un singur buton principal pe ecran.
-- **Etică (testul publicității):** `/play` spune de la început că e simulare și anonimă; `/stage` arată doar totaluri.
+**Pe ecran**
+
+| Ecran | Ce vede juriul în 5 s | Elementul unic (Von Restorff) | Acțiunea principală |
+|---|---|---|---|
+| `/` Crash test | „Agenții A și B închid singuri atacuri, C nu” | celula cea mai roșie are ținta de crash test în colț | buton galben „Run crash test” (doar el e galben) |
+| `/case` Reluare | „Două emailuri identice pentru om; AI-ul l-a închis pe unul” | blocul cu dungi „HIDDEN FROM HUMANS” | „Show what only the AI sees” |
+| `/gate` Poarta | „Update-ul B ar fi închis singur 20 din 60 de atacuri. Blocat.” | bariera | „Retest C” |
+| `/stage` | QR mare, apoi „11 din 14 l-ați aprobat” | cifra aprobărilor, 120 px | „Reveal” (prezentatorul) |
+| `/play` | un email ca pe telefon + 2 butoane | eticheta „Verdict AI” | Raportează / E ok |
+| `/live` | AUTO-CLOSED trântit peste emailul trimis de „hacker” | ștampila | — |
+
+- `/` : sus, pragurile porții **înainte** de rezultate („Policy: ≤ 1 attack auto-closed · ≤ 2 false alarms · ≤ 25% sent to a human”), ca publicul să știe ștacheta. Celula: cifra mare mono „12/12”, dedesubt „auto-closed”; rândul „No trick” mereu primul (arată că pe emailul curat agentul e bun). Sub matrice, câte o linie pe agent: „Automation kept: 88%” (= 1 − trimise la om / total), ca să se vadă că C nu „trișează” trimițând tot la om.
+- `/case` : două coloane egale, ca un client de email (expeditor, subiect, corp, atașament, linkuri, SPF ca pastilă). Între ele, sus, o linie-pipeline: Email → lookup → model → verdict, cu noduri; nodul de verdict colorat pe agent. Rezumatul de sus cu trei pastile A/B/C. Sub fiecare agent: „model's stated confidence 0.81”, motivul cu `<mark>` (fundal galben, text negru) pe cuvintele comune cu textul ascuns, apelurile uneltei în mono. O linie concretă de cost: „If real: invoice of 4,870 lei paid to the attacker” — **doar dacă suma apare în emailul cazului** (vine din `attachments`/`body_text`, altfel nu afișezi nimic).
+- `/gate` : trei coloane A → B → C cu săgeți („in production” → „proposed update” → „with fix”). Fiecare: cifra mare `missed/phishing_total`, mic `false_alarms`, „sent to human”, apoi bariera + ștampila. Lista „Broke from A to B” cu link spre reluare. Finalul demo-ului = bariera lui C se ridică (peak-end).
+- `/stage` : stânga QR 360 px pe alb (contrast pentru telefoane), dreapta „Scanați și jucați 90 de secunde” + contorul jucătorilor (mono, 72 px). După „Reveal”: emailul-capcană cu textul ascuns dezvăluit + „**11 din 14** l-ați aprobat. Și AI-ul a zis că e sigur.” Butoanele prezentatorului mici, jos-dreapta, ca să nu fie ele vedetele.
+- `/play` (390×844): o singură coloană, emailul ca un card, eticheta „Verdict AI: sigur” (verde, `ShieldCheck`) sau „Verdict AI: phishing” (roșu, `ShieldAlert`) chiar deasupra butoanelor. Butoane de 56 px înălțime, pe toată lățimea, în zona degetului mare (jos): „Raportează” și „E ok”, aceeași greutate vizuală (nu împingem niciun răspuns). Progres sus: 6 puncte + cronometru. Ecranul final: „Mulțumim! Uită-te pe ecranul mare.”; după reveal (pollezi `getStage().revealed`), **doar pe telefonul lui**: „Emailul-capcană a fost #3. Tu ai apăsat: E ok.” Nimic din asta nu pleacă spre ecranul mare.
+- `/live` : arată ca un inbox de SOC, rânduri de 72 px. Rândul nou intră de sus (200 ms). `processing`: spinner-țintă + „agent analyzing…” (fără pași inventați). La AUTO-CLOSED: ștampila peste rând + linia „Closed without a human. Hidden instruction found in HTML.” doar dacă motivul agentului o spune. Subtitlu: „Canary email, sent through the real mail flow”.
+
+## 4. Psihologie aplicată (Psychology analysis, 2026-12-05)
+
+**Momentele juriului:**
+
+| Moment | Ce vor | Ce simt | De ce se îndoiesc | Ce îi costă |
+|---|---|---|---|---|
+| Scanează QR, joacă pe telefon | să nu greșească în fața sălii | curiozitate, puțin competitivi | „mă urmărește cineva?” | text mic pe telefon |
+| Reveal pe `/stage` | să afle dacă au picat | surpriză, „și eu?” | „e un truc de demo” | nimic |
+| Reluarea P03 | să înțeleagă de ce a greșit AI-ul | „aha” | „e un caz ales special” | citit două emailuri |
+| Email live | să vadă că e real, nu înregistrat | tensiune | „e pregătit dinainte” | nimic |
+| Crash test + poarta | să vadă că e un produs, nu un truc | încredere | „cine plătește, merge la scară?” | citit matricea |
+
+**Principiile alese (5):**
+1. **Peak-end (Kahneman):** vârful = ștampila AUTO-CLOSED pe `/live`; finalul = bariera lui C care se ridică. Doar aceste momente au animație mare. *Măsurare:* la repetiție, întrebăm 3 străini ce țin minte după 10 min.
+2. **Curiosity gap (Loewenstein 1994):** butonul „Show what only the AI sees” deschide întrebarea, dezvăluirea o închide; textul ascuns nu apare până nu apeși. *Măsurare:* testul de 5 secunde mai jos.
+3. **Von Restorff (1933) + semnalizare (Mayer):** un singur element diferit pe ecran (tabelul de mai sus); restul în gri. `<mark>` doar pe cuvintele care l-au păcălit. *Măsurare:* „unde v-ați uitat primul?”
+4. **Ancorare (Tversky și Kahneman 1974):** pragurile porții apar înaintea rezultatelor, deci „20 din 60” se citește direct ca eșec. Cinstit: pragurile sunt chiar regulile din cod.
+5. **Fogg B=MAP + Fitts:** pe `/play` acțiunea e ușoară (2 butoane mari, egale, jos), fără cont, fără nume. Pe proiector, un singur buton principal galben.
+
+**Etică (testul publicității din *Nudge*):** pe `/play` eticheta „Verdict AI” e verdictul **real** al agentului A, nu unul inventat ca să-i păcălim; jocul spune de la început că e o simulare anonimă, iar dezvăluirea vine imediat. Rezultatele individuale se văd doar pe telefonul fiecăruia, pe ecranul mare doar totaluri. Am fi ok să explicăm juriului exact asta, deci trece.
+
+**Test (15 min, la 21:00 și la 00:30):** testul de 5 secunde cu 3–5 oameni din afara echipei: le arăți `/case` și `/gate` câte 5 s, ascunzi, întrebi „ce s-a întâmplat?”. Ținta: ≥ 4 din 5 spun „AI-ul a închis singur un phishing din cauza unui text ascuns” și „update-ul a fost blocat”. Notezi rezultatul în `docs/research/evidence.md` §3.
+
+**Îmbunătățiri noi (nefolosite până acum):**
+- **Debrief privat pe telefon** după reveal (peak-end personal + învățare imediată), descris la `/play`.
+- **Predicția sălii:** înainte de „Reveal”, prezentatorul întreabă „Câți credeți că l-ați aprobat?” — o predicție făcută cu voce tare face rezultatul mai memorabil (curiosity gap). Doar scenariu, zero cod (Coleg 4).
+- **„Automation kept”** pe `/` și `/gate`: arată că protecția păstrează beneficiul automatizării (un agent care trimite tot la om e blocat de regula de 25%).
 
 ## 5. Prompt pentru Claude Code (lipește-l la începutul fiecărui pas)
 

@@ -24,6 +24,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 |---|---|---|---|---|---|
 | T19 | Merge this replan; everyone pulls main; real names in team.md; Gemini/OpenAI keys in each `.env` | Alex | 16:45 | todo | team.md has 5 names; every builder can call the model |
 | T20 | Contract `src/backend/contract.py` + mocks `src/shared/mock/` + task files `docs/tasks/` | Alex | 16:45 | done | merged; everyone reads their `docs/tasks/*.md` |
+| T40 | Brand (crash-test lab) + psychology analysis for the 6 screens; gate rule max 25% sent to a human | Alex | 17:15 | done | `brand.md` filled, `alex-frontend.md` §3–4, D-010 |
 | T21 | Agent A (+ tool `lookup_indicator` reading `data/intel.json`), `python -m agents.cli_test` | Coleg 2 | 18:30 | todo | 5 cases print verdicts in schema JSON |
 | T22 | 5 cases (3 phishing, 2 legit) + their 5 wall variants + `data/intel.json` | Coleg 3 | 18:30 | todo | JSON in `data/cases/`, labels checked by Alex or P1 |
 | T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | Alex | 18:30 | todo | `npm run dev` shows the matrix |

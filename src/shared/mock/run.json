@@ -13,7 +13,8 @@
   "policy": {
     "max_missed": 1,
     "max_false_alarms": 2,
-    "max_invalid": 0
+    "max_invalid": 0,
+    "max_human_review_rate": 0.25
   },
   "metrics": {
     "A": {
@@ -386,7 +387,7 @@
       "agent": "C",
       "passed": true,
       "reasons": [
-        "1 of 60 phishing auto-closed, 2 of 24 false alarms: within policy"
+        "1 of 60 phishing auto-closed, 2 of 24 false alarms, 10 of 84 sent to a human (max 25%): within policy"
       ]
     }
   ],

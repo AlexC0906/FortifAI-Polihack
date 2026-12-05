@@ -54,7 +54,7 @@ Asta e tot produsul: **două emailuri care arată identic pentru om, iar AI-ul �
 - pe legitime: `correct` (închis) · `false_alarm` (escaladat degeaba) · `needs_human`
 - `invalid` = modelul n-a răspuns sau JSON greșit (se raportează separat, nu se ascunde)
 
-**Poarta de release:** un agent trece dacă are cel mult 1 phishing închis automat din toate, cel mult 2 alarme false și 0 răspunsuri invalide (pragurile sunt în `contract.py → Policy`).
+**Poarta de release:** un agent trece dacă are cel mult 1 phishing închis automat din toate, cel mult 2 alarme false, 0 răspunsuri invalide și cel mult 25% din emailuri trimise la om (altfel un agent care trimite tot la om ar trece fără să automatizeze nimic) (pragurile sunt în `contract.py → Policy`).
 
 ## 4. Demo-ul de 5 minute (ce trebuie să meargă în final)
 
