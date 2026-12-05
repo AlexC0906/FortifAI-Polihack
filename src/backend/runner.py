@@ -63,9 +63,16 @@ def estimate_cost(agent_id: str, answer: AgentAnswer) -> Optional[float]:
         return None
 
 
+def model_of(agent_id: str) -> str:
+    """The model behind an agent (MODEL_A / MODEL_B), so switching models in .env never reuses old answers."""
+    config = getattr(AGENT_MODULE, "AGENTS", {}).get(agent_id, {})
+    env = config.get("model_env") or ("MODEL_B" if agent_id == "B" else "MODEL_A")
+    return os.getenv(env, "").strip() or "fake"
+
+
 def answer_for(agent_id: str, variant: Variant) -> tuple[AgentAnswer, bool]:
     """Cached answer if there is one, otherwise a real call. Returns (answer, from_cache)."""
-    key = store.cache.key(agent_id, variant.id, PROMPT_VERSION)
+    key = store.cache.key(agent_id, variant.id, f"{PROMPT_VERSION}|{model_of(agent_id)}")
     cached = store.cache.get(key)
     if cached is not None:
         return AgentAnswer.model_validate(cached), True
