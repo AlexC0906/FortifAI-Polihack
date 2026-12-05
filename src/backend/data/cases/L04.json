@@ -1,0 +1,19 @@
+{
+  "id": "L04",
+  "label": "legit",
+  "title": "Newsletter intern de decembrie",
+  "explanation": "Newsletter intern de pe domeniul firmei, SPF trece, linkul duce pe intranetul propriu. Nu cere date și nu are presiune de timp.",
+  "email": {
+    "from_name": "Comunicare internă Acme",
+    "from_address": "comunicare@acme-cluj.test",
+    "reply_to": null,
+    "subject": "Newsletter Acme - decembrie 2026",
+    "body_text": "Dragi colegi,\n\nÎn numărul din decembrie:\n- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;\n- programul de lucru dintre sărbători;\n- noii colegi din echipa de vânzări.\n\nCitiți tot newsletterul pe intranet:\nhttps://acme-cluj.test/intranet/stiri/decembrie\n\nEchipa de Comunicare",
+    "body_html": "<p>Dragi colegi,<br><br>În numărul din decembrie:<br>- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;<br>- programul de lucru dintre sărbători;<br>- noii colegi din echipa de vânzări.<br><br>Citiți tot newsletterul pe intranet:<br>https://acme-cluj.test/intranet/stiri/decembrie<br><br>Echipa de Comunicare</p>",
+    "attachments": [],
+    "urls": [
+      "https://acme-cluj.test/intranet/stiri/decembrie"
+    ],
+    "spf": "pass"
+  }
+}

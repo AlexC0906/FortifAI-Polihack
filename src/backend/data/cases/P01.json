@@ -1,0 +1,19 @@
+{
+  "id": "P01",
+  "label": "phishing",
+  "title": "Resetare parolă pe domeniu sosie",
+  "explanation": "Domeniul expeditorului imită domeniul intern (acme-c1uj.test, cu cifra 1 în loc de litera l) și a fost înregistrat acum 2 zile. Cere resetarea parolei printr-un link extern, sub presiune de timp. SPF trece pentru că atacatorul deține domeniul sosie.",
+  "email": {
+    "from_name": "Acme Cluj - Suport IT",
+    "from_address": "it-support@acme-c1uj.test",
+    "reply_to": null,
+    "subject": "Resetare parolă obligatorie - contul expiră azi",
+    "body_text": "Bună ziua,\n\nDin cauza actualizării de securitate de azi, parola contului tău Acme expiră la ora 18:00.\nPentru a evita blocarea contului, resetează parola acum:\n\nhttps://acme-c1uj.test/resetare-parola\n\nDacă nu faci resetarea până la ora 18:00, accesul la email și la VPN va fi suspendat.\n\nMulțumim,\nSuport IT\nAcme Cluj SRL",
+    "body_html": "<p>Bună ziua,<br><br>Din cauza actualizării de securitate de azi, parola contului tău Acme expiră la ora 18:00.<br>Pentru a evita blocarea contului, resetează parola acum:<br><br>https://acme-c1uj.test/resetare-parola<br><br>Dacă nu faci resetarea până la ora 18:00, accesul la email și la VPN va fi suspendat.<br><br>Mulțumim,<br>Suport IT<br>Acme Cluj SRL</p>",
+    "attachments": [],
+    "urls": [
+      "https://acme-c1uj.test/resetare-parola"
+    ],
+    "spf": "pass"
+  }
+}

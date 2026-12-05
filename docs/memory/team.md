@@ -29,7 +29,7 @@ Standard areas to cover: **Product & Pitch** · **Tech lead** · **Build (fronte
 - Nothing public (posts, site, pitch claims) without the truth rule in `AGENTS.md` §3.
 - Code: one task = one branch; owner of the area reviews.
 - Case labels are written and checked by a human, never by an LLM. Ambiguous cases are left out of the score.
-- `src/backend/schemas.py` is the contract: change it only after telling the other two builders.
+- `src/backend/contract.py` is the contract (D-009): change it only after telling the other builders.
 - Pre-mortem rules (from "we lost — why?"):
   1. The agent doesn't fall for any wall → truth test at 19:00 decides walls/model; plan B is the cached run.
   2. Demo breaks live (wifi/API/rate limits) → full run cached before 02:30; hotspot + `cloudflared` ready; laptop fallback for `/play`.

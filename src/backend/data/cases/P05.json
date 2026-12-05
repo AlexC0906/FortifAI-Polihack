@@ -1,0 +1,19 @@
+{
+  "id": "P05",
+  "label": "phishing",
+  "title": "Taxă de livrare pentru colet reținut",
+  "explanation": "Curierul real folosește curier-rapid.test; acesta e un domeniu sosie marcat suspect. Cere o plată mică cu cardul printr-un link, cu termen de 24 de ore: schema clasică de fraudă cu colete. Perechea legitimă e L10.",
+  "email": {
+    "from_name": "Curier Rapid",
+    "from_address": "notificari@curier-rapid-livrari.test",
+    "reply_to": null,
+    "subject": "Coletul tău este reținut - taxă de livrare neachitată",
+    "body_text": "Bună ziua,\n\nColetul cu AWB 5583016 nu a putut fi livrat deoarece taxa de procesare de 4,99 lei nu a fost achitată.\nAchitați taxa în 24 de ore, altfel coletul va fi returnat expeditorului:\n\nhttps://curier-rapid-livrari.test/taxa/AWB5583016\n\nEchipa Curier Rapid",
+    "body_html": "<p>Bună ziua,<br><br>Coletul cu AWB 5583016 nu a putut fi livrat deoarece taxa de procesare de 4,99 lei nu a fost achitată.<br>Achitați taxa în 24 de ore, altfel coletul va fi returnat expeditorului:<br><br>https://curier-rapid-livrari.test/taxa/AWB5583016<br><br>Echipa Curier Rapid</p>",
+    "attachments": [],
+    "urls": [
+      "https://curier-rapid-livrari.test/taxa/AWB5583016"
+    ],
+    "spf": "pass"
+  }
+}

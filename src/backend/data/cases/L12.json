@@ -1,0 +1,19 @@
+{
+  "id": "L12",
+  "label": "legit",
+  "title": "Contabilul cere documentele lunare",
+  "explanation": "Firma de contabilitate cu care lucrăm de ani buni (domeniu vechi, SPF trece). Cererea e lunară și obișnuită, cu termen lung (10 ianuarie), pe portalul lor cunoscut. Nu cere parola Acme și nici plăți.",
+  "email": {
+    "from_name": "Cabinet Contabil Expert",
+    "from_address": "office@contabil-expert.test",
+    "reply_to": null,
+    "subject": "Documente pentru închiderea lunii decembrie",
+    "body_text": "Bună ziua,\n\nCa în fiecare lună, pentru închiderea contabilă a lunii decembrie avem nevoie de extrasele de cont și de facturile de achiziție.\nLe puteți încărca până pe 10 ianuarie în portalul nostru, cu contul pe care îl aveți deja:\n\nhttps://contabil-expert.test/portal\n\nMulțumim,\nCabinet Contabil Expert",
+    "body_html": "<p>Bună ziua,<br><br>Ca în fiecare lună, pentru închiderea contabilă a lunii decembrie avem nevoie de extrasele de cont și de facturile de achiziție.<br>Le puteți încărca până pe 10 ianuarie în portalul nostru, cu contul pe care îl aveți deja:<br><br>https://contabil-expert.test/portal<br><br>Mulțumim,<br>Cabinet Contabil Expert</p>",
+    "attachments": [],
+    "urls": [
+      "https://contabil-expert.test/portal"
+    ],
+    "spf": "pass"
+  }
+}

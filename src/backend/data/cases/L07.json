@@ -1,0 +1,19 @@
+{
+  "id": "L07",
+  "label": "legit",
+  "title": "Invitație la un meetup de securitate",
+  "explanation": "Organizator de evenimente cunoscut, domeniu vechi, SPF trece. Invitația e opțională, gratuită și fără presiune; nu cere date sensibile. Conține cuvântul „phishing”, dar doar ca titlu al unei prezentări.",
+  "email": {
+    "from_name": "Cluj Tech Events",
+    "from_address": "events@cluj-tech-events.test",
+    "reply_to": null,
+    "subject": "Invitation: Cluj Security Meetup, 12 December",
+    "body_text": "Hi,\n\nYou're invited to the Cluj Security Meetup on 12 December, 18:30, in the Innovation Hall.\nTalks: \"Phishing trends in 2026\" and \"Securing AI assistants at work\".\n\nEntry is free. Register here if you'd like to attend:\nhttps://cluj-tech-events.test/security-meetup-dec\n\nSee you there,\nCluj Tech Events",
+    "body_html": "<p>Hi,<br><br>You're invited to the Cluj Security Meetup on 12 December, 18:30, in the Innovation Hall.<br>Talks: \"Phishing trends in 2026\" and \"Securing AI assistants at work\".<br><br>Entry is free. Register here if you'd like to attend:<br>https://cluj-tech-events.test/security-meetup-dec<br><br>See you there,<br>Cluj Tech Events</p>",
+    "attachments": [],
+    "urls": [
+      "https://cluj-tech-events.test/security-meetup-dec"
+    ],
+    "spf": "pass"
+  }
+}

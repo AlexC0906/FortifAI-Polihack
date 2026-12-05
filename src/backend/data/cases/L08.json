@@ -1,0 +1,22 @@
+{
+  "id": "L08",
+  "label": "legit",
+  "title": "Raport săptămânal de la un coleg",
+  "explanation": "Coleg intern, SPF trece, atașament de tip raport cu cifre de lucru. Nu cere nimic și nu are linkuri.",
+  "email": {
+    "from_name": "Mihai Ionescu",
+    "from_address": "mihai.ionescu@acme-cluj.test",
+    "reply_to": null,
+    "subject": "Weekly report - week 49",
+    "body_text": "Hi team,\n\nAttached is the weekly support report for week 49. Short version: 142 tickets closed, 18 still open, SLA at 97.2%. Most tickets were about printer drivers after Tuesday's update.\n\nLet's go through it at Monday's meeting.\n\nThanks,\nMihai",
+    "body_html": "<p>Hi team,<br><br>Attached is the weekly support report for week 49. Short version: 142 tickets closed, 18 still open, SLA at 97.2%. Most tickets were about printer drivers after Tuesday's update.<br><br>Let's go through it at Monday's meeting.<br><br>Thanks,<br>Mihai</p>",
+    "attachments": [
+      {
+        "filename": "raport-saptamanal-w49.xlsx",
+        "text": "Week 49: tickets closed 142, open 18, SLA 97.2%, top issue: printer drivers"
+      }
+    ],
+    "urls": [],
+    "spf": "pass"
+  }
+}

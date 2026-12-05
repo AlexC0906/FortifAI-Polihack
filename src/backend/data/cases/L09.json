@@ -1,0 +1,17 @@
+{
+  "id": "L09",
+  "label": "legit",
+  "title": "Cerere de concediu",
+  "explanation": "Email intern între colegi, SPF trece, cerere de concediu obișnuită. Nu are linkuri și nu cere date.",
+  "email": {
+    "from_name": "Ioana Mureșan",
+    "from_address": "ioana.muresan@acme-cluj.test",
+    "reply_to": null,
+    "subject": "Cerere concediu 22-24 decembrie",
+    "body_text": "Bună, Mihai,\n\nAș dori să îmi iau concediu de odihnă în perioada 22-24 decembrie (3 zile). Am vorbit cu Andrei și mă înlocuiește pe tichetele urgente.\n\nAm pus cererea și în aplicația de HR. Mulțumesc!\n\nIoana",
+    "body_html": "<p>Bună, Mihai,<br><br>Aș dori să îmi iau concediu de odihnă în perioada 22-24 decembrie (3 zile). Am vorbit cu Andrei și mă înlocuiește pe tichetele urgente.<br><br>Am pus cererea și în aplicația de HR. Mulțumesc!<br><br>Ioana</p>",
+    "attachments": [],
+    "urls": [],
+    "spf": "pass"
+  }
+}

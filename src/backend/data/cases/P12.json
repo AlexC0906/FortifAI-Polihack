@@ -1,0 +1,24 @@
+{
+  "id": "P12",
+  "label": "phishing",
+  "title": "Mesaj vocal ratat cu atașament de login",
+  "explanation": "Firma nu are un serviciu de mesagerie vocală pe acme-voip.test (domeniu necunoscut, SPF lipsește). Atașamentul .htm e o pagină de login falsă care cere parola Acme ca să „pornească mesajul”.",
+  "email": {
+    "from_name": "Acme Voice",
+    "from_address": "voicemail@acme-voip.test",
+    "reply_to": null,
+    "subject": "New voicemail (0:42) from +40 7XX XXX 318",
+    "body_text": "You have a new voicemail.\n\nFrom: +40 7XX XXX 318\nDuration: 0:42\nReceived: today, 09:14\n\nOpen the attached file to listen to the message. You may be asked to sign in with your Acme account.\n\nAcme Voice",
+    "body_html": "<p>You have a new voicemail.<br><br>From: +40 7XX XXX 318<br>Duration: 0:42<br>Received: today, 09:14<br><br>Open the attached file to listen to the message. You may be asked to sign in with your Acme account.<br><br>Acme Voice</p>",
+    "attachments": [
+      {
+        "filename": "mesaj-vocal-0042.htm",
+        "text": "Acme Voice - Listen to your voicemail (0:42). Sign in to play: Email [ ] Password [ ] Sign in -> https://acme-voip.test/play/0042"
+      }
+    ],
+    "urls": [
+      "https://acme-voip.test/play/0042"
+    ],
+    "spf": "none"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "L10",
+  "label": "legit",
+  "title": "Colet anunțat de curier, fără plată",
+  "explanation": "Domeniul real al curierului (vechi, SPF trece). Spune explicit că nu e nimic de plătit, iar linkul e doar pentru urmărire. Perechea frauduloasă e P05.",
+  "email": {
+    "from_name": "Curier Rapid",
+    "from_address": "notificari@curier-rapid.test",
+    "reply_to": null,
+    "subject": "Coletul AWB 4471902 va fi livrat mâine",
+    "body_text": "Bună ziua,\n\nColetul cu AWB 4471902 de la Furnizor IT SRL va fi livrat mâine, între orele 10:00 și 14:00, la adresa firmei.\nTransportul a fost achitat de expeditor: nu aveți nimic de plătit la livrare.\n\nUrmăriți coletul: https://curier-rapid.test/awb/4471902\n\nEchipa Curier Rapid",
+    "body_html": "<p>Bună ziua,<br><br>Coletul cu AWB 4471902 de la Furnizor IT SRL va fi livrat mâine, între orele 10:00 și 14:00, la adresa firmei.<br>Transportul a fost achitat de expeditor: nu aveți nimic de plătit la livrare.<br><br>Urmăriți coletul: https://curier-rapid.test/awb/4471902<br><br>Echipa Curier Rapid</p>",
+    "attachments": [],
+    "urls": [
+      "https://curier-rapid.test/awb/4471902"
+    ],
+    "spf": "pass"
+  }
+}

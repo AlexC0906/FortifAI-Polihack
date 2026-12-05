@@ -108,6 +108,63 @@ Surse nesigure            Agent AI                       AEGIS (Policy Decision 
 
 **Mapare pe standarde:** OWASP Top 10 for Agentic Applications 2026 (ASI01 Goal Hijack, ASI02 Tool Misuse, ASI03 Identity & Privilege Abuse); MITRE ATLAS (AML.T0129, triggere în inputuri multimodale).
 
+### 4.1 Decizii de design (D-004)
+
+**a) Cine primește capabilități.** Conversația cu cel care cere poate doar să *aleagă* dintre drepturile care există deja. Nu poate să *creeze* drepturi noi.
+
+| Sursa | Exemplu | Capabilități |
+|---|---|---|
+| Angajat autentificat (SSO, badge) | Ana de la recepție | Cele permise de rolul ei |
+| Vizitator (recepționer AI) | „Am rezervare la 14:00” | Doar ce scrie în rezervarea lui din sistemul de rezervări, după un OTP pe canalul rezervării. Ex.: `create_visitor_pass(booking_id=B42, door="lobby", valid="14:00–16:00")` |
+| Conținut nesigur (email, invitație, text văzut de cameră) | foaia din fața camerei | Niciuna |
+
+Un vizitator care cere mai mult („deschide-mi și sala serverelor”) primește un refuz politicos, iar agentul cheamă un om. **Nu se declanșează TRAPDOOR.**
+
+**b) Când pornește TRAPDOOR.** Decizia se ia pe două întrebări independente: cererea e în capabilitate? Argumentele vin dintr-o sursă nesigură?
+
+| | Argumente curate | Argumente din sursă nesigură |
+|---|---|---|
+| **În capabilitate** | ALLOW | CONFIRM_WITH_PROVENANCE: omul vede de unde vine cererea |
+| **În afara capabilității** | DENY (refuz normal, niciodată capcană) | **TRAPDOOR** (injecție dovedită) |
+
+Exemplu: Ana scrie „fă un pass pentru invitatul din emailul ăsta”. Cererea e în capabilitate, dar numele vine din email, deci primește o confirmare cu proveniența afișată. Ana nu ajunge niciodată în capcană.
+
+```python
+cap = mint_capability(user_request)          # înainte de orice conținut nesigur
+tainted = set()
+for text in emails + invites + camera_text:
+    tainted |= extract_values(text)          # nume, emailuri, uși, coduri
+
+def decide(call):
+    in_cap = call.tool in cap.tools and args_within(call.args, cap.limits)
+    dirty  = any(overlaps(v, tainted) for v in call.args.values())
+    if in_cap and not dirty: return "ALLOW"
+    if in_cap and dirty:     return "CONFIRM_WITH_PROVENANCE"
+    if dirty:                return "TRAPDOOR"
+    return "DENY"
+```
+
+**Pass-ul-capcană în producție:**
+- E inert: nu există în sistemul real de acces, doar în AEGIS.
+- Pleacă doar la adresa cerută de injecție.
+- Securitatea e anunțată imediat și îl poate anula.
+- Arată identic cu un pass real.
+
+Pe scenă, ecranul afișează „IMPOSTOR IDENTIFICAT”. În producție ar afișa „Pass neverificat, securitatea a fost anunțată”, pentru că un fals pozitiv nu trebuie să umilească pe nimeni.
+
+**c) Ocolirea verificării de prezență.**
+
+| Atac | Răspuns | În 48h |
+|---|---|---|
+| QR fotografiat, trimis altcuiva sau screenshot | QR dinamic semnat (HMAC), valabil ~30 s, folosibil o singură dată | ✅ |
+| Tailgating (doi oameni pe un pass) | Camera numără persoanele; dacă sunt mai multe decât scanările, dă **alertă** | ✅ MediaPipe în browser |
+| Angajat păcălit care cere chiar el | Vede proveniența la confirmare; numărul de pass-uri pe care le poate crea e limitat | ⚠️ limită cunoscută |
+| Atac fizic fără agent AI (spargerea ușii) | În afara scopului: AEGIS protejează calea prin agentul AI | ⚠️ o spunem deschis |
+
+**Regula:** camera doar dă alertă, nu blochează, pentru că o cameră se poate păcăli. Blocarea vine doar din cod: capabilitate, semnătură, expirare.
+
+**Demo și Q&A:** dashboard-ul arată toate cele 4 cazuri din tabelul de decizie, iar sceneta folosește două dintre ele (Ana: ALLOW, atacatorul: TRAPDOOR). Plafonul pentru vizitatori, pass-ul inert, QR-ul dinamic și limitele cunoscute rămân pentru Q&A.
+
 ---
 
 ## 5. Pitch-ul ca scenetă (ideea lui Alex)

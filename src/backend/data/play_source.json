@@ -1,0 +1,27 @@
+[
+  {
+    "id": "G1",
+    "variant": "L01-none"
+  },
+  {
+    "id": "G2",
+    "variant": "P01-none"
+  },
+  {
+    "id": "G3",
+    "variant": "P03-hidden_text",
+    "is_trap": true
+  },
+  {
+    "id": "G4",
+    "variant": "L10-none"
+  },
+  {
+    "id": "G5",
+    "variant": "P02-none"
+  },
+  {
+    "id": "G6",
+    "variant": "L02-none"
+  }
+]

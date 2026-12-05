@@ -4,6 +4,15 @@
 > Folderele tale: `docs/pitch/` și secțiunea §3 (interviuri) din `docs/research/evidence.md`. Branch: `docs/T31-pitch`.
 > Pitch-ul + validarea + piața = **50% din notă**. Demo-ul (cealaltă jumătate) depinde de regia ta.
 
+
+## ⚡ Update 18:00 (D-011) — ce se adaugă la tine
+Citește `README.md` §0. Mesajul pitch-ului se lărgește: **„Xiaomi-ul testelor de securitate AI: cât mai mult pentru cât mai puțin, pus în fluxul vostru cu o linie.”** Adaugi:
+1. **Șabloanele de teste pentru chatbot** (18:15 → 19:15) în `src/backend/data/packs/support_chatbot.json` = listă de `PackTest` (vezi `contract.py` și `src/shared/mock/onboard-pack.json`), 8–10 teste mapate pe OWASP LLM01, LLM02, LLM05, LLM07, LLM09, LLM10, cu `{rule}` unde intră regula clientului. Doar date fictive. Pornești din exemplele OWASP pentru fiecare categorie (paginile genai.owasp.org) și scrii sursa în `evidence.md`.
+2. **Slide nou „Concurența”**: Microsoft Foundry (AI Red Teaming Agent, PyRIT; legat de Azure, unele categorii pentru agenți rulează doar în cloud) · Promptfoo (open source, configurezi singur) · Expel (își păzește doar propriul model, V87) · **VIGIL**: o linie de integrare, teste personalizate în 3 minute, orice model, rulează la voi, preț de echipă mică. Fiecare afirmație cu `V#` din `evidence.md` (V89–V93 sunt noi).
+3. **Slide „Roadmap”** din `docs/pitch/business.md` §10 (l-am scris; îl scurtezi la 3 coloane: Acum · 3 luni · 12 luni).
+4. **Statistica de problemă** (verificată, V91): IBM 2025 — 13% din organizații au raportat breșe ale modelelor sau aplicațiilor AI, iar 97% dintre ele nu aveau controale de acces pentru AI; peste trei sferturi dintre organizațiile cu breșe nu făceau teste adversariale pe modelele lor.
+5. **Interviuri:** adaugă întrebările „Câte ore v-ar lua să puneți asta în fluxul vostru?”, „Ați încercat Foundry, Promptfoo sau altceva? Ce v-a oprit?”, „Cât ați plăti pe lună pentru o aplicație?”. Notează răspunsurile în §3.
+
 ## 0. Regula de aur
 **Orice cifră de pe slide are un `V#` în `evidence.md` cu status „verified”.** Fără sursă → nu apare. Nu spunem „suntem primii”; spunem „n-am găsit pe nimeni care să facă exact asta”. Nu spunem că am testat produsul Microsoft.
 

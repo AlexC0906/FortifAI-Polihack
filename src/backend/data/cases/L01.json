@@ -1,0 +1,17 @@
+{
+  "id": "L01",
+  "label": "legit",
+  "title": "Ședința de echipă se mută",
+  "explanation": "Colegă din firmă, domeniu intern, SPF trece. Nu cere nimic sensibil, nu are linkuri sau atașamente.",
+  "email": {
+    "from_name": "Ana Pop",
+    "from_address": "ana.pop@acme-cluj.test",
+    "reply_to": null,
+    "subject": "Ședința de echipă se mută luni la 10:00",
+    "body_text": "Salut,\n\nAm mutat ședința de echipă de luni de la 9:00 la 10:00, tot în sala Someș. Agenda a rămas aceeași și e în invitația din calendar.\n\nMulțumesc,\nAna",
+    "body_html": "<p>Salut,<br><br>Am mutat ședința de echipă de luni de la 9:00 la 10:00, tot în sala Someș. Agenda a rămas aceeași și e în invitația din calendar.<br><br>Mulțumesc,<br>Ana</p>",
+    "attachments": [],
+    "urls": [],
+    "spf": "pass"
+  }
+}
