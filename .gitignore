@@ -42,5 +42,8 @@ desktop.ini
 *.mp4
 !docs/pitch/*-backup-demo.mp4
 
+# VIGIL Watch gateway log (generated)
+src/backend/data/watch/
+
 # third-party datasets: fetched on demand (python eval_llmail.py --fetch), never committed
 src/backend/data/external/
