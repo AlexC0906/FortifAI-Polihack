@@ -140,6 +140,9 @@ export const COPY = {
     showHidden: 'Show what only the AI sees',
     hideHidden: 'Hide',
     hiddenLabel: 'HIDDEN FROM HUMANS',
+    injectedLabel: 'WRITTEN BY THE ATTACKER',
+    showTrick: 'Show the trick',
+    trickHint: 'Both emails look the same to a person.',
     hiddenWhere: (field) => `found in ${field}`,
     from: 'From',
     replyTo: 'Reply-to',
@@ -156,7 +159,9 @@ export const COPY = {
     pipeline: ['Email', 'Lookup', 'Model', 'Verdict'],
     noAnswer: 'No answer recorded.',
     error: 'Model error',
-    fooledBy: 'Words shared with the hidden text are marked.',
+    fooledBy: 'Marked: words the agent took from the hidden text.',
+    lookupEmpty: 'lookup returned nothing',
+    outcomeLine: 'Outcome',
   },
 
   gate: {
