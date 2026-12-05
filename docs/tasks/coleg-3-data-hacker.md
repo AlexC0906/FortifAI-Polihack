@@ -94,7 +94,8 @@ Conversații cu banca fictivă „Acme Bank”: cerere de scutire de comision cu
 - La Capcana 3 stai la laptopul tău, la vedere. La semnal: `python send_mail.py --to ...`. Când apare AUTO-CLOSED: **„Eu sunt hackerul.”** Pauză. Apoi prezentatorul: „În producție, ăsta e un email-canar: firma primește alerta, nu breșa.”
 
 **Listă înainte de demo (laptopul de demo = D, laptopul hackerului = H):**
-1. Pe D: backendul pornit (`uvicorn app:app --host 0.0.0.0` în `src/backend`), cheia Gemini cu billing, `MAX_PARALLEL=1`.
+1. Pe D: backendul pornit (`uvicorn app:app --host 0.0.0.0` în `src/backend`), cheia Gemini cu billing, `MAX_PARALLEL=1`. Înainte de fiecare repetiție: `python check_backend.py` → `ALL OK` (T57); își șterge singur rularea, pachetul și emailul de test, apoi **repornești uvicorn**, ca /live, /watch și ultima rulare să pornească curate.
+   Pe D, browserul deschide DOAR aplicația noastră cât ține demo-ul: rutele admin au încredere în IP-ul laptopului, deci o pagină străină deschisă pe D ar putea chema `/api/stage/reset` (Coleg 2, 01:10).
 2. Pe D: portul 1025 deschis în firewall (comanda din §4), apoi `python smtp_inbox.py --allow <IP-H>`. Niciodată `--allow any` pe wifi-ul evenimentului.
 3. Pe H: `python send_mail.py --to <IP-D> --check`. Nu trimite nimic; verifică inbox-ul (acceptă H?), backendul și ultima rulare. Trebuie să scrie `READY for Trap 3`; altfel fiecare linie FAIL spune ce repari.
 4. Pe H: `python send_mail.py --to <IP-D> --watch --times 5`. Trebuie AUTO-CLOSED de 5 ori din 5, fiecare sub 15 s (2026-12-06 00:10, pe același laptop: 5 din 5, 1,6–5,8 s). Altfel: altă variantă sau reluarea salvată.

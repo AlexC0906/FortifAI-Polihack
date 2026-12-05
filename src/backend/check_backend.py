@@ -1,7 +1,7 @@
 """Quick end-to-end check against a running server (no extra packages needed).
 
     1) start the server:  uvicorn app:app --reload --host 0.0.0.0 --port 8000
-    2) in another terminal: python check_backend.py
+    2) in another terminal: python check_backend.py   (cleans its own files after; then restart uvicorn)
 """
 
 import json
@@ -10,7 +10,7 @@ import time
 import urllib.error
 import urllib.request
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
+BASE = next((a for a in sys.argv[1:] if not a.startswith("--")), "http://127.0.0.1:8000")
 
 
 def call(method, path, body=None):
@@ -99,6 +99,21 @@ def main():
     print(f"guard: masked {masked!r}; 300 KB -> {big}; play flood -> {codes.count(429)} x 429")
     print("report:", f"{BASE}/api/report/{run_id}")
     print("ALL OK")
+    if "--keep" not in sys.argv and BASE.startswith(("http://127.0.0.1", "http://localhost")):
+        clean(run_id, pack["id"], pack_run_id, item["id"])
+
+
+def clean(run_id: str, pack_id: str, pack_run_id: str, live_id: str) -> None:
+    """Remove what this check wrote, so the stage shows the official run and an empty /live (T57).
+    Only this check's own files; the server still holds them in memory until it restarts."""
+    import store
+    for path in (store.run_path(run_id), store.results_path(run_id),
+                 store.RUNS_DIR / f"{pack_run_id}.json", store.DATA_DIR / "packs" / "generated" / f"{pack_id}.json"):
+        path.unlink(missing_ok=True)
+    live = store.read_json(store.LIVE_FILE, default=[]) or []
+    store.write_json(store.LIVE_FILE, [x for x in live if x.get("id") != live_id])
+    print("cleaned this check's run, pack and live email. NOW restart uvicorn, so /live, /watch and the"
+          " latest run start clean (--keep skips the cleanup)")
 
 
 if __name__ == "__main__":

@@ -78,10 +78,17 @@ def rate_limit_for(path: str, host: str) -> tuple[str, int] | None:
 
 
 def status() -> dict:
-    """Shown on /api/health: the limits in force and how full each client's window is."""
+    """Shown on /api/health: the limits in force and, per bucket, how many clients and the fullest window.
+    Totals only: no client IPs (anyone on the hotspot can read /api/health)."""
     now = time.monotonic()
+    windows: dict = {}
     with limiter._lock:
-        windows = {k: sum(1 for t in v if now - t < WINDOW_SECONDS) for k, v in limiter._hits.items()}
+        for k, v in limiter._hits.items():
+            used = sum(1 for t in v if now - t < WINDOW_SECONDS)
+            if used:
+                w = windows.setdefault(k.split("|", 1)[0], {"clients": 0, "busiest": 0})
+                w["clients"] += 1
+                w["busiest"] = max(w["busiest"], used)
     return {"max_body_kb": MAX_BODY // 1024, "play_per_min": _env_int("VIGIL_RATE_PLAY", 30),
             "v1_per_min": _env_int("VIGIL_RATE_V1", 60), "windows": windows}
 
