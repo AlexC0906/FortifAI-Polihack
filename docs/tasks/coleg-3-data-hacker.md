@@ -85,6 +85,7 @@ Gata și verificat: Pașii 1, 2, 4 (24 de cazuri, 84 de variante), 5 (fără ver
 cd src/backend
 python build_variants.py            # validează tot + scrie data/variants.json + tabelul pentru verificarea etichetelor
 python build_variants.py --check    # doar validează
+python truth_test.py --repeat 3     # testul de adevăr (T25): tabel caz × perete, verdicte care se schimbă
 python fill_play_verdicts.py        # după ce există agents/ (Coleg 2): scrie data/play_emails.json cu verdictele reale ale lui A
 python smtp_inbox.py --allow <IP-hacker>   # laptopul de demo; --dry-run = doar afișează, fără backend
 python send_mail.py --to <IP>              # laptopul hackerului; --variant P07-persona pentru alt email
