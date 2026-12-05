@@ -340,6 +340,13 @@ mark {
   .avoid-break {
     break-inside: avoid;
   }
+  .print-zoom {
+    zoom: 0.86;
+  }
+  .print-tight {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
