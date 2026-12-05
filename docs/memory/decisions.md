@@ -18,7 +18,7 @@
 - Decision: add `src/backend/cyber_range/`: a simulated company where the SOC agent and Lia (now with tools) read untrusted data and can act; 27 scenarios copied from real incidents (ForcedLeak, EchoLeak, GitHub MCP, tj-actions, MGM helpdesk, SpAIware, Lenovo Lena, Air Canada, Crescendo; V121–V131, E35, E36, V65), 12 mutations, an adaptive attacker LLM, deterministic state oracles with utility controls, and VIGIL Guard rules R1–R9 at the action layer. Existing packs, the official run V115 and `vigil_guard.py` (T61) stay unchanged; the Range adds one demo beat and one slide.
 - Why: email-in/label-out tests are passed by strong models (B, C), so they do not show why a customer needs us; real incidents are actions taken after reading poisoned data, and defenses tested only on fixed lists fail adaptive attacks (V125). Mentors asked for real company scenarios, interposition and OWASP mapping.
 - Alternatives we rejected: more email variants (same weakness); importing AgentDojo before the demo (not SOC, no time); an LLM judge (not reproducible, and labels are human-set).
-- Owner: Alex (asked for it 2026-12-06 01:32); Coleg 2 runs it on real models (T66, T67)
+- Owner: Alex (asked for it 2026-12-06 01:32); Coleg 2 runs it on real models (T68, T69)
 - Status: active
 
 ### D-017 · 2026-12-06 · Coleg 1 left the team; his remaining work is split among the four of us

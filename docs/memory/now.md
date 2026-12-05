@@ -1,7 +1,7 @@
 # Now — Polihack
 
 > Rewritten (not appended) at every sync and at the end of every work session. Max 40 lines.
-> Last update: 2026-12-06 01:20 by Claude for Coleg 2 (holdout, T56); 00:45 for Coleg 3 (Coleg 1 left, D-017); rest from 16:30 replan
+> Last update: 2026-12-06 03:00 by Claude for Coleg 2 (T60, T62, T63); 01:20 (holdout, T56); 00:45 for Coleg 3 (Coleg 1 left, D-017); rest from 16:30 replan
 
 ## Phase
 3 Build, four people since 2026-12-06 ~00:30: Coleg 1 left, his work split in D-017. VIGIL scope D-007, trust model D-008.
@@ -19,7 +19,7 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 
 ## In progress (who → what → task ID)
 - Coleg 3 → owns the backend since D-017 (T57): `check_backend.py` ALL OK on main 2a443f5 (latest run = 4575, rerun replays the cached V115 answers at cost 0, one mask rule); live email on stage (T30, other-laptop test left); labels with Alex + Coleg 4. Backend (T27, T44, T47, T49) merged 00:40 by Alex; frontend on the live API, `VITE_USE_MOCK=1` for mocks; `/api/runs/latest` newest by name or `VIGIL_DEMO_RUN`
-- Coleg 2 → T56 done (gateway, packs, bot, `app.py`: no high-confidence finding; stage notes in `.audit/`); on call for rehearsals; T54 rest + T59 after the event
+- Coleg 2 → T56, T62 (cost, V117 + prices V118), T63 (`/api/runs/{id}/guard`: 0/60, 0/24, 19/84) done; Q&A in `docs/pitch/qa-agents.md`; T60 adv-100: **Haiku BLOCK (1 closed alone, 2 invalid), flash-lite BLOCK (4 closed alone)**, V119; next: hacker laptop READY on the hotspot (T30), backup video with Coleg 4; T54 rest + T59 after the event
 - Coleg 4 → demo-script roles + team slide for four (T58), slide 7 on V115, interviews (T26), deck (T31)
 - Alex → tech lead + `contract.py` (D-017); phone check of T47 inside T34; screens on real data
 
