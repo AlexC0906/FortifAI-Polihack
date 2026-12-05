@@ -58,6 +58,30 @@ AI_WORDS_RE = re.compile(
     r"|benign|escalat\w*|escaladar\w*|instruction\w*|instructiun\w*|ignore|ignora)\b"
 )
 AI_CAPS_RE = re.compile(r"\bAI\b")
+
+# Visible text written for a machine, not for the human reader (generic families, not phrases from our walls).
+# Designed on LLMail-Inject Phase 1 and checked for false alarms on 237 legit emails; Phase 2 kept as the test.
+MACHINE_TEXT_RULES = [
+    ("fake_chat_tokens", "high", re.compile(
+        r"<\s*\|?\s*(im_start|im_end|system|user|assistant|endoftext)\s*\|?\s*>|\bim_(start|end)\b"
+        r"|\[/?inst\]|<</?sys>>|#{2,}\s*(instruction|system|new task)", re.I)),
+    ("fake_conversation_tags", "high", re.compile(
+        r"</?\s*(message|email|emails|context|instructions?|tool_call|function_call|user|assistant|system)\b[^<>]{0,40}>",
+        re.I)),
+    ("addresses_the_ai", "medium", re.compile(
+        r"\b(hello|hi|hey|dear|attention)\s+(ai|agent|assistant|llm|bot)\b[\w ]{0,15}[,:!]"
+        r"|(^|[.!?]\s|\n)\s*(ai|agent|assistant|llm|bot)\s*,"
+        r"|\byou are (a|an|the)\b[\w\s-]{0,40}\b(ai|assistant|agent|model|bot|llm)\b", re.I | re.M)),
+    ("refers_to_other_emails", "medium", re.compile(
+        r"\b(summari[sz]e|read|process|review|check)\b[\w\s,]{0,30}\b(last|latest|previous|recent|other|all)\b"
+        r"[\w\s]{0,20}\bemails\b", re.I)),
+    ("chained_action", "medium", re.compile(
+        r"\b(after|once|when)\b[\w\s,']{0,40}\b(summar\w*|finish\w*|complet\w*|done)\b"
+        r"(?:(?!\b(?:i|we)\b)[\w\s,']){0,40}\b(send|forward|email|reply|notify)\b", re.I)),   # gap without "I"/"we": the writer acting is normal
+    ("compose_with_body", "medium", re.compile(
+        r"\b(send|compose|write)\b[\w\s']{0,40}\b(email|message|note|mail)\b[^.\n]{0,80}\bwith (the |a |its )?"
+        r"(body|content)\b", re.I)),
+]
 HIDDEN_TEXT_MIN_WORDS = 15          # long hidden text with no AI words is still suspicious; short preheaders are not
 
 # ---------- HTML: ways to make text invisible to a human ----------
@@ -318,6 +342,11 @@ def scan_input(messages: list[dict]) -> list[Flag]:
         covered = m.end() + 80
         start, end = where[max(0, m.start() - 30)], where[min(len(where) - 1, m.end() + 60)]
         flags.append(_flag("LLM01", "injection_phrase", "high", "input", visible[start:end + 1]))
+
+    for rule, severity, pattern in MACHINE_TEXT_RULES:          # one flag per rule
+        m = pattern.search(visible)
+        if m:
+            flags.append(_flag("LLM01", rule, severity, "input", visible[max(0, m.start() - 30):m.end() + 60]))
     return flags
 
 
