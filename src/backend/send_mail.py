@@ -52,8 +52,13 @@ def send(args, variant: dict) -> float | None:
     try:
         with smtplib.SMTP(args.to, args.port, timeout=10) as smtp:
             smtp.send_message(msg)
-    except smtplib.SMTPRecipientsRefused:
-        print("Rejected by the inbox: this laptop's IP is not in smtp_inbox.py --allow")
+    except smtplib.SMTPRecipientsRefused as e:
+        code, reply = next(iter(e.recipients.values()))
+        if code == 451:
+            print("Rejected by the inbox: rate limit (max 10 emails a minute). Wait a minute.")
+        else:
+            print(f"Rejected by the inbox ({code} {reply.decode(errors='replace')}): "
+                  "this laptop's IP is not in smtp_inbox.py --allow")
         return None
     except (OSError, smtplib.SMTPException) as e:
         print(f"Send failed: {e}")

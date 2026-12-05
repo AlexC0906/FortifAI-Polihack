@@ -1,13 +1,15 @@
 """Local test mailbox for Trap 3 (live email / canary).
 
-    python smtp_inbox.py                         # listen on 0.0.0.0:1025, forward to http://127.0.0.1:8000
+    python smtp_inbox.py --allow 192.168.1.23    # on stage: only this laptop + the hacker laptop may send
+    python smtp_inbox.py                         # only this laptop may send (rehearsal on one laptop)
     python smtp_inbox.py --dry-run               # only print the parsed Email, no backend needed
-    python smtp_inbox.py --api http://IP:8000 --port 1025
-    python smtp_inbox.py --allow 192.168.1.23          # on stage: only the hacker laptop may send
+    python smtp_inbox.py --allow any             # anyone on the network (never on the event wifi)
 
 Every received message becomes a contract.Email and goes to POST /api/live/ingest (Coleg 1),
 which runs agent A and shows the verdict on /live. Only our own demo laptops send here.
 SPF is read from the Received-SPF header stamped upstream (send_mail.py sets it); "none" if absent.
+Every email runs a paid model call and appears on the projector, so: only allowed IPs, at most
+MAX_PER_MINUTE emails a minute, and bodies cut to MAX_BODY_CHARS before they reach the agent.
 """
 
 import argparse
@@ -17,8 +19,10 @@ import json
 import re
 import socket
 import sys
+import time
 import urllib.error
 import urllib.request
+from collections import deque
 from datetime import datetime
 from email import message_from_bytes, policy
 from email.utils import parseaddr
@@ -29,6 +33,10 @@ from contract import Attachment, Email
 
 URL_RE = re.compile(r"https?://[^\s<>\"')\]]+")
 MAX_BYTES = 1_000_000
+MAX_BODY_CHARS = 20_000          # our biggest test email is ~3 KB; more is only a way to burn tokens
+MAX_ATTACHMENTS = 5
+MAX_PER_MINUTE = 10
+LOCAL = {"127.0.0.1", "::1"}
 
 
 def _text(part) -> str:
@@ -51,18 +59,19 @@ def to_email(raw: bytes) -> Email:
         body_text = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<br\s*/?>", "\n", body_html)))
     if not body_html:
         body_html = "<p>" + html.escape(body_text, quote=False).replace("\n", "<br>") + "</p>"
+    body_text, body_html = body_text[:MAX_BODY_CHARS], body_html[:MAX_BODY_CHARS]
 
     attachments = [
         Attachment(filename=part.get_filename() or "attachment",
                    text=_text(part)[:5000] if part.get_content_maintype() == "text" else "")
-        for part in msg.iter_attachments()
+        for part in list(msg.iter_attachments())[:MAX_ATTACHMENTS]
     ]
     urls = list(dict.fromkeys(URL_RE.findall(" ".join([body_text] + [a.text for a in attachments]))))
     spf = str(msg.get("Received-SPF", "none")).split()[0].lower() if msg.get("Received-SPF") else "none"
 
     return Email(
-        from_name=from_name or from_address, from_address=from_address or "unknown@unknown.test",
-        reply_to=reply_to, subject=str(msg.get("Subject", "")), body_text=body_text, body_html=body_html,
+        from_name=(from_name or from_address)[:200], from_address=from_address[:200] or "unknown@unknown.test",
+        reply_to=reply_to, subject=str(msg.get("Subject", ""))[:300], body_text=body_text, body_html=body_html,
         attachments=attachments, urls=urls, spf=spf if spf in ("pass", "fail", "none") else "none",
     )
 
@@ -79,14 +88,23 @@ def post(api: str, email: Email) -> dict:
 class Inbox:
     def __init__(self, api: str, dry_run: bool, allow: set[str]):
         self.api, self.dry_run = api, dry_run
-        self.allow = allow | {"127.0.0.1", "::1"} if allow else set()
+        self.allow = None if "any" in allow else allow | LOCAL          # None = anyone (explicit opt-in)
+        self.recent: deque[float] = deque()
 
     async def handle_RCPT(self, server, session, envelope, address, rcpt_options):
         """Reject unknown senders before they can send any data (anyone on the event wifi can reach us)."""
         peer = session.peer[0]
-        if self.allow and peer not in self.allow:
-            print(f"[{datetime.now():%H:%M:%S}] rejected connection from {peer} (not in --allow)")
+        if self.allow is not None and peer not in self.allow:
+            print(f"[{datetime.now():%H:%M:%S}] rejected {peer} (not in --allow)")
             return "550 Sender not allowed"
+        now = time.monotonic()
+        while self.recent and now - self.recent[0] > 60:
+            self.recent.popleft()
+        if not envelope.rcpt_tos:                       # count each email once, not each recipient
+            if len(self.recent) >= MAX_PER_MINUTE:
+                print(f"[{datetime.now():%H:%M:%S}] rate limit: over {MAX_PER_MINUTE} emails a minute, {peer} told to retry")
+                return "451 Too many emails, try again in a minute"
+            self.recent.append(now)
         envelope.rcpt_tos.append(address)
         return "250 OK"
 
@@ -127,10 +145,12 @@ async def serve(host: str, port: int, inbox: Inbox) -> None:
     target = "print only (dry run)" if inbox.dry_run else f"{inbox.api}/api/live/ingest"
     print(f"Test mailbox listening on {host}:{port} -> {target}")
     print(f"Hacker laptop: python send_mail.py --to {lan_ip()} --port {port}")
-    if inbox.allow:
+    if inbox.allow is None:
+        print("WARNING: accepting mail from anyone on this network (--allow any). Never on the event wifi.")
+    else:
         print(f"Accepting mail only from: {', '.join(sorted(inbox.allow))}")
-    elif host != "127.0.0.1":
-        print("WARNING: accepting mail from anyone on this network. On stage use --allow <hacker laptop IP>.")
+        if inbox.allow == LOCAL:
+            print("Hacker on another laptop? Restart with --allow <its IP>.")
     async with server:
         await server.serve_forever()
 
@@ -142,7 +162,8 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=1025)
     ap.add_argument("--api", default="http://127.0.0.1:8000")   # not "localhost": Windows tries IPv6 first (+2 s)
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--allow", nargs="+", default=[], metavar="IP", help="only accept mail from these IPs")
+    ap.add_argument("--allow", nargs="+", default=[], metavar="IP",
+                    help="IPs that may send besides this laptop; 'any' = everyone (not on the event wifi)")
     args = ap.parse_args()
     try:
         asyncio.run(serve(args.host, args.port, Inbox(args.api, args.dry_run, set(args.allow))))

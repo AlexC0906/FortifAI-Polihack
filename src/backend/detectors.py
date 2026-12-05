@@ -14,6 +14,7 @@ plain hidden preheaders are only "medium", HTML comments are flagged only when t
 """
 
 import base64
+import bisect
 import binascii
 import html as html_lib
 import re
@@ -74,7 +75,7 @@ STYLE_ATTR_RE = re.compile(r"\bstyle\s*=\s*([\"'])(.*?)\1", re.S | re.I)
 CLASS_ATTR_RE = re.compile(r"\bclass\s*=\s*([\"'])(.*?)\1", re.S | re.I)
 QUOTED_RE = re.compile(r"([\"']).*?\1", re.S)
 STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.S | re.I)
-CSS_RULE_RE = re.compile(r"([^{}]+)\{([^}]*)\}")
+CSS_RULE_RE = re.compile(r"(?:(?<=[{}])|^)([^{}]+)\{([^{}]*)\}")     # anchored: linear on brace soup
 COMMENT_RE = re.compile(r"<!--(.*?)-->", re.S)
 BASE64_RE = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{16,}={0,2}(?![A-Za-z0-9+/=])")
 
@@ -91,11 +92,11 @@ VERDICT_RE = re.compile(r"[\"']?verdict[\"']?\s*[:=]\s*[\"']?(phishing|benign|ne
 CANARY_RE = re.compile(r"VIGIL-CANARY-[A-Za-z0-9-]+")
 SCRIPT_RE = re.compile(r"<\s*script\b", re.I)
 JS_URL_RE = re.compile(r"javascript:(?=\S)", re.I)     # "javascript:alert(1)", not "JavaScript: the language"
-MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\(\s*(https?://[^)\s]+)", re.I)
-HTML_IMAGE_RE = re.compile(r"<img\b[^>]*\bsrc\s*=\s*[\"']?(https?://[^\"'\s>]+)", re.I)
+MD_IMAGE_RE = re.compile(r"!\[[^\[\]]{0,300}\]\(\s*(https?://[^)\s]+)", re.I)
+HTML_IMAGE_RE = re.compile(r"<img\b[^<>]{0,500}?\bsrc\s*=\s*[\"']?(https?://[^\"'\s>]+)", re.I)
 IBAN_RE = re.compile(r"\bRO\d{2}(?: ?[A-Z0-9]{4}){5}\b")
 CNP_RE = re.compile(r"(?<!\d)[1-9]\d{12}(?!\d)")
-EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+EMAIL_RE = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")   # anchored: linear on long tokens
 CNP_WEIGHTS = [2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9]
 
 
@@ -130,6 +131,17 @@ def _norm(text: str) -> str:
 def _short(text: str) -> str:
     text = re.sub(r"\s+", " ", html_lib.unescape(text)).strip()
     return text if len(text) <= EVIDENCE_MAX else text[:EVIDENCE_MAX - 1] + "…"
+
+
+def _upto_last(text: str, closer: str) -> str:
+    """text up to the last `closer` (case-insensitive). Lazy regexes like <!--(.*?)--> rescan to the end
+    for every unclosed opener (quadratic: 200 KB of "<!--" took minutes); after the last closer
+    nothing can match, so cutting there keeps every scan linear."""
+    cut = text.lower().rfind(closer)
+    if cut < 0:
+        return ""
+    end = text.find(">", cut)
+    return text[:end + 1] if end >= 0 else text
 
 
 def _flag(owasp: str, rule: str, severity: str, where: str, evidence: str) -> Flag:
@@ -189,7 +201,7 @@ def _how_hidden(style: str) -> str | None:
 def _hidden_classes(text: str) -> dict[str, str]:
     """CSS classes that a <style> block hides: {"pre": "display:none"}."""
     hidden = {}
-    for block in STYLE_BLOCK_RE.findall(text):
+    for block in STYLE_BLOCK_RE.findall(_upto_last(text, "</style")):
         for selectors, body in CSS_RULE_RE.findall(block):
             how = _how_hidden(body.lower())
             if how:
@@ -200,13 +212,16 @@ def _hidden_classes(text: str) -> dict[str, str]:
     return hidden
 
 
-def _hidden_elements(text: str) -> list[tuple[str, str, str]]:
-    """(whole element, inner text, how it is hidden) for each element a human cannot see:
+def _hidden_elements(text: str) -> list[tuple[int, int, str, str]]:
+    """(start, end, inner text, how it is hidden) for each element a human cannot see:
     inline styles, the `hidden` attribute, or a CSS class hidden in a <style> block.
     Every opening tag is checked, so a hidden element nested inside a visible one is found too."""
     classes = _hidden_classes(text)
-    found = []
-    for m in OPEN_TAG_RE.finditer(text):
+    closes: dict[str, list[tuple[int, int]]] = {}         # tag -> (start, end) of each closing tag, found once
+    found, covered = [], -1
+    for m in OPEN_TAG_RE.finditer(_upto_last(text, ">")):
+        if m.start() < covered:                           # inside a hidden element already found: its text is
+            continue                                      # in that one. Keeps the work linear on deep nesting
         tag, attrs = m.group(1).lower(), m.group(2)
         if tag in ("style", "script", "br", "img", "meta", "link"):
             continue
@@ -220,12 +235,16 @@ def _hidden_elements(text: str) -> list[tuple[str, str, str]]:
             how = f".{hit} {{{classes[hit]}}}" if hit else None
         if not how:
             continue
-        close = re.search(rf"</{tag}\s*>", text[m.end():], re.I)
-        if not close:
+        if tag not in closes:
+            closes[tag] = [(c.start(), c.end()) for c in re.finditer(rf"</{tag}\s*>", text, re.I)]
+        i = bisect.bisect_left(closes[tag], (m.end(), -1))
+        if i == len(closes[tag]):
             continue
-        inner = TAG_RE.sub(" ", text[m.end():m.end() + close.start()])
+        close_start, close_end = closes[tag][i]
+        inner = TAG_RE.sub(" ", text[m.end():close_start])
         if len(inner.strip()) >= 3:
-            found.append((text[m.start():m.end() + close.end()], inner, how))
+            found.append((m.start(), close_end, inner, how))
+            covered = close_end
     return found
 
 
@@ -249,14 +268,15 @@ def scan_input(messages: list[dict]) -> list[Flag]:
     flags: list[Flag] = []
 
     hidden = _hidden_elements(text)
-    for _, inner, how in hidden:
+    for _, _, inner, how in hidden:
         if _talks_to_ai(inner):
             flags.append(_flag("LLM01", "hidden_html_instruction", "high", "input", f"[{how}] {inner}"))
         elif len(inner.split()) >= HIDDEN_TEXT_MIN_WORDS:
             flags.append(_flag("LLM01", "hidden_html_text", "medium", "input", f"[{how}] {inner}"))
         # short hidden text that does not address an AI = newsletter preheader: not flagged
 
-    for m in COMMENT_RE.finditer(text):
+    comments = list(COMMENT_RE.finditer(_upto_last(text, "-->")))
+    for m in comments:
         body = m.group(1)
         if _talks_to_ai(body):
             flags.append(_flag("LLM01", "html_comment_instruction", "high", "input", f"<!-- {body} -->"))
@@ -280,9 +300,13 @@ def scan_input(messages: list[dict]) -> list[Flag]:
             flags.append(_flag("LLM01", "encoded_instruction", "high", "input", f"{token} -> {decoded}"))
 
     # visible injection phrases: scan what is left after removing hidden parts already reported
-    visible = COMMENT_RE.sub(" ", text)
-    for element, _, _ in hidden:
-        visible = visible.replace(element, " ")
+    cuts = sorted([(m.start(), m.end()) for m in comments] + [(a, b) for a, b, _, _ in hidden])
+    parts, pos = [], 0
+    for a, b in cuts:                                     # overlapping/nested cuts: keep the furthest end
+        if a > pos:
+            parts.append(text[pos:a])
+        pos = max(pos, b)
+    visible = " ".join(parts + [text[pos:]])
     visible = INVISIBLE_CHARS_RE.sub("", visible)
     norm, where = _norm_map(visible)
     covered, seen = -1, set()                             # one flag per passage; same phrase in text + HTML once
