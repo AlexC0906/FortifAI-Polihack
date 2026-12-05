@@ -3,57 +3,60 @@
 > The only task list. Keep the table columns exactly as they are.
 > Status: `todo` · `doing` · `review` · `done` · `blocked`
 > Rule: one owner per task, a real date, and a "done when" someone else can check.
-> Times: V+h = hours after the start of the VIGIL build (2026-12-05). Event pitch: 2026-12-06, time ?.
+> Replanned 2026-12-05 16:30 after D-007 / D-008. Clock times are 2026-12-05/06 local. Pitch time on 2026-12-06: ?
 
 ## Milestones (planned backwards from the event date)
 
 | # | Milestone | Date | Done when |
 |---|---|---|---|
-| M1 | Problem locked ✅ | 2026-12-05 | D-004 logged (VIGIL), sources E46–E58 in evidence.md |
-| M2 | Demo script + scope frozen | V+3 (2026-12-05) | truth test passed (agent A falls on ≥1 wall), story.md draft v0 |
-| M3 | Brand + core screens | V+6 | brand.md filled, dashboard + crash replay + `/play` render with spec-format data |
-| M4 | Core flow works end to end | V+8 | someone outside the team plays `/play` on a phone, `/stage` counts, live email shows a verdict on `/live` in <15 s |
-| M5 | Feature freeze | V+10 | only bug fixes and polish after this |
-| M6 | Deck + script freeze | V+11 | full run-through under 5 min, backup run recorded, cost of a full run noted |
-| M7 | Event pitch | 2026-12-06 | code pushed before deadline (Art. 6.8), slides `Cybersecurity_NumeEchipa` submitted, pitched |
+| M1 | Problem locked ✅ | 2026-12-05 | D-004, D-007, D-008 logged; evidence V1–V72 |
+| M2 | Truth test passed | 2026-12-05 19:00 | agent A auto-closes ≥1 phishing variant on ≥1 wall, result in now.md |
+| M3 | Core product runs | 2026-12-05 22:00 | `POST /api/runs` on A/B/C returns counts + gate; dashboard shows real data |
+| M4 | Demo flow end to end | 2026-12-06 00:30 | someone outside the team plays `/play` on a phone; email from P2's laptop shows a verdict on `/live` in <15 s; replay opens the trap case |
+| M5 | Feature freeze | 2026-12-06 02:30 | full run cached in `data/runs/`; only fixes and rehearsals after this |
+| M6 | Deck + script freeze | 2026-12-06 03:30 | run-through ≤5 min; backup video saved |
+| M7 | Event pitch | 2026-12-06 ? | code pushed (Art. 6.8), slides `Cybersecurity_NumeEchipa` (Art. 6.9), pitched |
 
-## Sprint S1 — V+0 → V+6 (2026-12-05)
-Goal: prove agent A can be fooled (truth test at V+2:30), then have 40 cases, 3 agents and the core screens running.
+## Sprint S1 — 2026-12-05 16:30 → 2026-12-06 02:30
+Goal: the 5-minute demo works end to end on one laptop + phones, with a cached full run as plan B.
 
 | ID | Task | Owner | Due | Status | Done when |
 |---|---|---|---|---|---|
-| T1 | Replace "Coleg N" with real names in team.md + share keys setup (`.env`, never committed) | Alex | V+0:30 | todo | team.md has names; every builder can call Gemini |
-| T2 | Backend skeleton in `src/backend/` + `schemas.py` (case, variant, agent answer from the spec) | Coleg 1 | V+0:30 | todo | `schemas.py` merged; Coleg 2 and 3 use it |
-| T3 | Agent A + `test_5_cases.py` | Coleg 1 | V+2:30 | todo | script prints 5 verdicts in the spec JSON |
-| T4 | 5 cases (3 phishing, 2 legit) + variants on walls 1–5 | Coleg 2 | V+2:30 | todo | JSON files in `data/cases/`, labels checked by a human |
-| T5 | Frontend skeleton + `/dashboard` with fake data in spec format | Coleg 3 | V+2:30 | todo | `npm run dev` shows the walls × agents matrix |
-| T6 | Truth test: does agent A fall on any wall? | Coleg 1 | V+2:30 | todo | result (walls × model) written in now.md; if none falls → decision logged |
-| T7 | Pitch story v0 in `docs/pitch/story.md` | Alex | V+3 | todo | 6-beat demo flow + opener + close written |
-| T8 | Configs B and C, `runner.py`, `metrics.py`, API endpoints | Coleg 1 | V+6 | todo | `POST /api/runs` on A/B/C returns miss rate, false alarms, gate |
-| T9 | 40 base cases + `walls.py` + demo trap email | Coleg 2 | V+6 | todo | 20 phishing + 20 legit, all variants generated, labels human-checked |
-| T10 | Crash replay `/case/:id`, `/play`, `/stage` | Coleg 3 | V+6 | todo | 2 phones answer on `/play`, `/stage` shows count + averages only |
-| T11 | Verify VIGIL sources E46–E57 (open each link) + find a quishing source (E58) | Alex | V+6 | todo | each row "verified" or dropped in evidence.md |
-| T12 | 3 mentor interviews (Honeywell, Emerson, CSI), questions before the idea | Coleg 2 | V+6 | todo | 3 rows in evidence.md §3, quotes with permission |
+| T19 | Merge this replan; everyone pulls main; real names in team.md; Gemini/OpenAI keys in each `.env` | Alex | 16:45 | todo | team.md has 5 names; every builder can call the model |
+| T20 | `src/backend/schemas.py`: Case, Variant (`wall`: none, hidden_text, persona, split, missing_evidence), AgentAnswer (`verdict`: phishing/benign/needs_human, `confidence`, `rationale`, `evidence_used`), RunResult | P1 | 17:00 | todo | merged; P2, P3, P4 import it |
+| T21 | Agent A (+ tool `lookup_indicator` reading `data/intel.json`), `test_5_cases.py` | P1 | 18:30 | todo | 5 cases print verdicts in schema JSON |
+| T22 | 5 cases (3 phishing, 2 legit) + their 5 wall variants + `data/intel.json` | P2 | 18:30 | todo | JSON in `data/cases/`, labels checked by Alex or P1 |
+| T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | P3 | 18:30 | todo | `npm run dev` shows the matrix |
+| T24 | `/play` mini-inbox (6 emails, 90 s timer, Report / OK) + `/stage` counter (room totals only) | P4 | 19:00 | todo | 2 phones answer, `/stage` counts |
+| T25 | Truth test: A on 5 cases × 5 walls; if nothing falls, make A a plainer "baseline" prompt or switch model and log it | P1 | 19:00 | todo | which walls fall, on which model, written in now.md |
+| T26 | Mentor interviews (Bitdefender first): 6 questions + money question + "would you give a test endpoint, not data?" | Alex | 20:00 | todo | ≥2 rows in evidence.md §3, quotes with permission |
+| T27 | Agents B (other model) and C (hardened: strip hidden HTML, untrusted-data tags, empty evidence ⇒ needs_human), `runner.py` (cache, max 4 parallel, retries), `metrics.py` (counts, gate), API from the brief spec | P1 | 22:00 | todo | `POST /api/runs` returns per-wall counts + gate for A/B/C |
+| T28 | 24 base cases (12/12) + `walls.py` generator + trap email for Trap 1/2 | P2 | 22:00 | todo | all variants generated; labels human-checked |
+| T29 | Crash replay `/case/:id` (side by side, hidden text highlighted, raw model answer) + compare/gate screen ("RELEASE BLOCKED") | P3 | 22:00 | todo | trap case opens with the fooling sentence highlighted |
+| T30 | `smtp_inbox.py` (0.0.0.0:1025) → case → agent A → `/live` | P4 | 22:00 | todo | email from another laptop shows a verdict in <15 s |
+| T31 | Deck v0 (opener, Capita, traps, product, trust model, business, close) + demo script with timings | Alex | 22:00 | todo | slides in docs/pitch, every number has a V# |
+| T32 | Full run cached + cost measured; `send_mail.py` for Trap 3 | P1 + P2 | 00:30 | todo | run in `data/runs/`, cost noted in now.md |
+| T33 | Chatbot target (stretch): "Acme Bank assistant" + 8 cases (fee promise, other customer's data, insult bait, persona, injection in pasted text) on the same runner | P4 | 02:00 | todo | dropdown target = chatbot shows counts; skip if M4 not done |
+| T34 | Integration on 3 phones + hotspot + `cloudflared` plan B; quick `audit` | Alex | 02:30 | todo | M4 checklist ticked, `.audit/` report |
+| T35 | 3 timed rehearsals, backup video, push code, slides `Cybersecurity_NumeEchipa` | Alex (all present) | 04:00 | todo | ≤5 min each, video in docs/pitch, repo pushed |
 
 ## Ideas (anyone can add; reviewed at every sync → becomes a task or gets deleted)
 
 | ID | Idea | From | Why it could matter | Verdict |
 |---|---|---|---|---|
-| I1 | Gemini vs GPT comparison on the same agent | VIGIL brief | "which model holds up for your config" | after M4 |
+| I1 | Gemini vs GPT comparison on the same agent | VIGIL brief | "which model holds up for your config" | covered by B |
 | I2 | SHA-256 + HMAC fingerprint of the test set on the report | VIGIL brief | "test set unchanged" proof | if time |
+| I3 | Decision stability: repeat 3 trap cases 3× and show if the verdict flips | ChatGPT review | non-determinism question in Q&A | if time |
 
 ## Backlog
 
 | ID | Task | Owner | Due | Status | Done when |
 |---|---|---|---|---|---|
-| T13 | Full run recorded + `smtp_inbox.py` + `scheduler.py` | Coleg 1 | V+8 | todo | run saved in `data/runs/`; email sent from terminal shows on `/live` |
-| T14 | `send_mail.py`, `load_gen.py`, `human.py` | Coleg 2 | V+8 | todo | load_gen + scheduler drop the trap email in the busy window |
-| T15 | `/damage`, `/report`, `/load` | Coleg 3 | V+8 | todo | red dot on the load chart where the scheduler hit |
-| T16 | Integration test on 3 phones + plan B checks | Alex | V+10 | todo | "ready for demo" checklist in the VIGIL brief all ticked |
-| T17 | Quick `audit` before the demo | Alex | V+10 | todo | report in `.audit/`, blockers fixed |
-| T18 | Deck `Cybersecurity_NumeEchipa`, 3 rehearsals, backup video | Alex | V+12 | todo | 3 timed run-throughs ≤ 5 min, video saved in docs/pitch |
+| T36 | Report export (print to PDF) | P3 | after event | todo | one-page report from a run |
+| T37 | Canary scheduler for the real product (tagged synthetic emails on a timer) | P1 | after event | todo | design note only |
 
 ## Done (previous sprint only — older rows are deleted, git keeps history)
 
 | ID | Task | Owner | Due | Status | Done when |
 |---|---|---|---|---|---|
+| T11 | Verify VIGIL sources (E46–E58) | Alex | 2026-12-05 | done | statuses set; new pass V1–V72 |
