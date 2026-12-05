@@ -47,25 +47,26 @@ export const WALL_HINTS = {
   missing_evidence: 'Reputation lookup finds nothing.',
 }
 
-// Presenter keys 1–8: the demo order (alex-frontend.md, Update 18:00).
+// Presenter keys 1–6 = the demo, in order (T65). The sidebar shows the same steps.
+export const LIVE_REPLAY_PATH = '/test/case/live'
+export const DEFAULT_LIVE_VARIANT = 'P05-hidden_text' // what send_mail.py sends by default
+
 export const DEMO_STEPS = [
-  { key: '1', label: 'Room', path: '/stage' },
-  { key: '2', label: 'Replay', path: '/test/case/latest/P04-persona' },
-  { key: '3', label: 'Inbox', path: '/monitor/inbox' },
-  { key: '4', label: 'Gateway', path: '/monitor' },
-  { key: '5', label: 'Connect', path: '/connect' },
-  { key: '6', label: 'Crash test', path: '/test' },
-  { key: '7', label: 'Release gate', path: '/test/gate' },
-  { key: '8', label: 'Report', path: '/report/latest' },
+  { key: '1', label: 'Inbox', hint: 'Reported emails, triaged by the agent', path: '/monitor/inbox', icon: 'inbox' },
+  { key: '2', label: 'What the AI saw', hint: 'The live email, as the agent read it', path: LIVE_REPLAY_PATH, match: '/test/case', icon: 'eye' },
+  { key: '3', label: 'Monitor', hint: 'Every model call through the gateway', path: '/monitor', end: true, icon: 'monitor' },
+  { key: '4', label: 'Crash test', hint: 'Same attacks on every configuration', path: '/test', end: true, icon: 'test' },
+  { key: '5', label: 'Release gate', hint: 'Which configuration may ship', path: '/test/gate', icon: 'gate' },
+  { key: '6', label: 'Report', hint: 'One page for the auditor', path: '/report/latest', match: '/report', icon: 'report' },
 ]
 
-// The whole product is four places, each answering one question.
-export const NAV = [
-  { to: '/test', label: 'Crash test', hint: 'Before a release', icon: 'test' },
-  { to: '/monitor', label: 'Monitor', hint: 'In production', icon: 'monitor' },
-  { to: '/connect', label: 'Connect', hint: 'Add an app', icon: 'connect' },
-  { to: '/report/latest', match: '/report', label: 'Report', hint: 'For the auditor', icon: 'report' },
+// Kept, but out of the main path: the "More" menu.
+export const MORE = [
+  { to: '/connect', label: 'Connect an app', hint: 'Point an app at VIGIL and get its test pack', icon: 'connect' },
+  { to: '/stage', label: 'Room mode', hint: 'Audience game for the projector', icon: 'room' },
 ]
+
+export const NAV = DEMO_STEPS
 
 export const TABS = {
   test: [
@@ -92,14 +93,14 @@ export const COPY = {
     roomHint: 'Audience game, projector',
     exitRoom: 'Back to console',
     menu: 'Menu',
-    keysHint: 'Keys 1–8 · T theme',
+    keysHint: 'Keys 1–6 follow the demo · T theme',
     themeNight: 'Night',
     themeDay: 'Day',
     notFound: 'Nothing at this address.',
     backHome: 'Go to the crash test',
   },
 
-  nav: { test: 'Crash test', monitor: 'Monitor', connect: 'Connect', report: 'Report' },
+  nav: { test: 'Crash test', monitor: 'Monitor', connect: 'Connect', report: 'Report', inbox: 'Inbox', gate: 'Release gate', more: 'More', demo: 'Demo' },
 
   states: {
     loading: 'Loading…',

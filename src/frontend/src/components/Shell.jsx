@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Activity, ChevronRight, FileText, FlaskConical, Menu, Moon, Plug, Presentation, Sun, X } from 'lucide-react'
+import { Activity, ChevronDown, ChevronRight, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, Presentation, Sun, X } from 'lucide-react'
 import Mark from './Mark.jsx'
-import { COPY, NAV, TABS } from '../copy.js'
+import { COPY, DEMO_STEPS, MORE } from '../copy.js'
 import { USE_MOCK } from '../api.js'
 
-const ICONS = { test: FlaskConical, monitor: Activity, connect: Plug, report: FileText }
+const ICONS = { inbox: Inbox, eye: Eye, monitor: Activity, test: FlaskConical, gate: DoorClosed, report: FileText, connect: Plug, room: Presentation }
 
 export function MockBadge({ className = '' }) {
   if (!USE_MOCK) return null
@@ -20,44 +20,54 @@ export function MockBadge({ className = '' }) {
   )
 }
 
-// Where am I: section › view › item. Derived from the route only.
+// Where am I: demo step › item. Derived from the route only.
 function crumbsOf(pathname) {
-  const parts = pathname.split('/').filter(Boolean)
-  const [section, sub, ...rest] = parts
+  const [section, sub, ...rest] = pathname.split('/').filter(Boolean)
   if (section === 'test') {
-    const root = { label: COPY.nav.test, to: '/test' }
-    if (sub === 'gate') return [root, { label: TABS.test[1].label }]
-    if (sub === 'case') return [root, { label: COPY.replay.title }, { label: decodeURIComponent(rest[1] ?? ''), mono: true }]
-    return [root, { label: TABS.test[0].label }]
+    if (sub === 'gate') return [{ label: COPY.nav.gate }]
+    if (sub === 'case') return [{ label: DEMO_STEPS[1].label }, { label: decodeURIComponent(rest[1] ?? ''), mono: true }]
+    return [{ label: COPY.nav.test }]
   }
-  if (section === 'monitor')
-    return [{ label: COPY.nav.monitor, to: '/monitor' }, { label: sub === 'inbox' ? TABS.monitor[1].label : TABS.monitor[0].label }]
-  if (section === 'connect') return [{ label: COPY.nav.connect }]
+  if (section === 'monitor') return [{ label: sub === 'inbox' ? COPY.nav.inbox : COPY.nav.monitor }]
+  if (section === 'connect') return [{ label: COPY.nav.more }, { label: COPY.nav.connect }]
   if (section === 'report') return [{ label: COPY.nav.report }, { label: decodeURIComponent(sub ?? ''), mono: true }]
   return []
+}
+
+function isActive(pathname, n) {
+  const m = n.match ?? n.path ?? n.to
+  return n.end ? pathname === m : pathname.startsWith(m)
 }
 
 function NavList({ onNavigate }) {
   const { pathname } = useLocation()
   return (
     <nav aria-label={COPY.app.navLabel} className="flex flex-col gap-1">
-      {NAV.map((n) => {
+      {DEMO_STEPS.map((n) => {
         const Icon = ICONS[n.icon]
-        const active = pathname.startsWith(n.match ?? n.to)
+        const active = isActive(pathname, n)
         return (
           <Link
-            key={n.to}
-            to={n.to}
+            key={n.key}
+            to={n.path}
             onClick={onNavigate}
             aria-current={active ? 'page' : undefined}
-            title={n.hint}
-            className={`group relative flex h-12 items-center gap-3.5 rounded-[8px] px-4 ${
+            title={`${n.hint} (key ${n.key})`}
+            className={`group relative flex h-12 items-center gap-3 rounded-[8px] px-3 ${
               active ? 'bg-surface-2 text-ink' : 'text-muted hover:bg-surface hover:text-ink'
             }`}
           >
             {active && <span className="absolute inset-y-3 left-0 w-[3px] rounded-r-[2px] bg-brand" aria-hidden />}
-            <Icon size={20} strokeWidth={1.75} aria-hidden className="shrink-0" />
-            <span className={`text-[16px] ${active ? 'font-semibold' : 'font-medium'}`}>{n.label}</span>
+            <span
+              className={`mono flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border text-[13px] font-semibold ${
+                active ? 'border-brand bg-brand text-on-brand' : 'border-line-strong'
+              }`}
+              aria-hidden
+            >
+              {n.key}
+            </span>
+            <Icon size={18} strokeWidth={1.75} aria-hidden className="shrink-0" />
+            <span className={`text-[15px] ${active ? 'font-semibold' : 'font-medium'}`}>{n.label}</span>
           </Link>
         )
       })}
@@ -65,18 +75,52 @@ function NavList({ onNavigate }) {
   )
 }
 
+function MoreMenu({ onNavigate }) {
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(() => MORE.some((m) => pathname.startsWith(m.to)))
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex h-10 w-full items-center justify-between rounded-[8px] px-3 text-[15px] font-medium text-muted hover:bg-surface hover:text-ink"
+      >
+        {COPY.nav.more}
+        <ChevronDown size={16} className={open ? 'rotate-180' : ''} aria-hidden />
+      </button>
+      {open && (
+        <ul className="mt-1 flex flex-col gap-1">
+          {MORE.map((m) => {
+            const Icon = ICONS[m.icon]
+            const active = pathname.startsWith(m.to)
+            return (
+              <li key={m.to}>
+                <Link
+                  to={m.to}
+                  onClick={onNavigate}
+                  title={m.hint}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex h-10 items-center gap-3 rounded-[8px] px-3 text-[15px] ${
+                    active ? 'bg-surface-2 font-semibold text-ink' : 'text-muted hover:bg-surface hover:text-ink'
+                  }`}
+                >
+                  <Icon size={18} strokeWidth={1.75} aria-hidden />
+                  {m.label}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function RailFooter({ theme, onToggleTheme, onNavigate }) {
   return (
     <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4">
-      <Link
-        to="/stage"
-        onClick={onNavigate}
-        title={COPY.app.roomHint}
-        className="flex h-11 items-center gap-3.5 rounded-[8px] px-4 text-muted hover:bg-surface hover:text-ink"
-      >
-        <Presentation size={20} strokeWidth={1.75} aria-hidden />
-        <span className="text-[16px] font-medium">{COPY.app.room}</span>
-      </Link>
+      <MoreMenu onNavigate={onNavigate} />
       <div className="flex items-center justify-between gap-2 px-4">
         <span className="text-[13px] text-muted">{COPY.app.keysHint}</span>
         <button

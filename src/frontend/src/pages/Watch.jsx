@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 import { API_BASE, getWatchEvents, getWatchStats } from '../api.js'
-import { COPY, OWASP_NAMES, TABS } from '../copy.js'
+import { COPY, OWASP_NAMES } from '../copy.js'
 import { KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
 import { useApi } from '../hooks.js'
 import { pct, timeOf, usd } from '../format.js'
@@ -33,7 +33,7 @@ export default function Watch() {
     <div>
       <ErrorBanner error={events.error ?? stats.error} hasData={!!(events.data || st)} onRetry={events.reload} />
 
-      <PageHeader title={COPY.nav.monitor} lead={W.subtitle} actions={<LiveDot label={W.live} />} tabs={TABS.monitor} />
+      <PageHeader title={COPY.nav.monitor} lead={W.subtitle} actions={<LiveDot label={W.live} />} />
 
       {st && (
         <StatusHero

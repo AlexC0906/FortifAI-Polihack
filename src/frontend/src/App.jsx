@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Shell from './components/Shell.jsx'
-import { COPY, DEMO_STEPS } from './copy.js'
+import { COPY, DEFAULT_LIVE_VARIANT, DEMO_STEPS, LIVE_REPLAY_PATH } from './copy.js'
+import { getLive } from './api.js'
 import CrashTest from './pages/CrashTest.jsx'
 import CaseReplay from './pages/CaseReplay.jsx'
 import Gate from './pages/Gate.jsx'
@@ -41,6 +42,25 @@ function NotFound() {
   )
 }
 
+// Key 2: the replay of the newest live email (its variant_id if the backend sends one),
+// otherwise the email send_mail.py sends by default.
+function LiveReplay() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    let alive = true
+    getLive()
+      .catch(() => [])
+      .then((items) => {
+        const id = (items ?? []).find((i) => i.variant_id)?.variant_id ?? DEFAULT_LIVE_VARIANT
+        if (alive) navigate(`/test/case/latest/${encodeURIComponent(id)}`, { replace: true })
+      })
+    return () => {
+      alive = false
+    }
+  }, [navigate])
+  return null
+}
+
 // Old addresses (used in docs and rehearsals) keep working.
 function OldCase() {
   const { runId, variantId } = useParams()
@@ -76,9 +96,10 @@ export default function App() {
   return (
     <Shell theme={theme} onToggleTheme={toggleTheme}>
       <Routes>
-        <Route path="/" element={<Navigate replace to="/test" />} />
+        <Route path="/" element={<Navigate replace to="/monitor/inbox" />} />
         <Route path="/test" element={<CrashTest />} />
         <Route path="/test/gate" element={<Gate />} />
+        <Route path={LIVE_REPLAY_PATH} element={<LiveReplay />} />
         <Route path="/test/case/:runId/:variantId" element={<CaseReplay />} />
         <Route path="/monitor" element={<Watch />} />
         <Route path="/monitor/inbox" element={<Live />} />

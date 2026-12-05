@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { getAgents, getLatestRun, getRun, startRun } from '../api.js'
-import { COPY, agentLabel, TABS, WALL_NAMES } from '../copy.js'
+import { COPY, agentLabel, WALL_NAMES } from '../copy.js'
 import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { useApi, usePrefersReducedMotion } from '../hooks.js'
 import { automationKept, pct, sentToHuman } from '../format.js'
@@ -72,7 +72,7 @@ export default function Gate() {
     return (
       <>
         <ErrorBanner error={latest.error} hasData={false} onRetry={latest.reload} />
-        <PageHeader title={COPY.crash.title} tabs={TABS.test} />
+        <PageHeader title={COPY.crash.title} />
         <Empty>{COPY.crash.empty}</Empty>
       </>
     )
@@ -98,7 +98,7 @@ export default function Gate() {
             </button>
           )
         }
-        tabs={TABS.test}
+       
       />
 
       {cm && cg && (

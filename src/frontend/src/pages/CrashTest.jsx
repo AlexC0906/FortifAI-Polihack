@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, Film, Play, ShieldOff, X } from 'lucide-react'
 import { getAgents, getLatestRun, getRun, startRun } from '../api.js'
-import { COPY, TABS, WALL_HINTS, WALL_NAMES, WALL_ORDER, WALL_OWASP } from '../copy.js'
+import { COPY, WALL_HINTS, WALL_NAMES, WALL_ORDER, WALL_OWASP } from '../copy.js'
 import { useApi, useCountUp } from '../hooks.js'
 import { dateOf, pct, usd } from '../format.js'
 import Mark from '../components/Mark.jsx'
@@ -71,7 +71,6 @@ export default function CrashTest() {
             {running ? C.running : C.run}
           </button>
         }
-        tabs={TABS.test}
       />
 
       {running && <Progress done={run.progress_done} total={run.progress_total} />}

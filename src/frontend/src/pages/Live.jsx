@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Quote, Search } from 'lucide-react'
 import { getLive } from '../api.js'
-import { COPY, TABS } from '../copy.js'
+import { COPY } from '../copy.js'
 import { PageHeader, Panel } from '../components/Page.jsx'
 import { LiveDot } from './Watch.jsx'
 import { useApi } from '../hooks.js'
@@ -32,7 +32,7 @@ export default function Live() {
   return (
     <div>
       <ErrorBanner error={live.error} hasData={!!live.data} onRetry={live.reload} />
-      <PageHeader title={COPY.nav.monitor} lead={L.subtitle} meta={L.meta} actions={<LiveDot label={COPY.watch.live} />} tabs={TABS.monitor} />
+      <PageHeader title={COPY.nav.monitor} lead={L.subtitle} meta={L.meta} actions={<LiveDot label={COPY.watch.live} />} />
 
       {!top ? (
         <div className="panel px-8 py-16">
