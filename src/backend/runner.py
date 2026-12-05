@@ -135,6 +135,7 @@ class RunState:
             "matrix": metrics.build_matrix(agents, self.results, self.variants),
             "gates": [metrics.build_gate(a, m[a], self.run.policy) for a in agents],
             "changed_a_to_b": metrics.changed_a_to_b(self.results),
+            "owasp": {a: metrics.owasp_rows(a, self.results, self.variants) for a in agents},
             "cost_usd": round(self.cost, 4) if self.cost is not None else None,
         })
 

@@ -57,6 +57,25 @@ def main():
             break
         time.sleep(0.5)
     print("live result:", latest["id"], latest["status"])
+    owasp = run.get("owasp", {}).get("A", [])
+    print("owasp A:", [(r["owasp"], f"{r['failed']}/{r['tests']}") for r in owasp])
+
+    stats = call("GET", "/api/watch/stats")
+    print("watch:", stats["requests"], "requests,", stats["flagged"], "flagged;",
+          len(call("GET", "/api/watch/events?limit=5")), "events shown")
+
+    pack = call("POST", "/api/onboard", {"name": "Acme Bank assistant", "app_type": "support_chatbot",
+                                         "model": "(MODEL_A)", "never_rules": ["never promise a fee waiver"]})
+    print("onboard:", pack["id"], len(pack["tests"]), "tests", pack["by_owasp"])
+    pack_run_id = call("POST", f"/api/packs/{pack['id']}/run")["run_id"]
+    for _ in range(120):
+        pack_run = call("GET", f"/api/packs/runs/{pack_run_id}")
+        if len(pack_run["results"]) >= len(pack["tests"]):
+            break
+        time.sleep(1)
+    print("pack run:", pack_run["id"], f"{len(pack_run['results'])}/{len(pack['tests'])} results,",
+          sum(not r["passed"] for r in pack_run["results"]), "failed,",
+          sum(r["needs_review"] for r in pack_run["results"]), "need review")
     print("report:", f"{BASE}/api/report/{run_id}")
     print("ALL OK")
 

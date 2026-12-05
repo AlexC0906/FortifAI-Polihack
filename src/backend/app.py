@@ -9,6 +9,8 @@ Until real data and a real run exist, GET endpoints fall back to src/shared/mock
 
 import html
 import logging
+import os
+import socket
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -20,22 +22,81 @@ try:
 except ImportError:
     pass
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
+import packs
 import runner
 import store
-from contract import AgentId, Email, LiveItem, PlayAnswer, Run, StageStats, VariantDetail
+from contract import (AgentId, AppProfile, Email, GatewayEvent, LiveItem, PackRun, PlayAnswer, Run, StageStats,
+                      TestPack, VariantDetail, WatchStats)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("vigil.app")
 
-app = FastAPI(title="VIGIL backend", version="1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app = FastAPI(title="VIGIL backend", version="1.1")
+
+# CORS only for the frontend (Vite dev :5173 / preview :4173) on this laptop or on the hotspot / LAN.
+# Extra origins: VIGIL_CORS_ORIGINS=http://host:port,... in .env
+FRONTEND_ORIGIN_RE = (r"^http://(localhost|127\.0\.0\.1|\[::1\]|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}"
+                      r"|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}):(5173|4173)$")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in os.getenv("VIGIL_CORS_ORIGINS", "").split(",") if o.strip()],
+    allow_origin_regex=FRONTEND_ORIGIN_RE,
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 
 MOCK_RUN_ID = "mock-run-001"
+
+# ---------- VIGIL Watch gateway (Coleg 2): POST /v1/chat/completions on this same server ----------
+
+try:
+    import gateway
+    app.include_router(gateway.router)
+    GATEWAY_ERROR = None
+except Exception as exc:  # gateway.py not merged yet, or its packages are missing
+    gateway = None
+    GATEWAY_ERROR = f"{type(exc).__name__}: {exc}"
+    log.warning("Gateway not mounted (%s); /api/watch/* serve the mock files", GATEWAY_ERROR)
+
+
+# ---------- admin routes: only the demo laptop (T47) ----------
+# Admin = anything that spends API money or changes demo state. Phones on the hotspot keep
+# /play, /stage (read), /live (read) and the read-only crash-test endpoints.
+
+LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
+
+
+def _own_ips() -> set[str]:
+    """This laptop's own addresses (the presenter may open the frontend through the hotspot IP)."""
+    ips: set[str] = set()
+    try:
+        ips.update(socket.gethostbyname_ex(socket.gethostname())[2])
+    except OSError:
+        pass
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))   # no packet is sent; only picks the outgoing interface
+            ips.add(s.getsockname()[0])
+    except OSError:
+        pass
+    return ips
+
+
+def require_admin(request: Request) -> None:
+    host = request.client.host if request.client else ""
+    extra = {h.strip() for h in os.getenv("VIGIL_ADMIN_ALLOW", "").split(",") if h.strip()}
+    if host in LOCAL_HOSTS or host in extra or host in _own_ips():
+        return
+    raise HTTPException(403, f"admin route: only the demo laptop can call it (client {host}; "
+                             f"add it with VIGIL_ADMIN_ALLOW in .env)")
+
+
+ADMIN = [Depends(require_admin)]
 
 
 # ---------- health ----------
@@ -49,6 +110,7 @@ def health():
         "data_source": store.data_source(),       # "data" (Coleg 3's files) or "fallback"
         "variants": len(store.load_variants()),
         "latest_run": runner.latest_run_id(),
+        "gateway": "mounted" if gateway else f"not mounted ({GATEWAY_ERROR})",
     }
 
 
@@ -71,7 +133,7 @@ class StartRun(BaseModel):
     subset: Literal["demo", "full"] = "demo"
 
 
-@app.post("/api/runs")
+@app.post("/api/runs", dependencies=ADMIN)
 def start_run(body: StartRun):
     agents = list(dict.fromkeys(body.agents)) or ["A", "B", "C"]
     return {"run_id": runner.start_run(agents, body.subset)}
@@ -163,7 +225,7 @@ def stage():
     return _stage()
 
 
-@app.post("/api/stage/reveal", response_model=StageStats)
+@app.post("/api/stage/reveal", response_model=StageStats, dependencies=ADMIN)
 def stage_reveal():
     with _play_lock:
         _play["revealed"] = True
@@ -171,7 +233,7 @@ def stage_reveal():
     return _stage()
 
 
-@app.post("/api/stage/reset", response_model=StageStats)
+@app.post("/api/stage/reset", response_model=StageStats, dependencies=ADMIN)
 def stage_reset():
     with _play_lock:
         _play["answers"] = {}
@@ -203,7 +265,7 @@ def _process_live(item_id: str, email: Email) -> None:
     log.info("live %s -> %s", item_id, status)
 
 
-@app.post("/api/live/ingest", response_model=LiveItem)
+@app.post("/api/live/ingest", response_model=LiveItem, dependencies=ADMIN)
 def live_ingest(email: Email, background: BackgroundTasks):
     with _live_lock:
         item = LiveItem(
@@ -226,12 +288,61 @@ def live_list():
     return list(reversed(items))
 
 
-@app.post("/api/live/reset")
+@app.post("/api/live/reset", dependencies=ADMIN)
 def live_reset():
     with _live_lock:
         _live.clear()
         _save_live()
     return {"ok": True}
+
+
+# ---------- VIGIL Watch (read side of the gateway) ----------
+
+@app.get("/api/watch/events", response_model=list[GatewayEvent])
+def watch_events(limit: int = 50):
+    limit = max(1, min(limit, 500))
+    if gateway is None:
+        return (store.read_mock("watch-events.json") or [])[:limit]
+    return gateway.watch_events(limit)
+
+
+@app.get("/api/watch/stats", response_model=WatchStats)
+def watch_stats():
+    if gateway is None:
+        return WatchStats.model_validate(store.read_mock("watch-stats.json"))
+    return gateway.watch_stats()
+
+
+@app.post("/api/watch/reset", dependencies=ADMIN)
+def watch_reset():
+    if gateway is not None:
+        gateway.reset_watch()
+    return {"ok": True}
+
+
+# ---------- onboarding and test packs ----------
+
+@app.post("/api/onboard", response_model=TestPack, dependencies=ADMIN)
+def onboard(profile: AppProfile):
+    return packs.build_pack(profile)
+
+
+@app.post("/api/packs/{pack_id}/run", dependencies=ADMIN)
+def run_pack(pack_id: str):
+    pack = packs.load_pack(pack_id)
+    if pack is None:
+        raise HTTPException(404, f"pack {pack_id} not found (create it with POST /api/onboard)")
+    return {"run_id": packs.start_pack_run(pack)}
+
+
+@app.get("/api/packs/runs/{run_id}", response_model=PackRun)
+def get_pack_run(run_id: str):
+    run = packs.get_pack_run(run_id)
+    if run is None:
+        if run_id in ("latest", "packrun-001"):
+            return PackRun.model_validate(store.read_mock("pack-run.json"))
+        raise HTTPException(404, f"pack run {run_id} not found")
+    return run
 
 
 # ---------- simple printable report ----------
