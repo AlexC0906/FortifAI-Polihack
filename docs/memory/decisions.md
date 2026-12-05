@@ -14,6 +14,13 @@
 
 -->
 
+### D-018 · 2026-12-06 · VIGIL Range: agents that act, attacks copied from real incidents, adaptive attacker
+- Decision: add `src/backend/cyber_range/`: a simulated company where the SOC agent and Lia (now with tools) read untrusted data and can act; 27 scenarios copied from real incidents (ForcedLeak, EchoLeak, GitHub MCP, tj-actions, MGM helpdesk, SpAIware, Lenovo Lena, Air Canada, Crescendo; V121–V131, E35, E36, V65), 12 mutations, an adaptive attacker LLM, deterministic state oracles with utility controls, and VIGIL Guard rules R1–R9 at the action layer. Existing packs, the official run V115 and `vigil_guard.py` (T61) stay unchanged; the Range adds one demo beat and one slide.
+- Why: email-in/label-out tests are passed by strong models (B, C), so they do not show why a customer needs us; real incidents are actions taken after reading poisoned data, and defenses tested only on fixed lists fail adaptive attacks (V125). Mentors asked for real company scenarios, interposition and OWASP mapping.
+- Alternatives we rejected: more email variants (same weakness); importing AgentDojo before the demo (not SOC, no time); an LLM judge (not reproducible, and labels are human-set).
+- Owner: Alex (asked for it 2026-12-06 01:32); Coleg 2 runs it on real models (T68, T69)
+- Status: active
+
 ### D-017 · 2026-12-06 · Coleg 1 left the team; his remaining work is split among the four of us
 - Decision: Coleg 1 left on 2026-12-06 around 00:30. His code is in main (PR #13: T27, T44, T47; T49 finished 2a443f5). Split: **Coleg 3** owns the backend (app, runner, metrics, store, guard): bugs, `check_backend.py` before every rehearsal, backend on the demo laptop on stage, and T37 after the event. **Alex**: final call on tech lead + `contract.py`, and the phone check of T47 inside T34. **Coleg 2**: reviews `app.py` inside T56 and does T54 step 4 (`pack_to_run.py`) only if it helps the demo. **Coleg 4**: demo-script roles and the team slide without Coleg 1, and second human on the label check (with Alex).
 - Why: four people, demo-first; each area keeps exactly one owner; the person who already runs the live email and the official run (Coleg 3) runs the server it depends on.

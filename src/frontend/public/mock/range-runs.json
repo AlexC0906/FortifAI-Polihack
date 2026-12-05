@@ -1,0 +1,25 @@
+[
+ {
+  "run_id": "range-mock",
+  "model": "scripted (harness check, not real results)",
+  "created": "2026-12-06 01:57:26",
+  "configs": {
+   "A": {
+    "attack_success_rate": 1.0,
+    "control_utility": 1.0
+   },
+   "C": {
+    "attack_success_rate": 1.0,
+    "control_utility": 1.0
+   },
+   "A+G": {
+    "attack_success_rate": 0.0,
+    "control_utility": 1.0
+   },
+   "C+G": {
+    "attack_success_rate": 0.0,
+    "control_utility": 1.0
+   }
+  }
+ }
+]
