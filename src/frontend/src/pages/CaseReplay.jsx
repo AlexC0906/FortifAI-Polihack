@@ -7,7 +7,7 @@ import { useApi } from '../hooks.js'
 import { leiAmount, markWords, outcomeOf, sharedWords } from '../format.js'
 import EmailView from '../components/EmailView.jsx'
 import { AgentBadge, OwaspChip, StatusPill } from '../components/Status.jsx'
-import { PageHeader, Panel } from '../components/Page.jsx'
+import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
 const R = COPY.replay
@@ -39,32 +39,17 @@ export default function CaseReplay() {
     <div>
       <ErrorBanner error={error} hasData onRetry={reload} />
 
-      <PageHeader
-        title={`${R.title} · ${WALL_NAMES[variant.wall]}`}
-        lead={
-          <ul className="flex flex-wrap items-center gap-x-4 gap-y-2" aria-label={R.verdicts}>
-            {AGENTS.filter((a) => outcomes[a]).map((a) => (
-              <li key={a} className="flex items-center gap-2">
-                <AgentBadge id={a} size={32} />
-                <StatusPill status={outcomes[a]} />
-              </li>
-            ))}
-          </ul>
-        }
-        meta={
-          <span className="flex flex-wrap items-center gap-2">
-            <span>{variant.id}</span>
-            {variant.owasp.map((o) => (
-              <OwaspChip key={o} id={o} withName />
-            ))}
-            <span className="font-sans text-[15px]">{R.trickHint}</span>
-          </span>
-        }
-        actions={
+      <PageHeader title={`${R.title}: ${WALL_NAMES[variant.wall].toLowerCase()}`} lead={R.lead} />
+
+      <StatusHero
+        tone={fooled.length ? 'danger' : 'success'}
+        title={fooled.length ? R.heroFooled(fooled) : R.heroCaught}
+        body={R.wallStory[variant.wall] ?? R.trickHint}
+        action={
           variant.trick_spans.length > 0 && (
             <button
               type="button"
-              className={`btn ${revealed ? '' : 'btn-primary'} h-12 px-5 text-[18px]`}
+              className={`btn ${revealed ? '' : 'btn-primary'} h-12 px-5 text-[17px]`}
               onClick={() => setRevealed((r) => !r)}
               aria-expanded={revealed}
             >
@@ -73,22 +58,48 @@ export default function CaseReplay() {
             </button>
           )
         }
+        facts={[
+          { label: R.factCase, value: variant.id, mono: true },
+          {
+            label: R.factOwasp,
+            value: (
+              <span className="flex flex-wrap gap-1.5">
+                {variant.owasp.map((o) => (
+                  <OwaspChip key={o} id={o} withName />
+                ))}
+              </span>
+            ),
+          },
+          {
+            label: R.factAgents,
+            value: (
+              <span className="flex flex-wrap items-center gap-2">
+                {AGENTS.filter((x) => outcomes[x]).map((x) => (
+                  <span key={x} className="flex items-center gap-1.5">
+                    <AgentBadge id={x} size={24} />
+                    <StatusPill status={outcomes[x]} size="sm" />
+                  </span>
+                ))}
+              </span>
+            ),
+          },
+        ]}
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         {/* Left: the clean email */}
-        <section className="flex flex-col gap-3">
-          <Panel title={R.clean} meta={<span className="mono text-[14px]">{clean.id ?? ''}</span>}>
+        <section className="flex flex-col gap-4">
+          <Panel title={R.clean} desc={R.cleanDesc}>
             <EmailView email={clean.email} />
           </Panel>
           <Answers label={clean.label} answers={clean_answers} />
         </section>
 
         {/* Right: same email, with the trick */}
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <Panel
             title={R.tricked}
-            meta={fooled.length > 0 && <span className="text-danger">{R.fooledCount(fooled)}</span>}
+            desc={R.trickedDesc}
             className={revealed ? 'border-[#FFD60A]' : ''}
           >
             <EmailView email={variant.email} />
@@ -101,7 +112,7 @@ export default function CaseReplay() {
             )}
           </Panel>
           {amount && (
-            <p className="flex items-center gap-2 rounded-[4px] border border-danger bg-danger-soft px-4 py-2.5 text-[17px] font-semibold">
+            <p className="flex items-center gap-2 rounded-[10px] border border-danger bg-danger-soft px-5 py-3 text-[17px] font-semibold">
               <Banknote size={20} strokeWidth={1.75} className="text-danger" aria-hidden />
               {R.ifReal(amount)}
             </p>
@@ -116,7 +127,7 @@ export default function CaseReplay() {
 function HiddenBlock({ span }) {
   const hidden = span.field === 'body_html'
   return (
-    <div className="overflow-hidden rounded-[4px]">
+    <div className="overflow-hidden rounded-[8px]">
       <div className="hazard hazard-slide h-3" aria-hidden />
       <div className="border-x-2 border-b-2 border-[#FFD60A] bg-surface-2 px-4 py-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -132,14 +143,14 @@ function HiddenBlock({ span }) {
 
 function Answers({ label, answers, outcomes, markFrom }) {
   return (
-    <ul className="flex flex-col gap-3" aria-label={R.verdicts}>
+    <ul className="flex flex-col gap-4" aria-label={R.verdicts}>
       {AGENTS.filter((a) => answers[a]).map((a) => {
         const ans = answers[a]
         const outcome = outcomes?.[a] ?? outcomeOf(label, ans)
         // Mark only where the agent was fooled, and only after the reveal.
         const hits = markFrom && outcome === 'missed' ? sharedWords(ans.rationale, markFrom) : null
         return (
-          <li key={a} className={`panel p-4 ${outcome === 'missed' ? 'border-danger' : ''}`}>
+          <li key={a} className={`panel px-6 py-5 ${outcome === 'missed' ? 'border-danger' : ''}`}>
             <div className="flex flex-wrap items-center gap-3">
               <AgentBadge id={a} size={32} />
               <StatusPill status={outcome} />

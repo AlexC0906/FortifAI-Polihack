@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 import { API_BASE, getWatchEvents, getWatchStats } from '../api.js'
 import { COPY, OWASP_NAMES, TABS } from '../copy.js'
-import { PageHeader, Panel, Readout } from '../components/Page.jsx'
+import { KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
 import { useApi } from '../hooks.js'
 import { pct, timeOf, usd } from '../format.js'
 import { OwaspChip, StatusPill } from '../components/Status.jsx'
@@ -25,6 +25,7 @@ export default function Watch() {
   const list = events.data ?? []
   const open = list.find((e) => e.id === openId) ?? null
   const st = stats.data
+  const apps = [...new Set(list.map((e) => e.app))]
 
   if ((events.loading && !events.data) || (stats.loading && !st)) return <Skeleton rows={4} />
 
@@ -32,49 +33,55 @@ export default function Watch() {
     <div>
       <ErrorBanner error={events.error ?? stats.error} hasData={!!(events.data || st)} onRetry={events.reload} />
 
-      <PageHeader
-        title={COPY.nav.monitor}
-        lead={W.subtitle}
-        meta={`${W.connected}: base_url="${API_BASE}/v1"`}
-        actions={<LiveDot label={W.live} />}
-        tabs={TABS.monitor}
-      />
+      <PageHeader title={COPY.nav.monitor} lead={W.subtitle} actions={<LiveDot label={W.live} />} tabs={TABS.monitor} />
 
       {st && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Readout label={W.requests} value={st.requests} extra={<Sparkline values={st.per_minute} />} />
-          <Readout label={W.flagged} value={st.flagged} tone={st.flagged ? 'text-danger' : ''} sub={st.requests ? `${pct(st.flagged / st.requests)} ${W.ofRequests}` : null} />
-          <Readout label={W.blocked} value={st.blocked} tone={st.blocked ? 'text-danger' : ''} />
-          <Readout label={W.cost} value={usd(st.cost_usd)} sub={W.since(timeOf(st.since))} />
-        </div>
+        <StatusHero
+          tone={st.flagged ? 'danger' : 'success'}
+          title={st.flagged ? W.heroFlagged(st.flagged, st.requests) : W.heroClean(st.requests)}
+          body={W.heroBody}
+          facts={[
+            { label: W.factEndpoint, value: `${API_BASE}/v1`, mono: true },
+            { label: W.factApps, value: apps.join(', ') || '—' },
+            { label: W.factLast, value: list[0] ? timeOf(list[0].ts) : '—', mono: true },
+          ]}
+        />
       )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
-        <Panel title={W.feed} meta={W.feedHint} bodyClass="">
+      {st && (
+        <KpiRow>
+          <Readout label={W.requests} value={st.requests} sub={W.since(timeOf(st.since))} extra={<Sparkline values={st.per_minute} />} />
+          <Readout label={W.flagged} value={st.flagged} tone={st.flagged ? 'text-danger' : ''} sub={st.requests ? `${pct(st.flagged / st.requests)} ${W.ofRequests}` : null} />
+          <Readout label={W.blocked} value={st.blocked} tone={st.blocked ? 'text-danger' : ''} sub={W.blockedSub} />
+          <Readout label={W.cost} value={usd(st.cost_usd)} sub={W.costSub} />
+        </KpiRow>
+      )}
+
+      <div className="grid-12">
+        <Panel className="col-span-12 xl:col-span-8" title={W.feed} desc={W.feedHint} bodyClass="pb-2">
           {list.length === 0 ? (
-            <div className="p-5">
+            <div className="px-6 pb-4">
               <Empty>{W.empty}</Empty>
             </div>
           ) : (
-            <ul className="divide-y divide-[var(--border)]">
+            <ul className="divide-y divide-[var(--border)] border-t border-line">
               {list.map((e) => (
                 <li key={e.id}>
                   <button
                     type="button"
                     onClick={() => setOpenId(e.id)}
-                    className={`grid w-full grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-l-4 px-4 py-2.5 text-left hover:bg-surface-2 ${ROW_TONE[e.status]}`}
+                    className={`grid w-full grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-l-4 px-5 py-3 text-left hover:bg-surface-2 ${ROW_TONE[e.status]}`}
                   >
                     <span className="mono text-[15px] text-muted">{timeOf(e.ts)}</span>
                     <span className="flex min-w-0 flex-wrap items-center gap-2">
-                      <span className="mono text-[15px]">
-                        {e.app} <span className="text-muted">· {e.version}</span>
-                      </span>
+                      <span className="text-[15px] font-semibold">{e.app}</span>
+                      <span className="mono text-[14px] text-muted">{e.version}</span>
                       {[...new Set(e.flags.map((f) => f.owasp))].map((o) => (
                         <OwaspChip key={o} id={o} />
                       ))}
                     </span>
                     <StatusPill status={e.status} size="sm" />
-                    <span className="col-start-2 col-end-4 truncate text-[16px] text-muted">{e.preview_in}</span>
+                    <span className="col-start-2 col-end-4 truncate text-[15px] text-muted">{e.preview_in}</span>
                   </button>
                 </li>
               ))}
@@ -82,10 +89,8 @@ export default function Watch() {
           )}
         </Panel>
 
-        <div className="flex flex-col gap-4">
-          {st && <ByOwasp byOwasp={st.by_owasp} />}
-          {st && <Drift rows={st.by_version} />}
-        </div>
+        <div className="col-span-12 xl:col-span-4">{st && <ByOwasp byOwasp={st.by_owasp} />}</div>
+        <div className="col-span-12">{st && <Drift rows={st.by_version} />}</div>
       </div>
 
       {open && <EventPanel event={open} onClose={() => setOpenId(null)} />}
@@ -95,7 +100,7 @@ export default function Watch() {
 
 export function LiveDot({ label }) {
   return (
-    <span className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-line px-3 text-[15px] text-muted">
+    <span className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-line px-3.5 text-[15px] text-muted">
       <span className="pulse h-2.5 w-2.5 rounded-full bg-success" aria-hidden />
       {label}
     </span>
@@ -120,14 +125,14 @@ function ByOwasp({ byOwasp }) {
   const rows = Object.entries(byOwasp).sort((a, b) => b[1] - a[1])
   const max = Math.max(...rows.map(([, n]) => n), 1)
   return (
-    <Panel title={W.byOwasp} meta={W.byOwaspHint}>
-      <ul className="space-y-1.5">
+    <Panel className="h-full" title={W.byOwasp} desc={W.byOwaspHint}>
+      <ul className="space-y-2">
         {rows.map(([id, n]) => (
           <li key={id} className="grid grid-cols-[64px_minmax(0,1fr)_40px] items-center gap-3 text-[16px]">
             <OwaspChip id={id} />
-            <span className="relative h-7 overflow-hidden rounded-[4px] bg-surface-2">
+            <span className="relative h-8 overflow-hidden rounded-[6px] bg-surface-2">
               <span className="absolute inset-y-0 left-0 bg-danger opacity-25" style={{ width: pct(n / max) }} />
-              <span className="relative px-2 leading-7">{OWASP_NAMES[id] ?? id}</span>
+              <span className="relative block truncate px-2.5 text-[15px] leading-8">{OWASP_NAMES[id] ?? id}</span>
             </span>
             <span className="mono text-right font-semibold">{n}</span>
           </li>
@@ -147,6 +152,7 @@ function Drift({ rows }) {
   return (
     <Panel
       title={W.drift}
+      desc={W.driftHint}
       meta={
         <span className="flex gap-3 text-[14px] text-muted">
           {MIX.map((m) => (

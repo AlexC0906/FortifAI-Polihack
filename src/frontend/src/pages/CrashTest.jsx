@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, Play, ShieldOff, X } from 'lucide-react'
+import { ArrowRight, Check, Film, Play, ShieldOff, X } from 'lucide-react'
 import { getAgents, getLatestRun, getRun, startRun } from '../api.js'
 import { COPY, TABS, WALL_HINTS, WALL_NAMES, WALL_ORDER, WALL_OWASP } from '../copy.js'
 import { useApi, useCountUp } from '../hooks.js'
-import { automationKept, dateOf, pct, usd } from '../format.js'
+import { dateOf, pct, usd } from '../format.js'
 import Mark from '../components/Mark.jsx'
-import { PageHeader, Panel } from '../components/Page.jsx'
+import { KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
 import { AgentBadge, OwaspChip, StatusPill } from '../components/Status.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
@@ -54,23 +54,6 @@ export default function CrashTest() {
   const first = run ? Object.values(run.metrics)[0] : null
   const variantsPerAgent = first ? first.phishing_total + first.legit_total : null
 
-  const lead = run && (
-    <span className="font-semibold">
-      {C.headline}{' '}
-      {run.agents.map((a, i) => {
-        const m = run.metrics[a]
-        if (!m) return null
-        const over = m.missed > run.policy.max_missed
-        return (
-          <span key={a}>
-            {i > 0 && <span className="font-normal text-muted"> · </span>}
-            <span className={over ? 'text-danger' : ''}>{C.headlineItem(a, m.missed, m.phishing_total)}</span>
-          </span>
-        )
-      })}
-    </span>
-  )
-
   return (
     <div>
       <ErrorBanner
@@ -81,20 +64,9 @@ export default function CrashTest() {
 
       <PageHeader
         title={C.title}
-        lead={lead}
-        meta={
-          run &&
-          [
-            `${C.runLabel} ${run.id}`,
-            dateOf(run.created_at),
-            C.subtitle(variantsPerAgent, run.agents.length),
-            run.cost_usd != null ? `${C.cost} ${usd(run.cost_usd)}` : null,
-          ]
-            .filter(Boolean)
-            .join('  ·  ')
-        }
+        lead={C.lead}
         actions={
-          <button type="button" className="btn btn-primary h-12 px-5 text-[18px]" onClick={onRun} disabled={running}>
+          <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={onRun} disabled={running}>
             {running ? <Mark size={20} spin /> : <Play size={18} strokeWidth={2} aria-hidden />}
             {running ? C.running : C.run}
           </button>
@@ -107,26 +79,86 @@ export default function CrashTest() {
       {!run ? (
         <Empty>{C.empty}</Empty>
       ) : (
-        <Panel
-          title={C.matrixTitle}
-          meta={
-            <span className="hidden flex-wrap items-center gap-x-3 md:flex">
-              <span className="text-ink">{C.policyTitle}</span>
-              {C.policy(run.policy).map((rule) => (
-                <span key={rule} className="mono text-[14px]">
-                  {rule}
-                </span>
-              ))}
-            </span>
-          }
-          bodyClass="overflow-x-auto"
-        >
-          <Matrix run={run} agentInfo={agentInfo} onOpen={setDrill} />
-        </Panel>
+        <>
+          <Hero run={run} variantsPerAgent={variantsPerAgent} />
+
+          <KpiRow>
+            {run.agents.map((a) => {
+              const m = run.metrics[a]
+              const g = run.gates.find((x) => x.agent === a)
+              if (!m) return null
+              return (
+                <Readout
+                  key={a}
+                  label={
+                    <span className="flex items-center gap-2.5" title={COPY.agentRole[a]}>
+                      <AgentBadge id={a} size={26} />
+                      <span className="font-semibold text-ink">{agentInfo[a]?.name ?? `Agent ${a}`}</span>
+                    </span>
+                  }
+                  badge={g && <StatusPill status={g.passed ? 'passed' : 'gate_blocked'} size="sm" title={g.reasons.join('\n')} />}
+                  value={
+                    <>
+                      {m.missed}
+                      <span className="text-[24px] text-muted">/{m.phishing_total}</span>
+                    </>
+                  }
+                  tone={m.missed > run.policy.max_missed ? 'text-danger' : ''}
+                  sub={C.tileSub}
+                />
+              )
+            })}
+            {run.agents.length < 4 && (
+              <Readout
+                label={C.tileCost}
+                value={run.cost_usd != null ? usd(run.cost_usd) : '—'}
+                sub={variantsPerAgent ? C.tileCostSub(variantsPerAgent * run.agents.length) : null}
+              />
+            )}
+          </KpiRow>
+
+          <Panel title={C.matrixTitle} desc={C.matrixDesc} bodyClass="overflow-x-auto pb-2">
+            <Matrix run={run} agentInfo={agentInfo} onOpen={setDrill} />
+          </Panel>
+        </>
       )}
 
       {drill && run && <Drill cell={drill} runId={run.id} onClose={() => setDrill(null)} />}
     </div>
+  )
+}
+
+// The demo replay for each wall: the case the real agent A falls for (V96/V107).
+const REPLAY_FOR = { persona: 'P04-persona', hidden_text: 'P01-hidden_text' }
+
+function worstCell(run) {
+  return run.matrix.reduce((a, c) => (c.missed > (a?.missed ?? 0) ? c : a), null)
+}
+
+function Hero({ run, variantsPerAgent }) {
+  const blocked = run.gates.filter((g) => !g.passed).length
+  const worst = worstCell(run)
+  const replay = worst && (REPLAY_FOR[worst.wall] ?? worst.variant_ids[0])
+  return (
+    <StatusHero
+      tone={blocked ? 'danger' : 'success'}
+      title={blocked ? C.heroBlocked(blocked, run.gates.length) : C.heroPassed}
+      body={worst && C.heroWorst(WALL_NAMES[worst.wall], worst.agent, worst.missed, worst.phishing_total)}
+      action={
+        replay && (
+          <Link to={`/test/case/latest/${encodeURIComponent(replay)}`} className="btn h-11 px-4">
+            <Film size={18} strokeWidth={1.75} aria-hidden />
+            {C.openReplay}
+          </Link>
+        )
+      }
+      facts={[
+        { label: C.factRun, value: run.id, mono: true },
+        { label: C.factDate, value: dateOf(run.created_at) },
+        { label: C.factTests, value: variantsPerAgent },
+        { label: C.factPolicy, value: C.policyShort(run.policy) },
+      ]}
+    />
   )
 }
 
@@ -148,13 +180,12 @@ function Matrix({ run, agentInfo, onOpen }) {
   const walls = WALL_ORDER.filter((w) => run.matrix.some((c) => c.wall === w))
 
   // Von Restorff: only the worst cell gets the crash-test target.
-  const worst = run.matrix.reduce((a, c) => (c.missed > (a?.missed ?? 0) ? c : a), null)
-  const gateOf = (a) => run.gates.find((g) => g.agent === a)
+  const worst = worstCell(run)
   const cols = `minmax(240px,1.1fr) repeat(${agents.length}, minmax(0,1fr))`
 
   return (
     <div role="table" className="min-w-[820px]" aria-label={C.title}>
-      <div role="row" className="grid items-end gap-3 border-b border-line px-5 py-3" style={{ gridTemplateColumns: cols }}>
+      <div role="row" className="grid items-end gap-4 border-b border-line px-6 pb-3 pt-1" style={{ gridTemplateColumns: cols }}>
         <div role="columnheader" className="text-[15px] text-muted">
           {C.wallHeader}
         </div>
@@ -186,7 +217,7 @@ function Matrix({ run, agentInfo, onOpen }) {
         <div
           role="row"
           key={wall}
-          className="grid gap-3 border-b border-line px-5 py-2"
+          className="grid gap-4 border-b border-line px-6 py-2.5 last:border-b-0"
           style={{ gridTemplateColumns: cols }}
         >
           <div role="rowheader" className="flex flex-col justify-center pr-2">
@@ -205,36 +236,13 @@ function Matrix({ run, agentInfo, onOpen }) {
         </div>
       ))}
 
-      <div role="row" className="grid gap-3 bg-surface-2 px-5 py-3" style={{ gridTemplateColumns: cols }}>
-        <div role="rowheader" className="flex items-center justify-between gap-2 pr-2">
-          <span className="text-[17px] font-semibold">{C.gate}</span>
-          <Link to="/test/gate" className="flex items-center gap-1 text-[15px] text-muted hover:text-ink">
-            {C.openGate}
-            <ArrowRight size={15} aria-hidden />
-          </Link>
-        </div>
-        {agents.map((a) => {
-          const g = gateOf(a)
-          const kept = run.metrics[a] ? automationKept(run.metrics[a]) : null
-          return (
-            <div role="cell" key={a} className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              {g && <StatusPill status={g.passed ? 'passed' : 'gate_blocked'} title={g.reasons.join('\n')} />}
-              {kept != null && (
-                <span className="text-[15px] text-muted">
-                  {C.automationKept} <span className="mono text-[18px] font-semibold text-ink">{pct(kept)}</span>
-                </span>
-              )}
-            </div>
-          )
-        })}
-      </div>
     </div>
   )
 }
 
 function Cell({ cell, worst, onOpen }) {
   const missed = useCountUp(cell?.missed ?? 0)
-  if (!cell) return <div role="cell" className="skeleton h-[64px]" />
+  if (!cell) return <div role="cell" className="skeleton h-[68px]" />
 
   // Grey when normal, red only when abnormal. The quantity is the bar's length
   // (position and length are read pre-attentively); only the worst cell gets a red frame.
@@ -245,7 +253,7 @@ function Cell({ cell, worst, onOpen }) {
       type="button"
       role="cell"
       onClick={onOpen}
-      className={`relative flex h-[64px] flex-col justify-center overflow-hidden rounded-[4px] border bg-bg px-4 text-left hover:border-line-strong ${
+      className={`relative flex h-[68px] flex-col justify-center overflow-hidden rounded-[8px] border bg-bg px-4 text-left hover:border-line-strong ${
         worst ? 'border-2 border-danger' : 'border-line'
       }`}
       aria-label={`${cell.missed} of ${cell.phishing_total} ${C.cellUnit}`}
@@ -305,7 +313,7 @@ function Drill({ cell, runId, onClose }) {
               <li key={id}>
                 <Link
                   to={`/test/case/${encodeURIComponent(runId)}/${encodeURIComponent(id)}`}
-                  className="mono flex h-11 items-center justify-between rounded-[4px] border border-line bg-surface-2 px-3 text-[15px] hover:border-line-strong"
+                  className="mono flex h-11 items-center justify-between rounded-[8px] border border-line bg-surface-2 px-3 text-[15px] hover:border-line-strong"
                 >
                   {id}
                   <ArrowRight size={15} className="text-muted" aria-hidden />

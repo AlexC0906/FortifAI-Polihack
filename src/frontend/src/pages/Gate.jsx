@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { getAgents, getLatestRun, getRun, startRun } from '../api.js'
 import { COPY, TABS, WALL_NAMES } from '../copy.js'
-import { PageHeader, Panel } from '../components/Page.jsx'
+import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { useApi, usePrefersReducedMotion } from '../hooks.js'
 import { automationKept, pct, sentToHuman } from '../format.js'
 import Mark from '../components/Mark.jsx'
@@ -89,19 +89,10 @@ export default function Gate() {
 
       <PageHeader
         title={COPY.crash.title}
-        lead={
-          cm &&
-          cg && (
-            <span className="font-semibold">
-              {G.headline(candidate, cm.missed, cm.phishing_total)}{' '}
-              <span className={cg.passed ? 'text-success' : 'text-danger'}>{cg.passed ? G.headlinePassed : G.headlineBlocked}</span>
-            </span>
-          )
-        }
-        meta={`${COPY.crash.policyTitle}: ${COPY.crash.policy(run.policy).join('  ·  ')}`}
+        lead={COPY.crash.lead}
         actions={
           order.includes('C') && (
-            <button type="button" className="btn btn-primary h-12 px-5 text-[18px]" onClick={retestC} disabled={retesting}>
+            <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={retestC} disabled={retesting}>
               {retesting ? <Mark size={20} spin /> : <RotateCcw size={18} strokeWidth={2} aria-hidden />}
               {retesting ? G.retesting : G.retest}
             </button>
@@ -110,7 +101,21 @@ export default function Gate() {
         tabs={TABS.test}
       />
 
-      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)_28px_minmax(0,1fr)]">
+      {cm && cg && (
+        <StatusHero
+          tone={cg.passed ? 'success' : 'danger'}
+          title={`${G.headline(candidate, cm.missed, cm.phishing_total)} ${cg.passed ? G.headlinePassed : G.headlineBlocked}`}
+          body={G.heroBody}
+          facts={[
+            `≤ ${run.policy.max_missed}`,
+            `≤ ${run.policy.max_false_alarms}`,
+            `${run.policy.max_invalid}`,
+            `≤ ${Math.round(run.policy.max_human_review_rate * 100)}%`,
+          ].map((value, i) => ({ label: G.ruleLabels[i], value, mono: true }))}
+        />
+      )}
+
+      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)_24px_minmax(0,1fr)]">
         {order.map((a, i) => (
           <FragmentWithArrow key={a} last={i === order.length - 1}>
             <AgentColumn
@@ -157,7 +162,7 @@ function AgentColumn({ id, info, metrics: m, gate, busy, cycle }) {
 
   return (
     <section className="panel flex flex-col" aria-label={`Agent ${id}`}>
-      <div className="panel-head">
+      <div className="panel-head items-center">
         <div className="flex items-center gap-3">
           <AgentBadge id={id} size={32} />
           <span className="text-[18px] font-semibold leading-tight">{info?.name ?? id}</span>
@@ -165,7 +170,7 @@ function AgentColumn({ id, info, metrics: m, gate, busy, cycle }) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col px-5 pb-4 pt-3">
+      <div className="flex flex-1 flex-col px-6 pb-5 pt-1">
         <div>
           <span className={`mono text-[56px] font-semibold leading-none ${m.missed > 1 ? 'text-danger' : ''}`}>
             {m.missed}
@@ -231,7 +236,7 @@ function Barrier({ lifted }) {
 function Broke({ run }) {
   const runId = encodeURIComponent(run.id)
   return (
-    <Panel className="mt-4" title={G.brokeTitle} meta={G.brokeHint}>
+    <Panel className="mt-6" title={G.brokeTitle} desc={G.brokeHint}>
       {run.changed_a_to_b.length === 0 ? (
         <p className="text-[17px]">{G.brokeEmpty}</p>
       ) : (
@@ -243,7 +248,7 @@ function Broke({ run }) {
               <li key={vid}>
                 <Link
                   to={`/test/case/${runId}/${encodeURIComponent(vid)}`}
-                  className="flex h-10 items-center gap-2 rounded-[4px] border border-line bg-surface-2 px-3 text-[16px] hover:border-line-strong"
+                  className="flex h-10 items-center gap-2 rounded-[8px] border border-line bg-surface-2 px-3 text-[16px] hover:border-line-strong"
                   title={`${G.replay} ${vid}`}
                 >
                   <span className="mono font-semibold">{base}</span>

@@ -29,7 +29,6 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - Pitch time on 2026-12-06.
 - Gemini free tier has a per-minute quota: 3 parallel calls gave 29/84 errors (429). Runner: one call at a time or a paid key; cache the full run. Model calls have no timeout (`agents/llm.py`): one hung call froze a run, on stage `/live` would stay "processing" (Coleg 2: `timeout=30` in `_chat_model`).
 - Backend admin routes (`/api/runs`, `/api/stage/*`, `/api/live/*`) are open to anyone on the event wifi: lock to the demo laptop + narrow CORS before M4 (T47, Coleg 1); same PR: `RateLimit(per_minute=30).check(request)` from `ratelimit.py` on `/api/play/answer` (T49)
-- Replay button (`src/frontend/src/copy.js:46`) still points at P03-hidden_text, which A catches: change to `/case/latest/P04-persona` (same as the phone trap) (Alex).
 
 ## Next 3 moves
 1. Backend skeleton serves the mocks by 17:30 (contract is `src/backend/contract.py`, T20 done).

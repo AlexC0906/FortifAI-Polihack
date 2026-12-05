@@ -14,6 +14,13 @@
 
 -->
 
+### D-014 · 2026-12-05 · Console v2: status card + equal tiles on a 12-column grid; Connect explains the gateway
+- Decision: (1) Every console page opens with a status card (the answer to the page's question, a glyph, labelled facts, one action), then 4 equal tiles, then cards on a 12-column grid (24 px gutters, 10 px card radius, titles inside cards, no dividers). Labelled facts replace `a · b · c` meta strings. (2) Replay key 2 and "Open the replay" go to P04-persona, the case real agent A falls for (V96, V107). (3) The frontend mock run mirrors V107 for A and C (A 16/60: persona 8, hidden 5, split 3; C 0/60, 12/84 to a human); B stays illustrative and the screen keeps the MOCK DATA badge. (4) Connect step 1 explains the integration in depth: VIGIL is an OpenAI-compatible gateway; the app changes only base_url (or just `OPENAI_BASE_URL`, no code), the provider key stays in the gateway, headers are labels (app, version, optional canary); a flow diagram, 4 methods (no code, Python, Node.js, curl), a live connection check and the gateway's protections from D-013 (per-app token shown as planned).
+- Why: Alex found D-012 still templated and unclear on integration ("how does OpenAI with a header call my service?"); the jury scores demo and security principles, so the screens must match what the backend really does.
+- Alternatives we rejected: copying Bitdefender's layout 1:1 (not ours); an SDK of our own (more to install, against plug-and-play); showing the token header as done (`gateway.py` does not check it yet).
+- Owner: Alex
+- Status: active. Updates `brand.md` (radius, rail colour, page template); extends D-012 and D-013.
+
 ### D-013 · 2026-12-05 · Security by design is a demo pillar; target the unwatched medium tier
 - Decision: frame the problem as the alert tier nobody watches (medium/low handled by AI, can silently worsen after updates). Apply and show least privilege, fail-safe defaults, complete mediation, defense in depth, data minimisation, secrets/supply-chain hygiene, with a STRIDE threat model of VIGIL itself (`docs/tasks/security-by-design.md`). New tasks T49–T51. Roadmap pack idea: severity drift (does an update push attacks below the human threshold).
 - Why: Emerson mentor feedback; jury weighs security principles, best practices, feasibility, future-proofing.

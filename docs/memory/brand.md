@@ -32,7 +32,7 @@ Two themes from the same tokens. **Night** (default, laptop and dark rooms). **D
 | Role | Night | Day | Use |
 |---|---|---|---|
 | Background | `#0B0D10` | `#F1F2F4` | page |
-| Rail | `#0F1216` | `#E7E9EC` | left navigation rail |
+| Rail | `#121519` | `#E4E7EA` | left navigation rail |
 | Surface | `#14171C` | `#FFFFFF` | panels, email panes |
 | Surface 2 | `#1B1F25` | `#ECEEF1` | table headers, inputs |
 | Border | `#262B33` | `#D6DAE0` | 1–2 px lines, no shadows |
@@ -57,7 +57,7 @@ Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG
 
 ## Shape and space
 - Spacing grid: 8 px. Projector screens: 32 px outer margin, 1280 px max content width.
-- Corner radius: 4 px (panels, buttons, inputs), 3 px for status tags. No round pills. Industrial, not bubbly (D-012).
+- Corner radius: 10 px cards, 8 px buttons and inputs, 3–4 px status tags and OWASP chips. No round pills (D-014, supersedes the 4 px card rule of D-012).
 - Status words in sentence case ("Auto-closed", "Sent to human"); only stamps are uppercase.
 - Borders instead of shadows. Only the stamp has a shadow-like double outline.
 - Icon set: **lucide-react** only, 1.75 px stroke. No emoji as icons anywhere.
@@ -70,7 +70,7 @@ Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG
 
 ## Visual rules
 - One idea per screen, one primary action per screen, readable from the back of the room in 5 seconds.
-- Console layout (D-012): left rail with four places (Crash test, Monitor, Connect, Report) + Room mode; top bar = breadcrumb + data source; every page = title, one-sentence answer, one primary action, tabs, then panels with the same header.
+- Console layout (D-012): left rail with four places (Crash test, Monitor, Connect, Report) + Room mode; top bar = breadcrumb + data source; every page = title, one-sentence answer, one primary action, tabs, then panels with the same header. Since D-014: a status card first (verdict sentence, glyph, labelled facts, one action), then a row of 4 equal tiles, then cards on a 12-column grid with 24 px gutters; no `a · b · c` meta strings, labels say what each value is.
 - Real-looking content (fictional Cluj companies, `.test` domains, lei amounts), never lorem ipsum.
 - Hazard stripes and stamps are rare on purpose: if everything shouts, nothing does.
 - Avoid the AI-template look: no gradients, no glassmorphism, no glowing blobs, no everything-centered hero, no five accent colors.

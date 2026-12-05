@@ -42,7 +42,11 @@ export const startRun = (agents, subset = 'demo') =>
   USE_MOCK ? Promise.resolve({ run_id: 'mock-run-001' }) : post('/api/runs', { agents, subset })
 
 export async function getVariant(runId, variantId) {
-  if (USE_MOCK) return mock('variant-P03-hidden_text.json')
+  if (USE_MOCK) {
+    // Mock files exist for the demo replays only; anything else falls back to P04-persona.
+    const known = ['P04-persona', 'P03-hidden_text']
+    return mock(`variant-${known.includes(variantId) ? variantId : known[0]}.json`)
+  }
   const id = runId === 'latest' ? (await getLatestRun()).id : runId
   return get(`/api/runs/${enc(id)}/variant/${enc(variantId)}`)
 }

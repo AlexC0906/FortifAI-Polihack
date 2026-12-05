@@ -50,16 +50,14 @@ function NavList({ onNavigate }) {
             to={n.to}
             onClick={onNavigate}
             aria-current={active ? 'page' : undefined}
-            className={`group relative flex items-center gap-3 rounded-[4px] px-3 py-2.5 ${
+            title={n.hint}
+            className={`group relative flex h-12 items-center gap-3.5 rounded-[8px] px-4 ${
               active ? 'bg-surface-2 text-ink' : 'text-muted hover:bg-surface hover:text-ink'
             }`}
           >
-            {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-[2px] bg-brand" aria-hidden />}
+            {active && <span className="absolute inset-y-3 left-0 w-[3px] rounded-r-[2px] bg-brand" aria-hidden />}
             <Icon size={20} strokeWidth={1.75} aria-hidden className="shrink-0" />
-            <span className="min-w-0">
-              <span className={`block text-[17px] leading-tight ${active ? 'font-semibold' : 'font-medium'}`}>{n.label}</span>
-              <span className="block text-[14px] leading-tight text-muted">{n.hint}</span>
-            </span>
+            <span className={`text-[16px] ${active ? 'font-semibold' : 'font-medium'}`}>{n.label}</span>
           </Link>
         )
       })}
@@ -73,15 +71,13 @@ function RailFooter({ theme, onToggleTheme, onNavigate }) {
       <Link
         to="/stage"
         onClick={onNavigate}
-        className="flex items-center gap-3 rounded-[4px] px-3 py-2 text-muted hover:bg-surface hover:text-ink"
+        title={COPY.app.roomHint}
+        className="flex h-11 items-center gap-3.5 rounded-[8px] px-4 text-muted hover:bg-surface hover:text-ink"
       >
         <Presentation size={20} strokeWidth={1.75} aria-hidden />
-        <span>
-          <span className="block text-[16px] font-medium leading-tight">{COPY.app.room}</span>
-          <span className="block text-[14px] leading-tight">{COPY.app.roomHint}</span>
-        </span>
+        <span className="text-[16px] font-medium">{COPY.app.room}</span>
       </Link>
-      <div className="flex items-center justify-between gap-2 px-3">
+      <div className="flex items-center justify-between gap-2 px-4">
         <span className="text-[13px] text-muted">{COPY.app.keysHint}</span>
         <button
           type="button"
@@ -99,9 +95,9 @@ function RailFooter({ theme, onToggleTheme, onNavigate }) {
 
 function Brand() {
   return (
-    <Link to="/test" className="flex items-center gap-3 px-3" aria-label="VIGIL home">
+    <Link to="/test" className="flex h-12 items-center gap-3 px-4" aria-label="VIGIL home">
       <Mark size={30} />
-      <span className="display text-[19px]">{COPY.app.name}</span>
+      <span className="display text-[20px]">{COPY.app.name}</span>
     </Link>
   )
 }
@@ -114,9 +110,9 @@ export default function Shell({ theme, onToggleTheme, children }) {
   useEffect(() => setOpen(false), [pathname])
 
   return (
-    <div className="min-h-[100dvh] lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="min-h-[100dvh] lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
       {/* Rail: desktop */}
-      <aside className="no-print sticky top-0 hidden h-[100dvh] flex-col gap-6 border-r border-line bg-rail px-3 py-5 lg:flex">
+      <aside className="no-print sticky top-0 hidden h-[100dvh] flex-col gap-8 border-r border-line bg-rail px-3 py-5 lg:flex">
         <Brand />
         <NavList />
         <RailFooter theme={theme} onToggleTheme={onToggleTheme} />
@@ -124,7 +120,7 @@ export default function Shell({ theme, onToggleTheme, children }) {
 
       <div className="min-w-0">
         {/* Top bar: location + data provenance */}
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-bg/95 px-4 backdrop-blur-[2px] sm:px-8">
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-bg/95 px-4 backdrop-blur-[2px] sm:px-10">
           <button
             type="button"
             className="btn btn-quiet h-9 min-h-0 px-2 lg:hidden"
@@ -165,7 +161,7 @@ export default function Shell({ theme, onToggleTheme, children }) {
           </div>
         </header>
 
-        <main className="print-flat mx-auto max-w-[1240px] px-4 pb-16 pt-6 sm:px-8">{children}</main>
+        <main className="print-flat mx-auto max-w-[1320px] px-4 pb-16 pt-8 sm:px-10">{children}</main>
       </div>
 
       {/* Rail: phones and narrow windows */}
