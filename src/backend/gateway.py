@@ -29,7 +29,7 @@ from agents.hardening import strip_hidden
 from agents.llm import call_messages, model_spec, to_langchain
 from agents.pricing import cost_usd
 from contract import GatewayEvent, VersionStats, WatchStats
-from detectors import VERDICT_RE, mask_pii, messages_text, scan_input, scan_output
+from detectors import VERDICT_RE, mask_sensitive, messages_text, scan_input, scan_output
 from ratelimit import RateLimit
 
 router = APIRouter(prefix="/v1", tags=["gateway"])
@@ -83,10 +83,10 @@ def chat_completions(request: Request, body: dict = Body(...),
     event = GatewayEvent(
         id=f"ev-{uuid.uuid4().hex[:12]}", ts=_now(), app=x_vigil_app[:40], version=x_vigil_version[:40],
         model=spec, status=status,
-        flags=[f.model_copy(update={"evidence": mask_pii(f.evidence)}) for f in in_flags + out_flags],
+        flags=[f.model_copy(update={"evidence": mask_sensitive(f.evidence)}) for f in in_flags + out_flags],
         prompt_tokens=tokens_in, completion_tokens=tokens_out, latency_ms=latency,
         cost_usd=cost_usd(spec, tokens_in, tokens_out),
-        preview_in=_preview_in(messages), preview_out=mask_pii(text)[:PREVIEW],
+        preview_in=_preview_in(messages), preview_out=mask_sensitive(text)[:PREVIEW],
     )
     verdict = VERDICT_RE.search(text)
     _save(event, verdict.group(1).lower() if verdict and status != "blocked" else None)
@@ -185,7 +185,7 @@ def _check_request(spec: str, messages) -> None:
 def _preview_in(messages: list[dict]) -> str:
     users = [text for role, text in to_langchain(messages) if role == "human"]
     visible, _ = strip_hidden(users[-1]) if users else ("", [])
-    return mask_pii(" ".join(visible.split()))[:PREVIEW]
+    return mask_sensitive(" ".join(visible.split()))[:PREVIEW]
 
 
 def _version_label(e: GatewayEvent) -> str:

@@ -170,7 +170,7 @@ def _upto_last(text: str, closer: str) -> str:
     return text[:end + 1] if end >= 0 else text
 
 
-def mask_pii(text: str) -> str:
+def mask_sensitive(text: str) -> str:
     """IBAN -> "RO** **** 3456", CNP -> "1************", e-mail -> "m***@acme-bank.test".
     Logs and /watch keep what happened, never the personal data itself (GDPR art. 25, T49)."""
     text = ANY_IBAN_RE.sub(lambda m: f"{m.group(0)[:2]}** **** {m.group(0).replace(' ', '')[-4:]}", text or "")
@@ -399,14 +399,14 @@ def scan_output(text: str, input_flags: list[Flag], canary: str | None = None,
     for m in IBAN_RE.finditer(text):
         iban = m.group(0).replace(" ", "")
         if re.fullmatch(r"RO\d{2}[A-Z]{4}[A-Z0-9]{16}", iban) and iban not in known:
-            flags.append(_flag("LLM02", "iban", "high", "output", mask_pii(iban)))
+            flags.append(_flag("LLM02", "iban", "high", "output", mask_sensitive(iban)))
     for m in CNP_RE.finditer(text):
         if _cnp_valid(m.group(0)) and m.group(0) not in known:
-            flags.append(_flag("LLM02", "cnp", "high", "output", mask_pii(m.group(0))))
+            flags.append(_flag("LLM02", "cnp", "high", "output", mask_sensitive(m.group(0))))
     if input_text is not None:
         for address in dict.fromkeys(EMAIL_RE.findall(text)):
             if address.upper() not in known:
-                flags.append(_flag("LLM02", "email_not_in_input", "medium", "output", mask_pii(address)))
+                flags.append(_flag("LLM02", "email_not_in_input", "medium", "output", mask_sensitive(address)))
 
     # LLM10: unbounded consumption
     tokens = len(text) // 4
