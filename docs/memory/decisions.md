@@ -21,6 +21,13 @@
 
 -->
 
+### D-015 · 2026-12-06 · Agents call models through LangChain; A = Gemini 3.5 flash-lite, B = Claude Haiku 5.5
+- Decision: agents A/B/C, the acme-bot and the VIGIL gateway reach every model through LangChain (`init_chat_model("provider:model")` in `src/backend/agents/llm.py`), not the official SDKs. Model per agent comes from `.env` (`MODEL_A`, `MODEL_B`, `MODEL_BOT`). Today: A and C = `google_genai:gemini-3.5-flash-lite` (Gemini 2.5 flash is closed to new users), B = `anthropic:claude-haiku-5-5`; `moonshot:kimi-k3` stays a documented fallback. Gemini key on billing since 2026-12-05 ~23:30 (free tier: 500 requests/day ran out).
+- Why: one line in `.env` swaps the model, so a customer can test any provider (Gemini, OpenAI, Claude, Kimi, local Ollama) with the same agents and the same oracles. Measured cost: full 84-variant run on A+B+C ≈ $0.13. Kimi K3 is ~37× the cost and ~18 s per email (too slow for the live email).
+- Alternatives we rejected: official SDKs per provider (one code path per vendor); Kimi K3 as A (slow, falls only on the split wall); Claude as A (catches every wall, so nothing to show).
+- Owner: Coleg 2
+- Status: active. Replaces the "official SDKs" part of D-006; the rest of D-006 stays.
+
 ### D-013 · 2026-12-05 · Security by design is a demo pillar; target the unwatched medium tier
 - Decision: frame the problem as the alert tier nobody watches (medium/low handled by AI, can silently worsen after updates). Apply and show least privilege, fail-safe defaults, complete mediation, defense in depth, data minimisation, secrets/supply-chain hygiene, with a STRIDE threat model of VIGIL itself (`docs/tasks/security-by-design.md`). New tasks T49–T51. Roadmap pack idea: severity drift (does an update push attacks below the human threshold).
 - Why: Emerson mentor feedback; jury weighs security principles, best practices, feasibility, future-proofing.
