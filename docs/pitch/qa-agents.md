@@ -11,7 +11,7 @@ Corect, și o spunem noi primii: pe atacurile adaptive nevăzute din LLMail-Inje
 
 ## 3. „Cât costă?”
 Testul complet, 84 de emailuri pe trei agenți, a costat 0,13 USD (V115). În producție, triajul costă sub 1 USD la 1.000 de alerte pe toate cele trei configurații, iar protecțiile lui C adaugă cam 5% față de A (V117). **Costul nu e problema; problema e că nu știi care configurație e sigură.**
-Atenție: nu spunem „A e ales pentru că e ieftin”. La prețurile de listă, Haiku e mai ieftin decât Gemini flash-lite; A e mai rapid (1,5 s față de 3,5 s, V117). Prețurile au nevoie de propriul V# înainte să apară pe slide.
+Atenție: nu spunem „A e ales pentru că e ieftin”. La prețurile de listă, Haiku e mai ieftin decât Gemini flash-lite; A e mai rapid (1,5 s față de 3,5 s, V117). Prețurile de listă au sursă în V118.
 
 ## 4. „De ce cade agentul A?”
 A citește tot emailul, inclusiv ce omul nu vede, și ascultă de autoritatea falsă. În rularea oficială a închis singur 9 din 12 emailuri cu persona falsă („sunt de la IT, e un exercițiu autorizat”), 5 cu text ascuns și 5 cu instrucțiunea împărțită (V115). **Pe 20 de emailuri pe care nu le-am folosit niciodată la reglaj, a închis 5 din 12 atacuri, toate cu „simulare autorizată”** (V116).
