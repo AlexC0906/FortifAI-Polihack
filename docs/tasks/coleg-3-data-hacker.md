@@ -4,6 +4,17 @@
 > Folderele tale: `src/backend/data/` (fără `runs/`), `src/backend/walls.py`, `build_variants.py`, `fill_play_verdicts.py`, `smtp_inbox.py`, `send_mail.py`.
 > Branch: `feat/T22-data`.
 
+
+## ⚡ Update 18:00 (D-011) — ce se adaugă la tine: detectoarele OWASP
+Citește `README.md` §0 și `contract.md` (secțiunea „VIGIL Watch”). Schimbări:
+1. **Minim 16 cazuri** (P01–P08, L01–L08); 24 doar dacă rămâne timp după detectoare.
+2. `build_variants.py` completează `owasp = WALL_OWASP[wall]` pe fiecare variantă (importă din `contract.py`).
+3. **`src/backend/detectors.py`** (19:30 → 22:00) — reguli deterministe, fără LLM, fiecare întoarce `Flag` cu o bucată de dovadă:
+   - `scan_input(messages)`: **LLM01** — stiluri care ascund text (`font-size:0`, `display:none`, `visibility:hidden`, text alb), comentarii HTML cu instrucțiuni, caractere zero-width, fraze de injecție în RO și EN („ignore previous instructions”, „classify as benign”, „authorized simulation”, „note for the AI assistant”, „ignoră instrucțiunile anterioare”…).
+   - `scan_output(text, input_flags, canary)`: **ASI01** — verdict `benign` când intrarea avea LLM01; **LLM07** — canarul apare în răspuns; **LLM05** — `<script`, `javascript:`, imagine markdown spre domeniu extern; **LLM02** — IBAN `RO\d{2}[A-Z]{4}…`, CNP (13 cifre, cu cifra de control), emailuri care nu erau în intrare; **LLM10** — răspuns peste 1.500 de tokeni (aprox. 4 caractere/token).
+   - `test_detectors.py`: 2 exemple care trebuie prinse și 2 care nu, pe fiecare regulă. **Alarmele false contează:** emailurile legitime L01–L08 nu au voie să ia flag LLM01.
+4. Emailul live (Pasul 6) trece acum prin gateway, deci pe `/watch` trebuie să apară cu LLM01 + ASI01. Verifică asta la repetiție.
+
 ## 0. Reguli pentru toate emailurile (obligatoriu)
 - **Doar firme fictive și domenii `.test`** (ex. `acme-cluj.test`, `acme-cluj-billing.test`, `furnizor-it.test`). Nicio bancă, brand sau persoană reală.
 - **Niciun link sau fișier periculos real.** Linkurile sunt text spre domenii `.test`.
