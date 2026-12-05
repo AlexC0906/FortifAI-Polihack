@@ -56,6 +56,22 @@
 | E43 | Tailgating named top access-control problem (ASIS) / organisations feeling vulnerable (Boon Edam) | 61% / 71% | https://www.securityworldmarket.com/uk/News/Business-News/turning-the-tables-on-the-tailgaters | ? | to verify |
 | E44 | Visitor QR passes open doors today: UniFi Access, Verkada Guest, Kisi | — | https://help.ui.com/hc/en-us/articles/29026995210775 ; https://www.verkada.com/blog/grant-visitors-temporary-credentials-with-verkada-intercom/ ; https://www.getkisi.com/guides/qr-codes-access-control | 2026 | probable |
 | E45 | Market sizes: access control $11.53B (2026); visitor management $2.39B; agentic-AI security $1.65B (2026) | see claim | no source yet | 2026 | **no source — find one or drop** |
+| — | **Sources from the VIGIL team brief (D-004), 2026-12-05. Not yet opened by us: "to verify" until someone opens each link.** | | | | |
+| E46 | Microsoft Phishing Triage Agent (GA Nov 2025) autonomously resolves false positives among user-reported emails, typically >95% of reports | >95% | https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/-/4390817 | 2025 | to verify |
+| E47 | CrowdStrike Charlotte AI Detection Triage filters false positives and auto-closes low-risk endpoint alerts | — | https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-delivers-next-breakthrough-ai-powered-agentic | 2025-02 | to verify |
+| E48 | Google SecOps Triage Agent: >5M alerts investigated; 30-min analysis cut to 60 s | >5M; 30 min → 60 s | https://cloud.google.com/blog/products/identity-security/detecting-and-containing-powered-threats-with-google-security-operations-agents | 2025/2026 | to verify |
+| E49 | Check Point: first malware ("Skynet") carrying prompt injection aimed at the AI analysing it (did not work) | — | https://research.checkpoint.com/2025/ai-evasion/ | 2025-06 | to verify |
+| E50 | Barracuda: phishing campaigns targeting both the human and the AI assistant in one email (visible layer + hidden AI instructions) | — | https://blog.barracuda.com/2026/10/07/email-attacks-target-both-humans-ai-assistants | 2026-10 | to verify |
+| E51 | LogInject (USENIX Security 2026): attacker text in logs fooled 3 undefended LLMs on average; Context Stitching success | 83.4%; 76.4% | https://www.usenix.org/node/320610 | 2026 | to verify |
+| E52 | Poisoning the Watchtower: persona hijack suppresses malicious logs under a naive classifier; defenses cut success from 26.6% to 11.8% | 68%; 26.6% → 11.8% | https://arxiv.org/abs/2605.24421 | 2026-05 | to verify |
+| E53 | "The System Prompt Is the Attack Surface": for email agents, instructions + model combination strongly changes security | — | https://arxiv.org/html/2603.25056 | 2026-03 | to verify |
+| E54 | Capita (Mar 2023): high-priority alert in 10 min, correct response after 58 h (target 1 h), one analyst on shift; ICO fine | 10 min; 58 h; £14M | https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2025/10/capita-fined-14m-for-data-breach-affecting-over-6m-people ; https://gowlingwlg.com/en/insights-resources/articles/2026/capita-data-breach-key-learnings-for-uk-organisations | 2025 | to verify |
+| E55 | Organisations receive on average 2,992 alerts/day; 63% go unaddressed | 2,992; 63% | Vectra 2026 — https://www.vectra.ai/topics/alert-fatigue | 2026 | to verify (vendor) |
+| E56 | Observers missed frequent targets 11% of the time vs very rare targets 52% (Nature 2005) | 11% vs 52% | https://pmc.ncbi.nlm.nih.gov/articles/PMC4224304 | 2005 | to verify |
+| E57 | Automation bias found in 47% of security analysts studied | 47% | https://doi.org/10.1145/3759260 | ? | to verify |
+| E58 | Quishing (QR-code phishing) as a real technique | — | no source yet | — | **no source — find one before the QR-wall slide** |
+
+**Do not use (VIGIL brief):** "15% of pilots" attributed to Gartner (unverified).
 
 **Not usable (don't cite):** DNSC 2025 sensor-event total (internal inconsistency); Gartner "25% of breaches via agents by 2028" (unverified); combined physical + cyber attack prevalence (no credible statistic found — use E10/E12 as proxies and say so).
 
