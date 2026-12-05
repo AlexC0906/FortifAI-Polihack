@@ -83,6 +83,7 @@ python send_mail.py --to <demo IP> --variant P05-hidden_text --watch
 Checks (from `src/backend`; none of them call a model unless noted):
 
 ```bash
+python reset_demo.py         # before every rehearsal: empties /live, /stage, /watch, Guard OFF, checks the official run -> READY
 python check_backend.py      # end-to-end against a running server (one live email: a few model calls)
 python check_data.py         # data, detectors, secrets scan
 python check_gateway.py      # gateway routing and masking
