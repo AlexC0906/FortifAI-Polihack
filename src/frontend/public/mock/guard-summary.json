@@ -2,8 +2,9 @@
   "missed": 0,
   "false_alarms": 0,
   "needs_human": 19,
-  "total_phishing": 60,
-  "total_legit": 24,
+  "phishing_total": 60,
+  "legit_total": 24,
+  "invalid": 0,
   "per_wall": {},
   "note": "Sample until the backend serves GET /api/runs/{id}/guard."
 }

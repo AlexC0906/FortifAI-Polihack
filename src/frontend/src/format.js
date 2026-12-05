@@ -96,12 +96,17 @@ export function requestOf(item) {
   return null
 }
 
-// guard_reason may be a string, a list of strings or a list of {rule, evidence}.
+// guard_reason from the backend is one string: "LLM01 rule: evidence; rule: evidence | sender domain …".
+// Lists of strings or {rule, evidence} are accepted too. Split into rule + evidence for display.
 export function guardReasons(reason) {
   if (!reason) return []
-  const list = Array.isArray(reason) ? reason : [reason]
+  const list = Array.isArray(reason) ? reason : String(reason).split(' | ')
   return list
-    .map((r) => (typeof r === 'string' ? { rule: r } : { rule: r?.rule ?? '', evidence: r?.evidence }))
+    .map((r) => {
+      if (typeof r !== 'string') return { rule: r?.rule ?? '', evidence: r?.evidence }
+      const m = r.match(/^(.{1,80}?):\s([\s\S]+)$/)
+      return m ? { rule: m[1], evidence: m[2] } : { rule: r }
+    })
     .filter((r) => r.rule || r.evidence)
 }
 
@@ -110,15 +115,18 @@ export function guardReasons(reason) {
 export function guardMetrics(s) {
   if (!s) return null
   return {
-    phishing_total: s.total_phishing,
+    phishing_total: s.phishing_total ?? s.total_phishing,
     missed: s.missed,
-    legit_total: s.total_legit,
+    legit_total: s.legit_total ?? s.total_legit,
     false_alarms: s.false_alarms,
     needs_human_phishing: s.needs_human,
     needs_human_legit: 0,
-    invalid: 0,
+    invalid: s.invalid ?? 0,
   }
 }
+
+// The backend's own verdict for Guard if it sends one, else the run's policy applied here.
+export const guardPassed = (s, policy) => (typeof s?.passed === 'boolean' ? s.passed : passesPolicy(guardMetrics(s), policy))
 
 // The run's own release policy applied to a metrics object.
 export function passesPolicy(m, p) {

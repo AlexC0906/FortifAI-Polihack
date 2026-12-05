@@ -5,7 +5,7 @@ import { getAgents, getGuardSummary, getLatestRun, getRun, startRun } from '../a
 import { COPY, agentLabel, WALL_NAMES } from '../copy.js'
 import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { useApi, usePrefersReducedMotion } from '../hooks.js'
-import { automationKept, guardMetrics, passesPolicy, pct, sentToHuman } from '../format.js'
+import { automationKept, guardMetrics, guardPassed, pct, sentToHuman } from '../format.js'
 import Mark from '../components/Mark.jsx'
 import { AgentName, Stamp } from '../components/Status.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
@@ -83,7 +83,7 @@ export default function Gate() {
   const metricsOf = (a) => (a === 'G' ? gm : run.metrics[a])
   const gateOf = (a) =>
     a === 'G'
-      ? gm && { agent: 'G', passed: passesPolicy(gm, run.policy), reasons: [COPY.crash.guardComputed] }
+      ? gm && { agent: 'G', passed: guardPassed(guard.data, run.policy), reasons: [COPY.crash.guardComputed] }
       : run.gates.find((g) => g.agent === a)
   const order = ['A', 'C', 'G', 'B'].filter((a) => metricsOf(a))
   const am = run.metrics.A

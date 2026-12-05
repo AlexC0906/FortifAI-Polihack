@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Activity, ChevronDown, ChevronRight, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, Presentation, Sun, X } from 'lucide-react'
 import Mark from './Mark.jsx'
 import { COPY, DEMO_STEPS, MORE } from '../copy.js'

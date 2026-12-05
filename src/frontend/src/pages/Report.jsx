@@ -5,7 +5,7 @@ import { DoorClosed, Printer, ShieldCheck, Wrench } from 'lucide-react'
 import { getAgents, getGuardSummary, getPackRun, getRun, getVariant } from '../api.js'
 import { COPY, WALL_NAMES, WALL_OWASP } from '../copy.js'
 import { useApi } from '../hooks.js'
-import { dateOf, guardMetrics, passesPolicy } from '../format.js'
+import { dateOf, guardMetrics, guardPassed } from '../format.js'
 import Mark from '../components/Mark.jsx'
 import { OwaspChip, Stamp, StatusPill } from '../components/Status.jsx'
 import { ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
@@ -52,7 +52,7 @@ export default function Report() {
   const cg = r.gates.find((g) => g.agent === candidate)
   const fixAgent = r.gates.find((g) => g.agent === 'C')
   const gm = guardMetrics(guard.data)
-  const guardOk = gm && passesPolicy(gm, r.policy)
+  const guardOk = gm && guardPassed(guard.data, r.policy)
   const pr = pack.data
   const isMock = r.mock || pr?.mock
   const guardTag = guard.data?.mock && <span className="mono ml-2 rounded-[3px] border border-brand px-1.5 text-[13px] font-semibold text-ink">{RP.mockTag}</span>

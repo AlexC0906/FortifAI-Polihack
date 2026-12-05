@@ -31,7 +31,8 @@ export default function Live() {
   const toggle = (id) =>
     setOpen((s) => {
       const n = new Set(s)
-      n.has(id) ? n.delete(id) : n.add(id)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
       return n
     })
 

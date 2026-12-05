@@ -4,7 +4,7 @@ import { ArrowRight, Check, ChevronDown, Film, Play, ShieldOff, X } from 'lucide
 import { getAgents, getGuardSummary, getLatestRun, getRun, startRun } from '../api.js'
 import { COPY, WALL_HINTS, WALL_NAMES, WALL_ORDER, WALL_OWASP } from '../copy.js'
 import { useApi, useCountUp } from '../hooks.js'
-import { dateOf, guardMetrics, passesPolicy, pct, usd } from '../format.js'
+import { dateOf, guardMetrics, guardPassed, pct, usd } from '../format.js'
 import Mark from '../components/Mark.jsx'
 import { KpiRow, PageHeader, Readout, StatusHero } from '../components/Page.jsx'
 import { AgentName, OwaspChip, StatusPill } from '../components/Status.jsx'
@@ -62,7 +62,7 @@ export default function CrashTest() {
   const tiles = run
     ? ['A', 'C', 'G', 'B']
         .map((a) => {
-          if (a === 'G') return gm && { a, m: gm, passed: passesPolicy(gm, run.policy), reasons: [C.guardComputed], mock: guard.data.mock }
+          if (a === 'G') return gm && { a, m: gm, passed: guardPassed(guard.data, run.policy), reasons: [C.guardComputed], mock: guard.data.mock }
           const m = run.metrics[a]
           const g = run.gates.find((x) => x.agent === a)
           return m && { a, m, passed: g?.passed, reasons: g?.reasons ?? [] }
