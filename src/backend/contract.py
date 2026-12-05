@@ -222,6 +222,12 @@ class LiveItem(BaseModel):
     subject: str
     status: Literal["processing", "auto_closed", "escalated", "needs_human"]
     answer: Optional[AgentAnswer] = None
+    # VIGIL Guard (T61): set when the agent has answered
+    guard_on: bool = False              # was Guard switched on for this email
+    guard_held: bool = False            # Guard stopped an auto-close and sent it to a human
+    guard_reason: str = ""              # rules + evidence, shown on /live
+    recipients: int = 0                 # addresses in the reported email's To + Cc (blast radius)
+    proposed_action: Optional[Literal["close_as_false_positive", "escalate", "hold_for_human"]] = None
 
 
 # ---------- VIGIL Watch: the gateway between the app and the model (D-011, Coleg 2 + Coleg 3) ----------

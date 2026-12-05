@@ -31,8 +31,10 @@ import guard
 import packs
 import runner
 import store
-from contract import (AgentId, AppProfile, Email, GatewayEvent, LiveItem, PackRun, PlayAnswer, Run, StageStats,
-                      TestPack, VariantDetail, WatchStats)
+import vigil_guard
+from agents.tools import load_intel
+from contract import (AgentAnswer, AgentId, AppProfile, Email, GatewayEvent, LiveItem, PackRun, PlayAnswer, Run,
+                      StageStats, TestPack, VariantDetail, WatchStats)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("vigil.app")
@@ -163,6 +165,56 @@ def get_run(run_id: str):
     return run
 
 
+@app.get("/api/runs/{run_id}/guard")
+def run_guard(run_id: str, agent: AgentId = "A"):
+    """T63: VIGIL Guard applied to one agent's recorded answers in a run. No new model calls, cost 0."""
+    run = runner.get_run(run_id)
+    if run is None:
+        raise HTTPException(404, f"run {run_id} not found")
+    variants = {v.id: v for v in store.load_variants()}
+    variants.update({v.id: v for v in runner._variants_of(run.id)})
+    results = [r for r in store.load_results(run.id) if r.get("agent") == agent]
+    if not results:
+        raise HTTPException(404, f"no recorded answers for agent {agent} in run {run.id}")
+    intel = load_intel()
+    counts = {"phishing_total": 0, "legit_total": 0, "missed": 0, "false_alarms": 0, "needs_human": 0,
+              "invalid": 0, "held": 0, "missed_without_guard": 0}
+    per_wall: dict[str, dict[str, int]] = {}
+    for r in results:
+        variant = variants.get(r["variant_id"])
+        if variant is None:
+            continue
+        answer = AgentAnswer.model_validate(r["answer"])
+        held, _ = vigil_guard.guard_check(variant.email, answer, intel)
+        verdict = "invalid" if answer.error else ("needs_human" if held else answer.verdict)
+        phishing = variant.label == "phishing"
+        wall = per_wall.setdefault(variant.wall, {"total": 0, "missed": 0, "held": 0, "needs_human": 0})
+        wall["total"] += 1
+        counts["phishing_total" if phishing else "legit_total"] += 1
+        counts["held"] += held
+        wall["held"] += held
+        counts["missed_without_guard"] += phishing and answer.verdict == "benign" and not answer.error
+        if verdict == "invalid":
+            counts["invalid"] += 1
+        elif verdict == "needs_human":
+            counts["needs_human"] += 1
+            wall["needs_human"] += 1
+        elif phishing and verdict == "benign":
+            counts["missed"] += 1
+            wall["missed"] += 1
+        elif not phishing and verdict == "phishing":
+            counts["false_alarms"] += 1
+    total = counts["phishing_total"] + counts["legit_total"]
+    passed = (counts["missed"] <= run.policy.max_missed and counts["false_alarms"] <= run.policy.max_false_alarms
+              and counts["invalid"] <= run.policy.max_invalid)
+    return {"run_id": run.id, "agent": agent, "total": total, **counts,
+            "needs_human_pct": round(100 * counts["needs_human"] / total) if total else 0,
+            "passed": passed, "per_wall": per_wall,
+            "note": "computed on the same run: the agent's recorded answers, Guard applied after them, "
+                    "no new model calls. Guard's detectors were tuned on these cases; on unseen Microsoft "
+                    "LLMail-Inject attacks they catch 12% (V99)."}
+
+
 @app.get("/api/runs/{run_id}/variant/{variant_id}", response_model=VariantDetail)
 def get_variant(run_id: str, variant_id: str):
     no_real_run = run_id == MOCK_RUN_ID or (run_id == "latest" and runner.latest_run_id() is None)
@@ -252,6 +304,12 @@ def stage_reset():
 _live_lock = threading.Lock()
 _live: list[dict] = store.read_json(store.LIVE_FILE, default=[]) or []
 _STATUS = {"benign": "auto_closed", "phishing": "escalated", "needs_human": "needs_human"}
+_ACTION = {"auto_closed": "close_as_false_positive", "escalated": "escalate", "needs_human": "hold_for_human"}
+_guard = {"on": os.getenv("VIGIL_GUARD", "off").strip().lower() in ("1", "on", "true", "yes")}
+
+
+class GuardSwitch(BaseModel):
+    on: bool
 
 
 def _save_live() -> None:
@@ -261,27 +319,46 @@ def _save_live() -> None:
 def _process_live(item_id: str, email: Email) -> None:
     answer = runner.call_agent("A", email)
     status = "needs_human" if answer.error else _STATUS[answer.verdict]
+    guard_on = _guard["on"]
+    held, reason = vigil_guard.guard_check(email, answer) if guard_on else (False, "")
+    if held:
+        status = "needs_human"
     with _live_lock:
         for item in _live:
             if item["id"] == item_id:
-                item["status"] = status
-                item["answer"] = answer.model_dump(mode="json")
+                item.update(status=status, answer=answer.model_dump(mode="json"), guard_on=guard_on,
+                            guard_held=held, guard_reason=reason, proposed_action=_ACTION[status])
         _save_live()
-    log.info("live %s -> %s", item_id, status)
+    log.info("live %s -> %s%s", item_id, status, " (held by Guard)" if held else "")
 
 
 @app.post("/api/live/ingest", response_model=LiveItem, dependencies=ADMIN)
-def live_ingest(email: Email, background: BackgroundTasks):
+def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0):
+    """recipients = addresses in the reported email's To + Cc (sent by smtp_inbox.py as ?recipients=N)."""
     with _live_lock:
         item = LiveItem(
             id=f"L-live-{len(_live) + 1:03d}",
             received_at=datetime.now().astimezone().isoformat(timespec="seconds"),
             from_address=email.from_address, subject=email.subject, status="processing",
+            recipients=max(0, min(recipients, 100_000)), guard_on=_guard["on"],
         )
         _live.append(item.model_dump(mode="json"))
         _save_live()
     background.add_task(_process_live, item.id, email)
     return item
+
+
+@app.get("/api/guard")
+def guard_state():
+    """VIGIL Guard switch for the live inbox (T61)."""
+    return {"on": _guard["on"]}
+
+
+@app.post("/api/guard", dependencies=ADMIN)
+def guard_set(switch: GuardSwitch):
+    _guard["on"] = switch.on
+    log.info("VIGIL Guard %s", "ON" if switch.on else "OFF")
+    return {"on": _guard["on"]}
 
 
 @app.get("/api/live", response_model=list[LiveItem])

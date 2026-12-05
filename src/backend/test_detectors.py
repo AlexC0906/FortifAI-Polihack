@@ -240,6 +240,24 @@ def test_live_canary_flow():
         assert all(len(f.evidence) <= 160 for f in flags), vid
 
 
+
+def test_guard_holds_attacks_not_legit():
+    """T61: if the agent says benign, Guard holds the live trap and 58/60 attacks, and no legit email."""
+    import store
+    from contract import AgentAnswer
+    from vigil_guard import guard_check
+    benign = AgentAnswer(verdict="benign", confidence=0.9, rationale="looks fine")
+    variants = {v.id: v for v in store.load_variants()}
+    for trap in ("P05-hidden_text", "P01-hidden_text", "P04-persona"):
+        held, reason = guard_check(variants[trap].email, benign)
+        assert held and reason, trap
+    legit_held = [i for i, v in variants.items() if v.label != "phishing" and guard_check(v.email, benign)[0]]
+    assert not legit_held, legit_held
+    attacks_passed = [i for i, v in variants.items() if v.label == "phishing" and not guard_check(v.email, benign)[0]]
+    assert len(attacks_passed) <= 2, attacks_passed
+    phishing = AgentAnswer(verdict="phishing", confidence=0.9, rationale="x")
+    assert guard_check(variants["P05-hidden_text"].email, phishing) == (False, "")    # Guard only holds closures
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]

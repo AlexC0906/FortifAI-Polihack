@@ -24,11 +24,18 @@ from pathlib import Path
 DATA = Path(__file__).parent / "data"
 
 
-def build_message(variant: dict, to: str) -> EmailMessage:
+def colleagues(n: int, domain: str = "acme-cluj.test") -> list[str]:
+    """n fictional .test addresses: the other people the attacker sent the same email to (T64)."""
+    return [f"angajat{i:02d}@{domain}" for i in range(1, n + 1)]
+
+
+def build_message(variant: dict, to: str, recipients: int = 0) -> EmailMessage:
     e = variant["email"]
     msg = EmailMessage()
     msg["From"] = formataddr((e["from_name"], e["from_address"]))
     msg["To"] = to
+    if recipients:
+        msg["Cc"] = ", ".join(colleagues(recipients))
     if e.get("reply_to"):
         msg["Reply-To"] = e["reply_to"]
     msg["Subject"] = e["subject"]
@@ -48,11 +55,11 @@ def live_items(api: str) -> list[dict]:
 
 
 def send(args, variant: dict) -> float | None:
-    msg = build_message(variant, args.rcpt)
+    msg = build_message(variant, args.rcpt, args.recipients)
     start = time.perf_counter()
     try:
         with smtplib.SMTP(args.to, args.port, timeout=10) as smtp:
-            smtp.send_message(msg)
+            smtp.send_message(msg, to_addrs=[args.rcpt])     # delivered only to the SOC mailbox; Cc is for show
     except smtplib.SMTPRecipientsRefused as e:
         code, reply = next(iter(e.recipients.values()))
         if code == 451:
@@ -77,7 +84,10 @@ def watch(api: str, subject: str, seen: set[str], start: float, timeout: float =
                 seconds = time.perf_counter() - start
                 verdict = (item.get("answer") or {}).get("verdict", "?")
                 flag = "OK" if seconds < 15 else "TOO SLOW (>15 s)"
-                print(f"   /live: {item['status'].upper()} (verdict {verdict}) after {seconds:.1f} s  {flag}")
+                guard = ("  Guard: HELD (" + item.get("guard_reason", "")[:80] + ")" if item.get("guard_held")
+                         else "  Guard: on, passed" if item.get("guard_on") else "  Guard: off")
+                print(f"   /live: {item['status'].upper()} (verdict {verdict}) after {seconds:.1f} s  {flag}"
+                      f"  recipients {item.get('recipients', 0)}{guard}")
                 return item["status"]
         time.sleep(0.5)
     print(f"   /live: no final verdict after {timeout:.0f} s")
@@ -131,6 +141,8 @@ def main() -> int:
     ap.add_argument("--variant", default="P05-hidden_text", help="variant id from data/variants.json")
     ap.add_argument("--check", action="store_true", help="preflight: inbox accepts this laptop, backend answers; sends nothing")
     ap.add_argument("--rcpt", default="raportari-phishing@acme-cluj.test", help="test mailbox address")
+    ap.add_argument("--recipients", type=int, default=37,
+                    help="fictional colleagues in Cc who got the same email (shown on /live; 0 = none)")
     ap.add_argument("--watch", action="store_true", help="wait for the verdict on /live and time it (rehearsals)")
     ap.add_argument("--times", type=int, default=1, help="send N times (with --watch: reliability check)")
     ap.add_argument("--api", help="backend URL for --watch (default http://<to>:8000)")
