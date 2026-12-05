@@ -1,4 +1,4 @@
-# VIGIL — security by design (D-012)
+# VIGIL — security by design (D-013)
 
 > For the whole team. The jury scores security principles, best practices, feasibility, future-proofing and a clean project. This file says which principle we apply, where it lives in the code, whether it is **done** or **todo**, and the sentence we say at the demo. Sources = `V#` in `docs/research/evidence.md`.
 

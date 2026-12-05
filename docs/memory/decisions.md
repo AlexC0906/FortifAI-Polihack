@@ -14,7 +14,7 @@
 
 -->
 
-### D-012 · 2026-12-05 · Security by design is a demo pillar; target the unwatched medium tier
+### D-013 · 2026-12-05 · Security by design is a demo pillar; target the unwatched medium tier
 - Decision: frame the problem as the alert tier nobody watches (medium/low handled by AI, can silently worsen after updates). Apply and show least privilege, fail-safe defaults, complete mediation, defense in depth, data minimisation, secrets/supply-chain hygiene, with a STRIDE threat model of VIGIL itself (`docs/tasks/security-by-design.md`). New tasks T49–T51. Roadmap pack idea: severity drift (does an update push attacks below the human threshold).
 - Why: Emerson mentor feedback; jury weighs security principles, best practices, feasibility, future-proofing.
 - Alternatives we rejected: new features instead of hardening (adds risk, scores less on these criteria).
