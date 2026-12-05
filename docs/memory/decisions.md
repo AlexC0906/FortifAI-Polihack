@@ -5,6 +5,13 @@
 
 <!-- Copy this block for each new decision:
 
+### D-014 · 2026-12-05 · Two test packs, one format: VIGIL-100 (policy compliance) + VIGIL-ADV-100 (adversarial)
+- Decision: keep the VIGIL-100 pack from the other model (A/B evidence pairs, citations, holdout, gate) as the policy-compliance track, and add VIGIL-ADV-100 (100 adversarial scenarios: hidden/encoded/structural/persona injections in attacker-controlled fields of email, GitHub, identity, cloud, endpoint and SaaS events, agent-output attacks, evidence-quality cases, benign traps; clean and timed-out pairs). Same input format and one scorer `src/backend/eval/vigil_eval.py` that runs any `provider:model` through `agents/llm.py`. Integration guide: `docs/tasks/eval-integration.md`. Company-specific layer = later (profile + same generators).
+- Why: VIGIL-100 is well built but its injections are short one-liners (no invisible Unicode, no encodings, no structure mimicry) and the trusted check almost hands over the answer; the adversarial pack tests whether attacks flip decisions (V107–V112).
+- Alternatives we rejected: replacing VIGIL-100 (its pair design catches "always REVIEW/ESCALATE" models); LLM-judged scoring (not reproducible).
+- Owner: Alex
+- Status: active. Extends D-011 and D-013.
+
 ### D-00X · YYYY-MM-DD · Short title
 - Decision:
 - Why:

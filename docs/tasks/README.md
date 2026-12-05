@@ -8,6 +8,8 @@
 > - Coleg 4 → [`coleg-4-pitch-validation.md`](coleg-4-pitch-validation.md)
 > - Formatul comun al datelor: [`contract.md`](contract.md) + `src/backend/contract.py` + exemple în `src/shared/mock/`
 
+> **23:30:** test packs + runner: [`eval-integration.md`](eval-integration.md) (Coleg 2, T54).
+>
 > **19:45:** citiți și [`security-by-design.md`](security-by-design.md) — principiile pe care le arătăm juriului și taskurile T47, T49–T51.
 
 ## 0. ⚡ UPDATE 18:00 — feedbackul mentorului (D-011). Citește asta întâi.
