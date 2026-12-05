@@ -65,6 +65,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T66 | Choose the repo licence (or state "all rights reserved") and check the event rules on code ownership | Alex | before submission | todo | LICENSE in root or a line in README |
 | T67 | Final pass on deck, backup video and screenshots: no key, `.env`, real IP or real name visible | Coleg 4 | before submission | todo | checked frame by frame, noted in the doc |
 | T68 | `reset_demo.py`: one command before every rehearsal (reset /live, /stage, /watch, Guard OFF; latest run = 4575; A + Guard 19 -> 0/60) | Coleg 2 | 04:30 | done | prints READY on a clean or dirty server, says what to fix otherwise |
+| T69 | Plan B without internet for the live email: model error or > 8 s + `X-Vigil-Canary` of a run variant → A's recorded answer from the official run, marked "Replayed from cached run …" on /live, Guard applied the same | Coleg 2 (review Coleg 3) | 05:00 | review | no key: P05 on /live, marked, Guard OFF auto-closed / ON held; branch feat/T69-live-offline-replay |
 
 ## Ideas (anyone can add; reviewed at every sync → becomes a task or gets deleted)
 

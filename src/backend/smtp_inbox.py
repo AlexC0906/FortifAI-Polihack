@@ -21,6 +21,7 @@ import socket
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import deque
 from datetime import datetime
@@ -83,9 +84,15 @@ def recipients_of(raw: bytes, envelope_to: list[str]) -> int:
     return len(found - {a.lower() for a in envelope_to})
 
 
-def post(api: str, email: Email, recipients: int = 0) -> dict:
+def canary_of(raw: bytes) -> str:
+    """The X-Vigil-Canary header (a demo variant id), so the backend can replay the official run offline (T69)."""
+    return str(message_from_bytes(raw, policy=policy.default).get("X-Vigil-Canary", "")).strip()[:64]
+
+
+def post(api: str, email: Email, recipients: int = 0, canary: str = "") -> dict:
+    query = urllib.parse.urlencode({"recipients": recipients, "canary": canary})
     req = urllib.request.Request(
-        api.rstrip("/") + f"/api/live/ingest?recipients={recipients}", data=email.model_dump_json().encode("utf-8"),
+        api.rstrip("/") + f"/api/live/ingest?{query}", data=email.model_dump_json().encode("utf-8"),
         headers={"Content-Type": "application/json"}, method="POST",
     )
     with urllib.request.urlopen(req, timeout=10) as resp:
@@ -128,7 +135,7 @@ class Inbox:
             return "250 OK (dry run)"
         try:
             raw = envelope.original_content or envelope.content
-            item = await asyncio.to_thread(post, self.api, email, recipients_of(raw, envelope.rcpt_tos))
+            item = await asyncio.to_thread(post, self.api, email, recipients_of(raw, envelope.rcpt_tos), canary_of(raw))
         except (urllib.error.URLError, OSError) as e:
             print(f"[{stamp}] backend not reachable at {self.api}: {e}")
             return "451 Backend not reachable, try again"
