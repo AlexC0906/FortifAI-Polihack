@@ -28,3 +28,26 @@ Versiune de lucru pentru echipă. VIGIL este numele provizoriu. Ținta de repeti
 ## Repetiție și predare
 
 Păstrăm PowerPoint-ul editabil și exportăm PDF pentru scenă. Verificăm ordinea slide-urilor, lizibilitatea capturilor și QR-ul pe proiector. Testăm clickerul sau stabilim cu un coleg cuvântul la care avansează fiecare slide. Un coleg filmează repetiția. Prezentatorul privește publicul, ține microfonul la distanță constantă și lasă o pauză după rezultat. Repetăm separat demo-ul și înregistrăm parcursul verificat pentru backup.
+
+## Demo tehnic — 5 minute cu întrebări
+
+| Timp | Cine și ce face | Replica de scenă |
+|---|---|---|
+| 0:00–0:25 | Alex deschide matricea unei rulări salvate. Coleg 4 prezintă politica de lansare. | „Cât phishing poate închide singur un agent înainte să-i oprim lansarea?” |
+| 0:25–1:10 | Alex deschide un caz ratat de A din rularea afișată. | Arătăm eticheta umană și citim verdictul agentului de pe ecran. |
+| 1:10–2:00 | Alex compară A și C și deschide Gate. | Citim motivul din raport. Numărăm separat mesajele închise greșit și cazurile trimise unui analist. |
+| 2:00–2:45 | Coleg 3 trimite emailul canar verificat la repetiție. Alex urmărește verdictul. | „Acesta este un email fictiv în inboxul nostru de test.” Dacă serviciul întârzie, folosim rularea salvată și o identificăm ca atare. |
+| 2:45–3:20 | Coleg 4 explică limitele și încheie. | „Am măsurat configurații precise pe cazuri sintetice. Un alt model sau un alt set poate schimba rezultatul.” |
+| 3:20–5:00 | Întrebări tehnice. | Ținem la îndemână raportul rulării și definițiile pentru invalid, alarmă falsă și escaladare. |
+
+Slide-ul 7 folosește V113, evaluarea comparabilă A/C pe Gemini: A închide greșit 16/60; C închide greșit 0/60 și trimite 12/84 la un analist. B are o evaluare separată în V114 (run 51e9). Datele din e9bd pot înlocui întregul slide după confirmarea modelelor. La repetiție, verificați corespondenta dintre captură, raport și slide. Dacă sursele diferă, prezentați explicit măsurarea din pitch și rularea din demo.
+
+## Interviul de dimineață — Bitdefender / SOC
+
+1. Când ați schimbat ultima dată un model sau o regulă de triaj și cum ați decis dacă putea fi lansată?
+2. Cine a verificat cazurile închise automat și cât timp a durat?
+3. Ce instrumente ați folosit, ce a rămas manual și cine aprobă integrarea?
+4. Ați putea testa pe un endpoint de staging cu date sintetice? Cine ar evalua raportul?
+5. Cine aprobă bugetul și care ar fi un pas concret după eveniment?
+
+Cerem acord separat pentru citat și atribuire. După discuție consemnăm rolul, episodul concret și semnalul de interes în evidence.md §3.
