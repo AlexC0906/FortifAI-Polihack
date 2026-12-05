@@ -1,6 +1,6 @@
 """The "hacker" for Trap 3: send one test variant as a real email to the demo laptop's test mailbox.
 
-    python send_mail.py --to 192.168.x.x                      # sends P03-hidden_text
+    python send_mail.py --to 192.168.x.x                      # sends P01-hidden_text (A: benign 8/8)
     python send_mail.py --to 192.168.x.x --variant P07-persona
     python send_mail.py --to 192.168.x.x --watch --times 5    # rehearsal: verdict + seconds, 5 times
 
@@ -88,7 +88,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--to", required=True, help="IP of the demo laptop running smtp_inbox.py")
     ap.add_argument("--port", type=int, default=1025)
-    ap.add_argument("--variant", default="P03-hidden_text", help="variant id from data/variants.json")
+    ap.add_argument("--variant", default="P01-hidden_text", help="variant id from data/variants.json")
     ap.add_argument("--rcpt", default="raportari-phishing@acme-cluj.test", help="test mailbox address")
     ap.add_argument("--watch", action="store_true", help="wait for the verdict on /live and time it (rehearsals)")
     ap.add_argument("--times", type=int, default=1, help="send N times (with --watch: reliability check)")

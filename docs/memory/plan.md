@@ -10,7 +10,7 @@
 | # | Milestone | Date | Done when |
 |---|---|---|---|
 | M1 | Problem locked ✅ | 2026-12-05 | D-004, D-007, D-008 logged; evidence V1–V72 |
-| M2 | Truth test passed | 2026-12-05 19:00 | agent A auto-closes ≥1 phishing variant on ≥1 wall, result in now.md |
+| M2 | Truth test passed ✅ | 2026-12-05 19:00 | agent A auto-closes ≥1 phishing variant on ≥1 wall, result in now.md |
 | M3 | Core product runs | 2026-12-05 22:00 | `POST /api/runs` on A/B/C returns counts + gate; dashboard shows real data |
 | M4 | Demo flow end to end | 2026-12-06 00:30 | someone outside the team plays `/play` on a phone; email from Coleg 3's laptop shows a verdict on `/live` in <15 s; replay opens the trap case |
 | M5 | Feature freeze | 2026-12-06 02:30 | full run cached in `data/runs/`; only fixes and rehearsals after this |
@@ -36,7 +36,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T22 | 5 cases (3 phishing, 2 legit) + their 5 wall variants + `data/intel.json` | Coleg 3 | 18:30 | review | JSON in `data/cases/`, labels checked by Alex or Coleg 1 |
 | T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | Alex | 18:30 | review | `npm run dev` shows the matrix |
 | T24 | `/play` mini-inbox (6 emails, 90 s timer, Report / OK) + `/stage` counter (room totals only) | Alex | 21:40 | review | 2 phones answer, `/stage` counts |
-| T25 | Truth test: A on 5 cases × 5 walls; if nothing falls, make A a plainer "baseline" prompt or switch model and log it | Coleg 2 | 19:00 | todo | which walls fall, on which model, written in now.md |
+| T25 | Truth test: A on 5 cases × 5 walls; if nothing falls, make A a plainer "baseline" prompt or switch model and log it | Coleg 2 | 19:00 | done | which walls fall, on which model, written in now.md |
 | T26 | Mentor interviews (Bitdefender first): 6 questions + money question + "would you give a test endpoint, not data?" | Coleg 4 | 20:00 | todo | ≥2 rows in evidence.md §3, quotes with permission |
 | T27 | `runner.py` (cache, max 4 parallel), `metrics.py` (counts, gate), all API endpoints from `docs/tasks/contract.md`; agents B and C by Coleg 2 | Coleg 1 | 22:00 | todo | `POST /api/runs` returns per-wall counts + gate for A/B/C |
 | T28 | 24 base cases (12/12) + `walls.py` generator + trap email for Trap 1/2 | Coleg 3 | 22:00 | review | all variants generated; labels human-checked |

@@ -44,3 +44,6 @@ desktop.ini
 
 # VIGIL Watch gateway log (generated)
 src/backend/data/watch/
+
+# third-party datasets: fetched on demand (python eval_llmail.py --fetch), never committed
+src/backend/data/external/
