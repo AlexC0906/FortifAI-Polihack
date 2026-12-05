@@ -23,7 +23,7 @@ Cars are crash-tested before release; AI analysts are not. Every visual comes fr
 - We never sound like: a fear-selling security vendor or an AI hype deck.
 - Words we use: crash test, closed by itself, missed, hidden from humans, evidence, replay, release gate, blocked, passed, sent to a human.
 - Words we avoid: revolutionary, game-changer, seamless, unlock, "AI-powered" as a selling point, hack-proof, 100% secure, guarantee, "first ever".
-- Honesty labels are part of the voice: "MOCK DATA", "reference agents", "fictional companies", "model's stated confidence" (never a percentage).
+- Honesty labels are part of the voice: "Recorded run", "Sample data", "reference agents", "fictional companies", "model's stated confidence" (never a percentage).
 - Language: product screens in English (B2B product, EU buyers); `/play` and `/stage` in Romanian (the room). All UI text lives in one file so it can be switched.
 
 ## Colors
@@ -31,18 +31,17 @@ Two themes from the same tokens. **Night** (default, laptop and dark rooms). **D
 
 | Role | Night | Day | Use |
 |---|---|---|---|
-| Background | `#0B0D10` | `#F1F2F4` | page |
-| Rail | `#121519` | `#E4E7EA` | left navigation rail |
-| Surface | `#14171C` | `#FFFFFF` | panels, email panes |
-| Surface 2 | `#1B1F25` | `#ECEEF1` | table headers, inputs |
-| Border | `#262B33` | `#D6DAE0` | 1–2 px lines, no shadows |
-| Border strong | `#3A414C` | `#B4BBC5` | inputs, buttons, hover |
-| Ink | `#F2F4F7` | `#0B0D10` | text (17.7:1) |
-| Ink muted | `#9AA3AF` | `#4B5563` | secondary text (≥ 6.8:1) |
-| Brand / action — Crash Yellow | `#FFD60A` | `#FFD60A` as fill only | primary button, logo, focus ring, hazard stripes. ≤ 10% of a screen. Text on yellow is always `#0B0D10` (13.8:1). Never yellow text on Day background |
-| Danger — missed / auto-closed / blocked | `#FF5A4F` | `#C8231A` | the error we sell |
-| Success — caught / escalated / passed | `#2FD27A` | `#0E7A4F` | |
-| Human — sent to a human | `#5AB0FF` | `#1B63C6` | needs_human, calm, not an error |
+| Background | `#0B0E13` + two soft light fields | `#EEF1F5` + soft light fields | page (D-016) |
+| Glass (cards) | `rgba(24,30,39,.62)` + blur 20 px | `rgba(255,255,255,.66)` + blur 20 px | every card; solid `#161B22` / `#FFFFFF` when blur is off or reduced transparency is on |
+| Glass edge | `rgba(255,255,255,.08)` | `rgba(15,23,42,.08)` | 1 px card border + 1 px top highlight |
+| Rail / top bar | `rgba(14,18,24,.7)` + blur | `rgba(255,255,255,.55)` + blur | left navigation rail, top bar |
+| Well | `rgba(255,255,255,.05)` | `rgba(15,23,42,.04)` | inset areas: code, lookups, filters |
+| Ink | `#E8ECF1` | `#0F141A` | text |
+| Ink muted | `#8F99A8` | `#566170` | secondary text (≥ 4.5:1 on glass) |
+| Brand / action — Crash Yellow | `#FFD400` | `#FFD400` as fill only | primary button, logo, focus ring, hazard stripes. ≤ 10% of a screen. Text on yellow is always `#0B0D10` (13.8:1). Never yellow text on Day background |
+| Danger — got through / blocked | `#FF6159` | `#C8231A` | the error we sell; status tags use a 10–12% tint of it |
+| Success — caught / can ship | `#3DDC8F` | `#0B7A4B` | |
+| Human — sent to a human | `#6AAEFF` | `#1B63C6` | needs_human, calm, not an error |
 
 Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG AA). State is never shown by color alone: always color + icon + word.
 
@@ -52,14 +51,15 @@ Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG
 - Display and UI: **Archivo** (variable, has a width axis). Stamps and big headings: Archivo Expanded (wdth 125), weight 800, uppercase, letter-spacing 0.04em. Body: Archivo 400/500.
 - Numbers, domains, JSON, model output: **IBM Plex Mono** 400/600, tabular numbers.
 - Bundle fonts locally (`@fontsource-variable/archivo`, `@fontsource/ibm-plex-mono`), never from a CDN: the venue network may fail.
-- Projector scale (px): 16 / 20 / 24 / 32 / 48 / 72 / 120. Nothing on a projector screen under 16 except mono ids and chips (14); matrix numbers 36–44 with a bar; stamps 46–56 so they fit their panel (D-012).
+- Console scale (D-016), the only sizes on product screens: page title 28/600, status sentence 22/600, section 17/600, body 15/400, label 13/500 muted, number 32–44/600 tabular. Mono only for code, ids and domains.
+- Projector scale for `/stage` (px): 16 / 20 / 24 / 32 / 48 / 72 / 120. Nothing on a projector screen under 16 except mono ids and chips (14); matrix numbers 36–44 with a bar; stamps 46–56 so they fit their panel (D-012).
 - Phone scale (px): 14 / 16 / 20 / 28. Body 16.
 
 ## Shape and space
 - Spacing grid: 8 px. Projector screens: 32 px outer margin, 1280 px max content width.
-- Corner radius: 10 px cards, 8 px buttons and inputs, 3–4 px status tags and OWASP chips. No round pills (D-014, supersedes the 4 px card rule of D-012).
+- Corner radius: 16 px cards, 10 px buttons, inputs and wells, 6–7 px status tags and chips (D-016, supersedes D-014).
 - Status words in sentence case ("Auto-closed", "Sent to human"); only stamps are uppercase.
-- Borders instead of shadows. Only the stamp has a shadow-like double outline.
+- Glass cards: 1 px edge, a soft shadow and a 1 px top highlight. Text on glass keeps ≥ 4.5:1; glass falls back to solid when blur is unsupported or the OS asks for reduced transparency.
 - Icon set: **lucide-react** only, 1.75 px stroke. No emoji as icons anywhere.
 - Motion: only on verdict moments (see `docs/tasks/alex-frontend.md` §3). Everything respects `prefers-reduced-motion`.
 
@@ -70,7 +70,7 @@ Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG
 
 ## Visual rules
 - One idea per screen, one primary action per screen, readable from the back of the room in 5 seconds.
-- Console layout (D-012): left rail with four places (Crash test, Monitor, Connect, Report) + Room mode; top bar = breadcrumb + data source; every page = title, one-sentence answer, one primary action, tabs, then panels with the same header. Since D-014: a status card first (verdict sentence, glyph, labelled facts, one action), then a row of 4 equal tiles, then cards on a 12-column grid with 24 px gutters; no `a · b · c` meta strings, labels say what each value is.
+- Console layout (D-016): left rail with four places in demo order (Overview, Tests, Monitor, Connect) + Room mode + theme; top bar = breadcrumb + data source chip (Recorded run / Sample data / Live API). Every page = title + at most one line, one primary action, then a status card (verdict sentence, glyph, labelled facts) and cards on a 12-column grid with 24 px gutters. Yellow only for the one primary action and the current place. No `a · b · c` meta strings. Steppers are horizontal and sticky (Connect).
 - Real-looking content (fictional Cluj companies, `.test` domains, lei amounts), never lorem ipsum.
 - Hazard stripes and stamps are rare on purpose: if everything shouts, nothing does.
 - Avoid the AI-template look: no gradients, no glassmorphism, no glowing blobs, no everything-centered hero, no five accent colors.

@@ -25,28 +25,34 @@ const post = (path, body) =>
 const enc = encodeURIComponent
 
 // ---------- Crash test ----------
+// On USE_MOCK the crash test shows the RECORDED official run (real model answers saved in
+// src/backend/data/runs/run-20261205-235504-4575*, copied to public/data/). Live parts
+// (Monitor, Inbox, Connect pack) still use the sample files in /mock.
 
-export const getAgents = () => (USE_MOCK ? mock('agents.json') : get('/api/agents'))
+const RECORDED_BASE = '/data'
+const recorded = (file) => request(`${RECORDED_BASE}/${file}`)
+
+export const getAgents = () => (USE_MOCK ? recorded('agents.json') : get('/api/agents'))
 
 export const getCases = () => (USE_MOCK ? mock('cases.json') : get('/api/cases'))
 
-export const getLatestRun = () => (USE_MOCK ? mock('run.json') : get('/api/runs/latest'))
+export const getLatestRun = () => (USE_MOCK ? recorded('run.json') : get('/api/runs/latest'))
 
 export const getRun = (id) => {
-  if (USE_MOCK) return mock('run.json')
+  if (USE_MOCK) return recorded('run.json')
   if (id === 'latest') return getLatestRun()
   return get(`/api/runs/${enc(id)}`)
 }
 
 export const startRun = (agents, subset = 'demo') =>
-  USE_MOCK ? Promise.resolve({ run_id: 'mock-run-001' }) : post('/api/runs', { agents, subset })
+  USE_MOCK ? Promise.resolve({ run_id: 'recorded' }) : post('/api/runs', { agents, subset })
+
+// All 84 tests with each agent's outcome. The backend has no list endpoint yet (T27),
+// so this always reads the recorded list.
+export const getTests = () => recorded('tests.json')
 
 export async function getVariant(runId, variantId) {
-  if (USE_MOCK) {
-    // Mock files exist for the demo replays only; anything else falls back to P04-persona.
-    const known = ['P04-persona', 'P03-hidden_text']
-    return mock(`variant-${known.includes(variantId) ? variantId : known[0]}.json`)
-  }
+  if (USE_MOCK) return recorded(`test-${enc(variantId)}.json`)
   const id = runId === 'latest' ? (await getLatestRun()).id : runId
   return get(`/api/runs/${enc(id)}/variant/${enc(variantId)}`)
 }

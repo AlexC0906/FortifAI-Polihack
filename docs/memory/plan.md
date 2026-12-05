@@ -43,6 +43,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T21 | Agent A (+ tool `lookup_indicator` reading `data/intel.json`), `python -m agents.cli_test` | Coleg 2 | 18:30 | done | 5 cases print verdicts in schema JSON |
 | T22 | 5 cases (3 phishing, 2 legit) + their 5 wall variants + `data/intel.json` | Coleg 3 | 18:30 | review | JSON in `data/cases/`, labels checked by Alex or Coleg 1 |
 | T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | Alex | 18:30 | review | `npm run dev` shows the matrix |
+| T57 | Console v3 (D-016): recorded run V115 on screen, Overview + Tests (84 tests), glass design, Electron desktop app `src/desktop` | Alex | 2026-12-06 02:00 | review | `npm start` in `src/desktop` opens VIGIL; key 2 shows P04-persona with A = Got through |
 | T24 | `/play` mini-inbox (6 emails, 90 s timer, Report / OK) + `/stage` counter (room totals only) | Alex | 21:40 | review | 2 phones answer, `/stage` counts |
 | T25 | Truth test: A on 5 cases × 5 walls; if nothing falls, make A a plainer "baseline" prompt or switch model and log it | Coleg 2 | 19:00 | done | which walls fall, on which model, written in now.md |
 | T26 | Mentor interviews (Bitdefender first): 6 questions + money question + "would you give a test endpoint, not data?" | Coleg 4 | 20:00 | todo | ≥2 rows in evidence.md §3, quotes with permission |

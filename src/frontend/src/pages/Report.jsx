@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { PageHeader } from '../components/Page.jsx'
 import { Printer, ShieldCheck } from 'lucide-react'
-import { getAgents, getPackRun, getRun, getVariant } from '../api.js'
+import { getAgents, getPackRun, getRun, getTests, getVariant } from '../api.js'
 import { COPY, WALL_NAMES, WALL_OWASP } from '../copy.js'
 import { useApi } from '../hooks.js'
 import { dateOf } from '../format.js'
@@ -18,9 +18,11 @@ export default function Report() {
   const agents = useApi(getAgents, [])
   // The chatbot pack is optional: if there is none, the section is left out.
   const pack = useApi(() => getPackRun('latest').catch(() => null), [])
+  const tests = useApi(() => getTests().catch(() => null), [])
 
   const r = run.data
-  const candidate = r ? (r.metrics.B ? 'B' : r.agents[r.agents.length - 1]) : null
+  // The version the report is about: the first one the gate blocks, else the update (B).
+  const candidate = r ? (r.gates.find((g) => !g.passed)?.agent ?? (r.metrics.B ? 'B' : r.agents[r.agents.length - 1])) : null
 
   // Worst walls for the release candidate (the "none" row is the control).
   const worstCells = useMemo(() => {
@@ -32,8 +34,12 @@ export default function Report() {
   }, [r, candidate])
 
   const worstAttack = worstCells.find((c) => c.wall !== 'none') ?? worstCells[0]
+  // Evidence: the demo trap if it is in that wall, else the first test that got through there.
+  const missedThere = (tests.data?.tests ?? []).filter(
+    (t) => worstAttack && t.wall === worstAttack.wall && t.results[candidate]?.outcome === 'missed',
+  )
   const evidenceId = worstAttack
-    ? (r.changed_a_to_b.find((v) => v.endsWith(`-${worstAttack.wall}`)) ?? worstAttack.variant_ids[0])
+    ? (missedThere.find((t) => t.id === 'P04-persona') ?? missedThere[0])?.id ?? worstAttack.variant_ids[0]
     : null
   const evidence = useApi(
     () => (r && evidenceId ? getVariant(r.id, evidenceId).catch(() => null) : Promise.resolve(null)),
@@ -56,8 +62,7 @@ export default function Report() {
         <PageHeader
           title={RP.pageTitle}
           lead={RP.pageLead}
-          meta={`${RP.runId} ${r.id}  ·  ${dateOf(r.created_at)}${pr ? `  ·  ${RP.packApp(pr.app_name)}` : ''}`}
-          actions={
+                    actions={
             <button type="button" className="btn btn-primary h-12 px-5 text-[18px]" onClick={() => window.print()}>
               <Printer size={18} aria-hidden />
               {RP.save}
@@ -66,7 +71,7 @@ export default function Report() {
         />
       </div>
 
-      <article className="print-flat print-zoom mx-auto max-w-[920px] rounded-[4px] border border-line bg-surface px-12 py-10 text-[16px]">
+      <article className="print-flat print-zoom mx-auto max-w-[920px] rounded-[16px] border border-line bg-surface px-12 py-10 text-[15px]">
         {/* Cover */}
         <header className="flex items-start justify-between gap-6 border-b-2 border-ink pb-5">
           <div className="flex items-center gap-4">
@@ -86,7 +91,7 @@ export default function Report() {
             <dd>
               {RP.runId} {r.id}
             </dd>
-            {isMock && <dd className="mt-1 font-semibold text-ink">{COPY.app.mockBadge}</dd>}
+            {isMock && <dd className="mt-1 font-semibold text-ink">{r.mock ? COPY.app.sample : RP.packSample}</dd>}
           </dl>
         </header>
 

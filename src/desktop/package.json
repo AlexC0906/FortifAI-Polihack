@@ -1,0 +1,39 @@
+{
+  "name": "vigil-desktop",
+  "private": true,
+  "version": "0.3.0",
+  "description": "VIGIL presenter console as a desktop app (Electron shell around src/frontend).",
+  "main": "main.js",
+  "scripts": {
+    "web": "npm --prefix ../frontend run build",
+    "start": "npm run web && electron .",
+    "pack": "npm run web && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "test.vigil.console",
+    "productName": "VIGIL",
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../frontend/dist",
+        "to": "web"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable"
+    },
+    "portable": {
+      "artifactName": "VIGIL.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

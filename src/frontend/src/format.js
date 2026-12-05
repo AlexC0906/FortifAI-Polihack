@@ -43,11 +43,6 @@ export function dateOf(iso) {
 export const usd = (x) =>
   x == null ? '—' : `$${x < 0.01 && x > 0 ? x.toFixed(4) : x.toFixed(2)}`
 
-export const clock = (ms) => {
-  const s = Math.floor(ms / 1000)
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
-}
-
 // Words (≥ 5 letters) of `text` that also appear in any of `sources`, lowercased.
 export function sharedWords(text, sources) {
   const words = (s) =>

@@ -72,15 +72,3 @@ export function useCountUp(value, ms = 400) {
   }, [value, ms, reduced])
   return shown
 }
-
-// Seconds since mount, for the real onboarding timer.
-export function useElapsed(running = true) {
-  const startRef = useRef(Date.now())
-  const [ms, setMs] = useState(0)
-  useEffect(() => {
-    if (!running) return
-    const id = setInterval(() => setMs(Date.now() - startRef.current), 250)
-    return () => clearInterval(id)
-  }, [running])
-  return ms
-}

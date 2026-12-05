@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Shell from './components/Shell.jsx'
 import { COPY, DEMO_STEPS } from './copy.js'
-import CrashTest from './pages/CrashTest.jsx'
+import Overview from './pages/Overview.jsx'
+import Tests from './pages/Tests.jsx'
 import CaseReplay from './pages/CaseReplay.jsx'
-import Gate from './pages/Gate.jsx'
 import Stage from './pages/Stage.jsx'
 import Play from './pages/Play.jsx'
 import Live from './pages/Live.jsx'
@@ -33,8 +33,8 @@ function isTyping(el) {
 function NotFound() {
   return (
     <div className="py-24">
-      <p className="heading text-[32px]">{COPY.app.notFound}</p>
-      <Link to="/test" className="btn mt-6">
+      <p className="t-title">{COPY.app.notFound}</p>
+      <Link to="/" className="btn mt-6">
         {COPY.app.backHome}
       </Link>
     </div>
@@ -43,8 +43,8 @@ function NotFound() {
 
 // Old addresses (used in docs and rehearsals) keep working.
 function OldCase() {
-  const { runId, variantId } = useParams()
-  return <Navigate replace to={`/test/case/${runId}/${variantId}`} />
+  const { variantId } = useParams()
+  return <Navigate replace to={`/tests/${encodeURIComponent(variantId)}`} />
 }
 
 export default function App() {
@@ -76,15 +76,17 @@ export default function App() {
   return (
     <Shell theme={theme} onToggleTheme={toggleTheme}>
       <Routes>
-        <Route path="/" element={<Navigate replace to="/test" />} />
-        <Route path="/test" element={<CrashTest />} />
-        <Route path="/test/gate" element={<Gate />} />
-        <Route path="/test/case/:runId/:variantId" element={<CaseReplay />} />
+        <Route path="/" element={<Overview />} />
+        <Route path="/tests" element={<Tests />} />
+        <Route path="/tests/:variantId" element={<CaseReplay />} />
         <Route path="/monitor" element={<Watch />} />
         <Route path="/monitor/inbox" element={<Live />} />
         <Route path="/connect" element={<Connect />} />
         <Route path="/report/:runId" element={<Report />} />
-        <Route path="/gate" element={<Navigate replace to="/test/gate" />} />
+        <Route path="/test" element={<Navigate replace to="/" />} />
+        <Route path="/test/gate" element={<Navigate replace to="/" />} />
+        <Route path="/gate" element={<Navigate replace to="/" />} />
+        <Route path="/test/case/:runId/:variantId" element={<OldCase />} />
         <Route path="/case/:runId/:variantId" element={<OldCase />} />
         <Route path="/watch" element={<Navigate replace to="/monitor" />} />
         <Route path="/live" element={<Navigate replace to="/monitor/inbox" />} />

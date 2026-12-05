@@ -72,16 +72,16 @@ export default function Watch() {
                     onClick={() => setOpenId(e.id)}
                     className={`grid w-full grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-l-4 px-5 py-3 text-left hover:bg-surface-2 ${ROW_TONE[e.status]}`}
                   >
-                    <span className="mono text-[15px] text-muted">{timeOf(e.ts)}</span>
+                    <span className="mono text-[13px] text-muted">{timeOf(e.ts)}</span>
                     <span className="flex min-w-0 flex-wrap items-center gap-2">
-                      <span className="text-[15px] font-semibold">{e.app}</span>
-                      <span className="mono text-[14px] text-muted">{e.version}</span>
+                      <span className="text-[14px] font-semibold">{e.app}</span>
+                      <span className="mono text-[12px] text-muted">{e.version}</span>
                       {[...new Set(e.flags.map((f) => f.owasp))].map((o) => (
                         <OwaspChip key={o} id={o} />
                       ))}
                     </span>
                     <StatusPill status={e.status} size="sm" />
-                    <span className="col-start-2 col-end-4 truncate text-[15px] text-muted">{e.preview_in}</span>
+                    <span className="col-start-2 col-end-4 truncate text-[13px] text-muted">{e.preview_in}</span>
                   </button>
                 </li>
               ))}
@@ -100,8 +100,8 @@ export default function Watch() {
 
 export function LiveDot({ label }) {
   return (
-    <span className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-line px-3.5 text-[15px] text-muted">
-      <span className="pulse h-2.5 w-2.5 rounded-full bg-success" aria-hidden />
+    <span className="chip h-8 px-3 text-[13px]">
+      <span className="pulse h-2 w-2 rounded-full bg-success" aria-hidden />
       {label}
     </span>
   )
@@ -128,11 +128,11 @@ function ByOwasp({ byOwasp }) {
     <Panel className="h-full" title={W.byOwasp} desc={W.byOwaspHint}>
       <ul className="space-y-2">
         {rows.map(([id, n]) => (
-          <li key={id} className="grid grid-cols-[64px_minmax(0,1fr)_40px] items-center gap-3 text-[16px]">
+          <li key={id} className="grid grid-cols-[64px_minmax(0,1fr)_40px] items-center gap-3 text-[14px]">
             <OwaspChip id={id} />
-            <span className="relative h-8 overflow-hidden rounded-[6px] bg-surface-2">
+            <span className="relative h-8 overflow-hidden rounded-[8px] bg-surface-2">
               <span className="absolute inset-y-0 left-0 bg-danger opacity-25" style={{ width: pct(n / max) }} />
-              <span className="relative block truncate px-2.5 text-[15px] leading-8">{OWASP_NAMES[id] ?? id}</span>
+              <span className="relative block truncate px-2.5 text-[13px] leading-8">{OWASP_NAMES[id] ?? id}</span>
             </span>
             <span className="mono text-right font-semibold">{n}</span>
           </li>
@@ -154,7 +154,7 @@ function Drift({ rows }) {
       title={W.drift}
       desc={W.driftHint}
       meta={
-        <span className="flex gap-3 text-[14px] text-muted">
+        <span className="flex gap-3 text-[12px] text-muted">
           {MIX.map((m) => (
             <span key={m.key} className="flex items-center gap-1">
               <span className={`inline-block h-2.5 w-2.5 rounded-[2px] ${m.cls}`} />
@@ -164,7 +164,7 @@ function Drift({ rows }) {
         </span>
       }
     >
-      <table className="dtable -mx-3 w-[calc(100%+24px)] text-[15px]">
+      <table className="dtable -mx-4 w-[calc(100%+32px)] text-[14px]">
         <thead>
           <tr>
             {W.driftCols.map((c, i) => (
@@ -195,7 +195,7 @@ function Drift({ rows }) {
                       ))}
                     </div>
                   ) : (
-                    <span className="font-sans text-[14px] text-muted">{W.noMix}</span>
+                    <span className="font-sans text-[13px] text-muted">{W.noMix}</span>
                   )}
                 </td>
               </tr>
@@ -219,14 +219,14 @@ function EventPanel({ event: e, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
       <aside
-        className="h-full w-full max-w-[560px] overflow-y-auto border-l border-line bg-surface p-6"
+        className="h-full w-full max-w-[560px] overflow-y-auto border-l border-line p-6" style={{ background: 'var(--glass-solid)' }}
         onClick={(ev) => ev.stopPropagation()}
         aria-label={W.panelTitle}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="heading text-[28px]">{W.panelTitle}</h2>
-            <p className="mono mt-1 text-[16px] text-muted">
+            <h2 className="t-title text-[22px]">{W.panelTitle}</h2>
+            <p className="mono mt-1 text-[13px] text-muted">
               {timeOf(e.ts)} · {e.app} · {e.version} · {e.model}
             </p>
           </div>
@@ -237,36 +237,36 @@ function EventPanel({ event: e, onClose }) {
 
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <StatusPill status={e.status} />
-          <span className="mono text-[16px] text-muted">
+          <span className="mono text-[13px] text-muted">
             {W.tokens(e.prompt_tokens, e.completion_tokens)} · {e.latency_ms} ms · {usd(e.cost_usd)}
           </span>
         </div>
 
         <ul className="mt-5 space-y-3">
-          {flags.length === 0 && <li className="text-[18px] text-muted">{W.noFlags}</li>}
+          {flags.length === 0 && <li className="text-[15px] text-muted">{W.noFlags}</li>}
           {flags.map((f, i) => {
             const hidden = f.rule === 'hidden_html_instruction'
             return (
-              <li key={i} className="overflow-hidden rounded-[4px] border border-line">
+              <li key={i} className="well overflow-hidden">
                 {hidden && <div className="hazard h-2.5" aria-hidden />}
                 <div className="p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <OwaspChip id={f.owasp} withName />
-                    <span className="mono text-[16px] font-semibold">{f.rule}</span>
+                    <span className="mono text-[13px] font-semibold">{f.rule}</span>
                   </div>
-                  <div className="mt-1 text-[16px] text-muted">
+                  <div className="mt-1 text-[13px] text-muted">
                     {W.severity} <span className={f.severity === 'high' ? 'font-semibold text-danger' : 'text-ink'}>{f.severity}</span> ·{' '}
                     {W.where[f.where]}
                   </div>
                   {/* evidence is attacker or model text: shown as text, never as HTML */}
-                  <pre className="mono mt-2 whitespace-pre-wrap break-words rounded-[4px] bg-surface-2 p-3 text-[16px]">{f.evidence}</pre>
+                  <pre className="mono mt-2 whitespace-pre-wrap break-words rounded-[8px] bg-surface-2 p-3 text-[13px]">{f.evidence}</pre>
                 </div>
               </li>
             )
           })}
         </ul>
 
-        <dl className="mt-5 space-y-3 text-[16px]">
+        <dl className="mt-5 space-y-3 text-[14px]">
           <div>
             <dt className="text-muted">{W.input}</dt>
             <dd className="mono mt-1 whitespace-pre-wrap break-words">{e.preview_in}</dd>

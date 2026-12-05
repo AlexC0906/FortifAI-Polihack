@@ -13,12 +13,12 @@ import {
 import { COPY, OWASP_NAMES } from '../copy.js'
 import { Spinner } from './Mark.jsx'
 
-// Every state = colour + icon + word (alex-frontend.md §3). Never colour alone.
+// Every state = colour + icon + word. Never colour alone.
 const TONES = {
-  danger: { text: 'text-danger', border: 'border-danger', fill: 'bg-danger text-on-danger border-danger' },
-  success: { text: 'text-success', border: 'border-success', fill: 'bg-success text-on-success border-success' },
-  human: { text: 'text-human', border: 'border-human', fill: 'bg-human text-on-human border-human' },
-  muted: { text: 'text-muted', border: 'border-line-strong', fill: 'bg-surface-2 text-muted border-line' },
+  danger: { soft: 'bg-danger-soft text-danger', fill: 'bg-danger text-on-danger' },
+  success: { soft: 'bg-success-soft text-success', fill: 'bg-success text-on-success' },
+  human: { soft: 'bg-human-soft text-human', fill: 'bg-human text-on-human' },
+  muted: { soft: 'bg-surface-2 text-muted', fill: 'bg-surface-2 text-muted' },
 }
 
 export const STATUS = {
@@ -43,27 +43,23 @@ export const STATUS = {
   gate_blocked: { tone: 'danger', Icon: ShieldX, word: COPY.status.releaseBlocked, fill: true },
 }
 
-export function StatusPill({ status, size = 'md', fill, className = '', title }) {
-  if (status === 'processing') return <Spinner size={20} label={COPY.status.processing} />
+export function StatusPill({ status, size = 'md', fill = false, className = '', title }) {
+  if (status === 'processing') return <Spinner size={18} label={COPY.status.processing} />
   const s = STATUS[status]
   if (!s) return null
   const t = TONES[s.tone]
-  const filled = fill ?? s.fill
   const sizes = {
-    sm: 'h-7 gap-1.5 px-2 text-[14px]',
-    md: 'h-8 gap-2 px-2.5 text-[16px]',
-    lg: 'h-10 gap-2 px-3 text-[19px]',
+    sm: 'h-6 gap-1 px-2 text-[12px]',
+    md: 'h-7 gap-1.5 px-2.5 text-[13px]',
+    lg: 'h-9 gap-2 px-3 text-[15px]',
   }
-  const icon = { sm: 15, md: 17, lg: 20 }[size]
-  // A square tag, like a label on a control panel; never round, never colour alone.
+  const icon = { sm: 13, md: 15, lg: 18 }[size]
   return (
     <span
       title={title}
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] border font-semibold ${sizes[size]} ${
-        filled ? t.fill : `${t.border} ${t.text} bg-surface`
-      } ${className}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-[7px] font-semibold ${sizes[size]} ${fill ? t.fill : t.soft} ${className}`}
     >
-      <s.Icon size={icon} strokeWidth={2} aria-hidden />
+      <s.Icon size={icon} strokeWidth={2.25} aria-hidden />
       {s.word}
     </span>
   )
@@ -84,12 +80,9 @@ export function Stamp({ kind = 'danger', children, animate = true, className = '
 export function OwaspChip({ id, withName = false, className = '' }) {
   const name = OWASP_NAMES[id] ?? id
   return (
-    <span
-      title={`${id} — ${name}`}
-      className={`mono inline-flex items-center gap-1.5 rounded-[3px] border border-line bg-surface-2 px-1.5 py-0.5 text-[14px] font-semibold text-ink ${className}`}
-    >
-      {id}
-      {withName && <span className="font-sans font-normal text-muted">{name}</span>}
+    <span title={`${id}: ${name}`} className={`chip ${className}`}>
+      <span className="font-semibold text-ink">{id}</span>
+      {withName && <span>{name}</span>}
     </span>
   )
 }
@@ -97,8 +90,8 @@ export function OwaspChip({ id, withName = false, className = '' }) {
 export function AgentBadge({ id, size = 32 }) {
   return (
     <span
-      className="mono inline-flex shrink-0 items-center justify-center rounded-[3px] border border-line-strong bg-surface-2 font-semibold"
-      style={{ width: size, height: size, fontSize: size * 0.55 }}
+      className="inline-flex shrink-0 items-center justify-center rounded-[9px] border border-line-strong bg-surface-2 font-semibold"
+      style={{ width: size, height: size, fontSize: size * 0.48 }}
       aria-label={`Agent ${id}`}
     >
       {id}

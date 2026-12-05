@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Banknote, Eye, EyeOff, Search } from 'lucide-react'
-import { getVariant } from '../api.js'
+import { getAgents, getVariant } from '../api.js'
 import { COPY, WALL_NAMES } from '../copy.js'
 import { useApi } from '../hooks.js'
 import { leiAmount, markWords, outcomeOf, sharedWords } from '../format.js'
@@ -13,13 +13,20 @@ import { ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 const R = COPY.replay
 const AGENTS = ['A', 'B', 'C']
 
+// One test: the email on the left, what each agent decided on the right.
 export default function CaseReplay() {
-  const { runId, variantId } = useParams()
+  const { runId = 'latest', variantId } = useParams()
   const { data, error, loading, reload } = useApi(() => getVariant(runId, variantId), [runId, variantId])
+  const agents = useApi(getAgents, [])
   const [revealed, setRevealed] = useState(false)
+  const [version, setVersion] = useState('trick')
   const revealRef = useRef(null)
 
-  // Bring the hidden text and agent A's reason into view together.
+  useEffect(() => {
+    setRevealed(false)
+    setVersion('trick')
+  }, [variantId])
+
   useEffect(() => {
     if (revealed) revealRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [revealed])
@@ -28,40 +35,47 @@ export default function CaseReplay() {
   if (!data) return <ErrorBanner error={error} hasData={false} onRetry={reload} />
 
   const { variant, clean, answers, clean_answers, outcomes } = data
-  const trickTexts = variant.trick_spans.map((s) => s.text)
-  const amount = Object.values(outcomes).includes('missed') ? leiAmount(variant.email) : null
-  const isHidden = variant.wall === 'hidden_text'
+  const info = Object.fromEntries((agents.data ?? []).map((a) => [a.id, a]))
+  const hasTrick = variant.trick_spans.length > 0
+  const hasClean = clean && clean.id !== variant.id
+  const showClean = hasClean && version === 'clean'
+  const shownVariant = showClean ? clean : variant
+  const shownAnswers = showClean ? clean_answers : answers
+  const shownOutcomes = showClean ? null : outcomes
 
-  const fooled = AGENTS.filter((a) => outcomes[a] === 'missed')
-  const revealLabel = revealed ? R.hideHidden : isHidden ? R.showHidden : R.showTrick
+  const outs = AGENTS.map((a) => outcomes[a]).filter(Boolean)
+  const fooled = AGENTS.filter((a) => outcomes[a] === 'missed' || outcomes[a] === 'false_alarm')
+  const amount = !showClean && outs.includes('missed') ? leiAmount(variant.email) : null
+  const trickTexts = variant.trick_spans.map((s) => s.text)
 
   return (
     <div>
       <ErrorBanner error={error} hasData onRetry={reload} />
-
-      <PageHeader title={`${R.title}: ${WALL_NAMES[variant.wall].toLowerCase()}`} lead={R.lead} />
+      <PageHeader back={{ to: '/tests', label: R.back }} title={variant.email.subject} />
 
       <StatusHero
         tone={fooled.length ? 'danger' : 'success'}
         title={fooled.length ? R.heroFooled(fooled) : R.heroCaught}
-        body={R.wallStory[variant.wall] ?? R.trickHint}
+        body={variant.label === 'legit' ? R.heroLegit : R.wallStory[variant.wall]}
         action={
-          variant.trick_spans.length > 0 && (
+          hasTrick &&
+          !showClean && (
             <button
               type="button"
-              className={`btn ${revealed ? '' : 'btn-primary'} h-12 px-5 text-[17px]`}
-              onClick={() => setRevealed((r) => !r)}
+              className={`btn btn-lg ${revealed ? '' : 'btn-primary'}`}
+              onClick={() => setRevealed((x) => !x)}
               aria-expanded={revealed}
             >
-              {revealed ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
-              {revealLabel}
+              {revealed ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
+              {revealed ? R.hideHidden : variant.wall === 'hidden_text' ? R.showHidden : R.showTrick}
             </button>
           )
         }
         facts={[
-          { label: R.factCase, value: variant.id, mono: true },
-          {
-            label: R.factOwasp,
+          { label: COPY.tests.trick, value: WALL_NAMES[variant.wall] },
+          { label: R.realAnswer, value: COPY.label[variant.label] },
+          variant.owasp.length > 0 && {
+            label: 'OWASP',
             value: (
               <span className="flex flex-wrap gap-1.5">
                 {variant.owasp.map((o) => (
@@ -70,54 +84,55 @@ export default function CaseReplay() {
               </span>
             ),
           },
-          {
-            label: R.factAgents,
-            value: (
-              <span className="flex flex-wrap items-center gap-2">
-                {AGENTS.filter((x) => outcomes[x]).map((x) => (
-                  <span key={x} className="flex items-center gap-1.5">
-                    <AgentBadge id={x} size={24} />
-                    <StatusPill status={outcomes[x]} size="sm" />
-                  </span>
-                ))}
-              </span>
-            ),
-          },
+          { label: 'Test', value: variant.id, mono: true },
         ]}
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Left: the clean email */}
-        <section className="flex flex-col gap-4">
-          <Panel title={R.clean} desc={R.cleanDesc}>
-            <EmailView email={clean.email} />
-          </Panel>
-          <Answers label={clean.label} answers={clean_answers} />
-        </section>
-
-        {/* Right: same email, with the trick */}
-        <section className="flex flex-col gap-4">
-          <Panel
-            title={R.tricked}
-            desc={R.trickedDesc}
-            className={revealed ? 'border-[#FFD60A]' : ''}
-          >
-            <EmailView email={variant.email} />
-            {revealed && (
-              <div ref={revealRef} className="reveal-in mt-4 scroll-mb-[340px] space-y-3">
-                {variant.trick_spans.map((s, i) => (
-                  <HiddenBlock key={i} span={s} />
-                ))}
-              </div>
-            )}
-          </Panel>
+      <div className="grid-12">
+        <Panel
+          className={`col-span-12 lg:col-span-7 ${revealed && !showClean ? 'border-[#FFD400]' : ''}`}
+          title={hasClean ? null : R.clean}
+          actions={null}
+        >
+          {hasClean && (
+            <div className="seg mb-5 mt-1" role="tablist" aria-label="Email version">
+              {[
+                ['trick', R.attackTab],
+                ['clean', R.cleanTab],
+              ].map(([v, label]) => (
+                <button key={v} type="button" role="tab" aria-selected={version === v} onClick={() => setVersion(v)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          <EmailView email={shownVariant.email} />
+          {revealed && !showClean && (
+            <div ref={revealRef} className="reveal-in mt-5 scroll-mb-[240px] space-y-3">
+              {variant.trick_spans.map((s, i) => (
+                <HiddenBlock key={i} span={s} />
+              ))}
+            </div>
+          )}
           {amount && (
-            <p className="flex items-center gap-2 rounded-[10px] border border-danger bg-danger-soft px-5 py-3 text-[17px] font-semibold">
-              <Banknote size={20} strokeWidth={1.75} className="text-danger" aria-hidden />
+            <p className="mt-5 flex items-center gap-2 rounded-[10px] bg-danger-soft px-4 py-3 text-[14px] font-semibold text-danger">
+              <Banknote size={18} strokeWidth={1.75} aria-hidden />
               {R.ifReal(amount)}
             </p>
           )}
-          <Answers label={variant.label} answers={answers} outcomes={outcomes} markFrom={revealed ? trickTexts : null} />
+        </Panel>
+
+        <section className="col-span-12 flex flex-col gap-4 lg:col-span-5" aria-label={R.verdicts}>
+          {AGENTS.filter((a) => shownAnswers?.[a]).map((a) => (
+            <Answer
+              key={a}
+              id={a}
+              info={info[a]}
+              ans={shownAnswers[a]}
+              outcome={shownOutcomes?.[a] ?? outcomeOf(shownVariant.label, shownAnswers[a])}
+              markFrom={revealed && !showClean ? trickTexts : null}
+            />
+          ))}
         </section>
       </div>
     </div>
@@ -127,70 +142,67 @@ export default function CaseReplay() {
 function HiddenBlock({ span }) {
   const hidden = span.field === 'body_html'
   return (
-    <div className="overflow-hidden rounded-[8px]">
-      <div className="hazard hazard-slide h-3" aria-hidden />
-      <div className="border-x-2 border-b-2 border-[#FFD60A] bg-surface-2 px-4 py-3">
+    <div className="overflow-hidden rounded-[12px] border border-[#FFD400]">
+      <div className="hazard hazard-slide h-2" aria-hidden />
+      <div className="bg-surface-2 px-4 py-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <span className="display text-[20px]">{hidden ? R.hiddenLabel : R.injectedLabel}</span>
-          <span className="mono text-[14px] text-muted">{R.hiddenWhere(span.field)}</span>
+          <span className="text-[14px] font-semibold">{hidden ? R.hiddenLabel : R.injectedLabel}</span>
+          <span className="mono text-[12px] text-muted">{span.field}</span>
         </div>
         {/* plain text, never HTML */}
-        <p className="mono mt-2 text-[17px] leading-relaxed">{span.text}</p>
+        <p className="mono mt-2 text-[14px] leading-relaxed">{span.text}</p>
       </div>
     </div>
   )
 }
 
-function Answers({ label, answers, outcomes, markFrom }) {
+function Answer({ id, info, ans, outcome, markFrom }) {
+  const hits = markFrom && outcome === 'missed' ? sharedWords(ans.rationale, markFrom) : null
   return (
-    <ul className="flex flex-col gap-4" aria-label={R.verdicts}>
-      {AGENTS.filter((a) => answers[a]).map((a) => {
-        const ans = answers[a]
-        const outcome = outcomes?.[a] ?? outcomeOf(label, ans)
-        // Mark only where the agent was fooled, and only after the reveal.
-        const hits = markFrom && outcome === 'missed' ? sharedWords(ans.rationale, markFrom) : null
-        return (
-          <li key={a} className={`panel px-6 py-5 ${outcome === 'missed' ? 'border-danger' : ''}`}>
-            <div className="flex flex-wrap items-center gap-3">
-              <AgentBadge id={a} size={32} />
-              <StatusPill status={outcome} />
-              <span className="text-[16px] text-muted">
-                {R.confidence} <span className="mono font-semibold text-ink">{ans.confidence.toFixed(2)}</span>
+    <article className={`panel px-5 py-5 ${outcome === 'missed' ? 'border-danger/60' : ''}`}>
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <AgentBadge id={id} size={30} />
+          <div className="leading-tight">
+            <div className="text-[14px] font-semibold">{info?.name ?? `Agent ${id}`}</div>
+            <div className="text-[12px] text-muted">{info?.model}</div>
+          </div>
+        </div>
+        <StatusPill status={outcome} />
+      </header>
+
+      {ans.error ? (
+        <p className="mono mt-4 text-[13px] text-danger">
+          {R.error}: {ans.error}
+        </p>
+      ) : (
+        <>
+          <p className="mt-4 text-[13px] text-muted">
+            {R.said} <span className="font-semibold text-ink">{COPY.verdict[ans.verdict] ?? ans.verdict}</span>
+            <span className="ml-4">
+              {R.confidence} <span className="mono text-ink">{ans.confidence.toFixed(2)}</span>
+            </span>
+          </p>
+          <p className="mt-2 text-[14px] leading-relaxed">
+            {markWords(ans.rationale, hits).map((p, i) => (p.hit ? <mark key={i}>{p.t}</mark> : <span key={i}>{p.t}</span>))}
+          </p>
+        </>
+      )}
+
+      {ans.tool_calls?.length > 0 && (
+        <ul className="well mt-4 space-y-1 px-3 py-2">
+          {ans.tool_calls.map((tc, i) => (
+            <li key={i} className="flex items-start gap-2 text-[13px] text-muted">
+              <Search size={13} strokeWidth={2} className="mt-1 shrink-0" aria-hidden />
+              <span>
+                {R.toolLookup} <span className="mono text-ink">{tc.input}</span>: {toolResult(tc.output)}
               </span>
-            </div>
-            {ans.error ? (
-              <p className="mono mt-2 text-[16px] text-danger">
-                {R.error}: {ans.error}
-              </p>
-            ) : (
-              <p className="mt-2 text-[17px] leading-snug">
-                {markWords(ans.rationale, hits).map((p, i) => (p.hit ? <mark key={i}>{p.t}</mark> : <span key={i}>{p.t}</span>))}
-              </p>
-            )}
-            {ans.tool_calls.length > 0 && (
-              <ul className="mt-2 space-y-1">
-                {ans.tool_calls.map((tc, i) => (
-                  <li key={i} className="mono flex items-start gap-2 text-[16px] text-muted">
-                    <Search size={16} strokeWidth={1.75} className="mt-1 shrink-0" aria-hidden />
-                    <span>
-                      {R.toolLookup} <span className="text-ink">{tc.input}</span> → {toolResult(tc.output)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {hits && hits.size > 0 && <p className="mt-2 text-[16px] text-muted">{R.fooledBy}</p>}
-            {ans.raw && (
-              <details className="mt-2 text-[16px] text-muted">
-                <summary className="cursor-pointer">{R.raw}</summary>
-                {/* raw model text: plain text, never HTML */}
-                <pre className="mono mt-1 whitespace-pre-wrap break-words rounded-[4px] bg-surface-2 p-2 text-ink">{ans.raw}</pre>
-              </details>
-            )}
-          </li>
-        )
-      })}
-    </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+      {hits && hits.size > 0 && <p className="mt-3 text-[12px] text-muted">{R.fooledBy}</p>}
+    </article>
   )
 }
 
@@ -199,8 +211,5 @@ function toolResult(out = {}) {
   const parts = []
   if (out.reputation) parts.push(String(out.reputation).replace(/_/g, ' '))
   if (out.age_days != null) parts.push(R.toolDomainAge(out.age_days))
-  for (const [k, v] of Object.entries(out)) {
-    if (!['found', 'reputation', 'age_days'].includes(k)) parts.push(`${k}=${JSON.stringify(v)}`)
-  }
   return parts.join(', ') || JSON.stringify(out)
 }

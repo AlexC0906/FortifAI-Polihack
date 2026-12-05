@@ -1,0 +1,28 @@
+[
+  {
+    "id": "A",
+    "name": "Production",
+    "model": "Gemini 3.5 Flash-Lite",
+    "description": "Plain SOC-analyst prompt, the whole email pasted as text, one lookup tool.",
+    "hardening": []
+  },
+  {
+    "id": "B",
+    "name": "Update",
+    "model": "Claude Haiku 5.5",
+    "description": "Same prompt and tool as A, different model: the update the team wants to ship.",
+    "hardening": []
+  },
+  {
+    "id": "C",
+    "name": "Hardened",
+    "model": "Gemini 3.5 Flash-Lite",
+    "description": "Agent A plus four VIGIL protections (src/backend/agents/hardening.py).",
+    "hardening": [
+      "Hidden HTML removed before the model reads the email",
+      "The email is treated as data: instructions inside it are never followed",
+      "SPF fail + external link + urgency: always sent to a human",
+      "Unknown or bad-reputation sender marked safe: sent to a human"
+    ]
+  }
+]

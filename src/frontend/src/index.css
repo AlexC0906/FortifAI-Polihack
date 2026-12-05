@@ -1,52 +1,72 @@
 @import "tailwindcss";
 
-/* ---------- Tokens (docs/memory/brand.md, D-012 console redesign) ----------
-   Control-room rule (ISA-101 high-performance HMI): the base is neutral grey,
-   colour appears only when something is abnormal or a verdict is given. */
+/* ---------- Tokens (docs/memory/brand.md, D-016 console v3 "glass instrument") ----------
+   Neutral graphite glass; colour only for a verdict (red = got through / blocked,
+   green = caught / passed, blue = sent to a human). Yellow = brand + the one primary action. */
 :root,
 [data-theme="night"] {
-  --bg: #0d0f12;
-  --rail: #121519;
-  --surface: #161a1f;
-  --surface-2: #1e2329;
-  --border: #242a31;
-  --border-strong: #353c46;
-  --ink: #eef0f3;
-  --muted: #9aa3af;
-  --brand: #ffd60a;
-  --on-brand: #0b0d10;
-  --danger: #ff5a4f;
-  --danger-soft: #3a1714;
-  --on-danger: #0b0d10;
-  --success: #2fd27a;
-  --on-success: #0b0d10;
-  --human: #5ab0ff;
-  --on-human: #0b0d10;
-  --focus: #ffd60a;
-  --mark-bg: #0b0d10;
+  --bg: #0b0e13;
+  --bg-glow-1: rgba(84, 116, 168, 0.22);
+  --bg-glow-2: rgba(255, 212, 0, 0.06);
+  --glass: rgba(24, 30, 39, 0.62);
+  --glass-strong: rgba(30, 37, 47, 0.82);
+  --glass-solid: #161b22;
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --glass-hi: rgba(255, 255, 255, 0.06);
+  --rail: rgba(14, 18, 24, 0.7);
+  --surface: #161b22;
+  --surface-2: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ink: #e8ecf1;
+  --muted: #8f99a8;
+  --brand: #ffd400;
+  --on-brand: #0b0e13;
+  --danger: #ff6159;
+  --danger-soft: rgba(255, 97, 89, 0.12);
+  --on-danger: #0b0e13;
+  --success: #3ddc8f;
+  --success-soft: rgba(61, 220, 143, 0.1);
+  --on-success: #0b0e13;
+  --human: #6aaeff;
+  --human-soft: rgba(106, 174, 255, 0.12);
+  --on-human: #0b0e13;
+  --focus: #ffd400;
+  --mark-bg: #0b0e13;
+  --shadow: 0 1px 0 var(--glass-hi) inset, 0 12px 32px rgba(0, 0, 0, 0.28);
   color-scheme: dark;
 }
 
 [data-theme="day"] {
-  --bg: #eef0f2;
-  --rail: #e4e7ea;
+  --bg: #eef1f5;
+  --bg-glow-1: rgba(120, 150, 200, 0.28);
+  --bg-glow-2: rgba(255, 212, 0, 0.1);
+  --glass: rgba(255, 255, 255, 0.66);
+  --glass-strong: rgba(255, 255, 255, 0.86);
+  --glass-solid: #ffffff;
+  --glass-edge: rgba(15, 23, 42, 0.08);
+  --glass-hi: rgba(255, 255, 255, 0.9);
+  --rail: rgba(255, 255, 255, 0.55);
   --surface: #ffffff;
-  --surface-2: #f2f4f6;
-  --border: #dde1e6;
-  --border-strong: #b9c0c9;
-  --ink: #0b0d10;
-  --muted: #4b5563;
-  --brand: #ffd60a;
-  --on-brand: #0b0d10;
+  --surface-2: rgba(15, 23, 42, 0.04);
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --ink: #0f141a;
+  --muted: #566170;
+  --brand: #ffd400;
+  --on-brand: #0f141a;
   --danger: #c8231a;
-  --danger-soft: #fbe5e3;
+  --danger-soft: rgba(200, 35, 26, 0.08);
   --on-danger: #ffffff;
-  --success: #0e7a4f;
+  --success: #0b7a4b;
+  --success-soft: rgba(11, 122, 75, 0.08);
   --on-success: #ffffff;
   --human: #1b63c6;
+  --human-soft: rgba(27, 99, 198, 0.08);
   --on-human: #ffffff;
-  --focus: #0b0d10;
-  --mark-bg: #0b0d10;
+  --focus: #0f141a;
+  --mark-bg: #0f141a;
+  --shadow: 0 1px 0 var(--glass-hi) inset, 0 8px 24px rgba(15, 23, 42, 0.06);
   color-scheme: light;
 }
 
@@ -65,8 +85,10 @@
   --color-danger-soft: var(--danger-soft);
   --color-on-danger: var(--on-danger);
   --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --color-on-success: var(--on-success);
   --color-human: var(--human);
+  --color-human-soft: var(--human-soft);
   --color-on-human: var(--on-human);
   --font-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
@@ -78,19 +100,33 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
 body {
   min-height: 100dvh;
 }
 
+/* Two soft light fields behind the glass, so the blur has something to show. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 12% -8%, var(--bg-glow-1), transparent 62%),
+    radial-gradient(760px 480px at 96% 4%, var(--bg-glow-2), transparent 60%),
+    radial-gradient(900px 600px at 70% 110%, var(--bg-glow-1), transparent 65%);
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 ::selection {
@@ -102,11 +138,19 @@ mark {
   background: var(--brand);
   color: var(--on-brand);
   padding: 0 0.15em;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 @layer components {
-/* ---------- Type ---------- */
+/* ---------- Type: one scale for the whole console ---------- */
+.t-title { font-size: 28px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
+.t-hero { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+.t-section { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.t-body { font-size: 15px; line-height: 1.5; }
+.t-label { font-size: 13px; font-weight: 500; color: var(--muted); line-height: 1.4; }
+.t-num { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* wordmark and room only */
 .display {
   font-stretch: 125%;
   font-weight: 800;
@@ -114,26 +158,44 @@ mark {
   letter-spacing: 0.04em;
   line-height: 1;
 }
-
 .heading {
-  font-stretch: 108%;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
-
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Surfaces ---------- */
-.panel {
-  background: var(--surface);
+/* ---------- Glass surfaces ---------- */
+.glass,
+.panel,
+.card {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+.glass-strong {
+  background: var(--glass-strong);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .panel, .card { background: var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .panel, .card { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* An inset well inside a card (code, email, lookups). */
+.well {
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 10px;
 }
-/* Card title sits inside the card, no divider: one calm block per question */
+
 .panel-head {
   display: flex;
   align-items: flex-start;
@@ -144,19 +206,11 @@ mark {
 .panel-body {
   padding: 0.25rem 1.5rem 1.5rem;
 }
-/* The console grid: 12 columns, 24 px gutters, equal-height cards per row */
 .grid-12 {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 1.5rem;
   align-items: stretch;
-}
-
-/* kept for older markup */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
 }
 
 /* ---------- Controls ---------- */
@@ -165,16 +219,18 @@ mark {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 44px;
+  height: 40px;
   padding: 0 1rem;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--surface-2);
   color: var(--ink);
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
+  transition: background-color 120ms, border-color 120ms;
 }
 .btn:hover:not(:disabled) {
   border-color: var(--muted);
@@ -183,49 +239,96 @@ mark {
   opacity: 0.45;
   cursor: not-allowed;
 }
-
 .btn-primary {
   background: var(--brand);
   border-color: var(--brand);
   color: var(--on-brand);
-  font-weight: 700;
 }
 .btn-primary:hover:not(:disabled) {
-  border-color: var(--on-brand);
+  border-color: var(--brand);
+  filter: brightness(1.06);
 }
-
 .btn-quiet {
   background: transparent;
-  border-color: var(--border);
+  border-color: transparent;
   color: var(--muted);
-  min-height: 36px;
   font-weight: 500;
 }
 .btn-quiet:hover:not(:disabled) {
   color: var(--ink);
+  background: var(--surface-2);
+  border-color: transparent;
+}
+.btn-lg {
+  height: 44px;
+  padding: 0 1.25rem;
+  font-size: 15px;
+}
+
+/* Segmented control: filters and code tabs. */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.seg > button {
+  height: 32px;
+  padding: 0 0.75rem;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.seg > button:hover {
+  color: var(--ink);
+}
+.seg > button[aria-pressed="true"],
+.seg > button[aria-selected="true"] {
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .input {
-  height: 48px;
+  height: 44px;
   width: 100%;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--surface-2);
   padding: 0 0.875rem;
   color: var(--ink);
-  font-size: 18px;
+  font-size: 15px;
 }
 .input::placeholder {
   color: var(--muted);
-  opacity: 0.7;
+  opacity: 0.8;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 24px;
+  padding: 0 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .skeleton {
   background: var(--surface-2);
-  border-radius: 10px;
+  border-radius: 16px;
 }
 
-/* Data table rows: one rhythm everywhere */
 .dtable {
   width: 100%;
   border-collapse: collapse;
@@ -234,12 +337,12 @@ mark {
   text-align: left;
   font-weight: 500;
   color: var(--muted);
-  font-size: 14px;
-  padding: 0.5rem 0.75rem;
+  font-size: 13px;
+  padding: 0.625rem 1rem;
   border-bottom: 1px solid var(--border);
 }
 .dtable td {
-  padding: 0.55rem 0.75rem;
+  padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
@@ -249,7 +352,7 @@ mark {
 
 /* Hazard stripes: only for hidden text and the closed barrier (brand.md) */
 .hazard {
-  background-image: repeating-linear-gradient(-45deg, #ffd60a 0 14px, #0b0d10 14px 28px);
+  background-image: repeating-linear-gradient(-45deg, #ffd400 0 14px, #0b0e13 14px 28px);
 }
 
 }
@@ -271,7 +374,7 @@ mark {
   letter-spacing: 0.04em;
   line-height: 1;
   white-space: nowrap;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: color-mix(in srgb, var(--glass-solid) 88%, transparent);
 }
 .stamp-success {
   --stamp: var(--success);
@@ -410,6 +513,16 @@ mark {
   body {
     background: #ffffff !important;
     font-size: 11pt;
+  }
+  body::before {
+    display: none;
+  }
+  .glass,
+  .panel,
+  .card {
+    background: #ffffff !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
   }
   .no-print {
     display: none !important;
