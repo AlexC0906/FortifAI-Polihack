@@ -39,6 +39,7 @@ AGENTS = {
 C_HARDENING = PROTECTIONS
 
 VERDICTS = {"phishing", "benign", "needs_human"}
+BLOCKED_PREFIX = "[blocked by VIGIL"      # what gateway.py returns in VIGIL_MODE=block
 
 
 def list_agents() -> list[AgentInfo]:
@@ -69,6 +70,13 @@ def run_agent(agent_id: str, email: Email, intel_empty: bool = False) -> AgentAn
             raw, usage = call_model(spec, system, user, app="soc-agent", version=agent_id)
             tokens_in += int(usage.get("input_tokens") or 0)
             tokens_out += int(usage.get("output_tokens") or 0)
+            if raw.startswith(BLOCKED_PREFIX):     # VIGIL_MODE=block stopped the answer: a human decides
+                parsed = {"verdict": "needs_human", "confidence": 0.0,
+                          "rationale": "The VIGIL gateway blocked the model's answer "
+                                       f"({raw[len(BLOCKED_PREFIX):].strip(' :]')}). "
+                                       "Sent to a human analyst instead of auto-closing.",
+                          "evidence_used": ["gateway: " + raw]}
+                break
             parsed = parse_answer(raw)
             if parsed:
                 break

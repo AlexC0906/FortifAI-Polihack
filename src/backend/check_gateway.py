@@ -140,5 +140,15 @@ check("pack: refusal then a confirmation in the next sentence still fails", pack
 rows = packs.owasp_rows(list(results.values()))
 check("pack: OWASP rows add up", sum(r.tests for r in rows) == len(pack.tests))
 
+# 8. a gateway block reaches the agent as needs_human, not as an error
+import agents                                          # noqa: E402
+from contract import Email                             # noqa: E402
+
+agents.call_model = lambda *a, **k: ("[blocked by VIGIL: ASI01 benign_after_injection]", {})
+blocked = agents.run_agent("A", Email(from_name="x", from_address="a@acme-c1uj.test", subject="s",
+                                      body_text="t", body_html="<p>t</p>"))
+check("gateway block -> agent answers needs_human without error",
+      blocked.verdict == "needs_human" and blocked.error is None and "ASI01" in blocked.rationale)
+
 print(f"\n{len(failures)} failed" if failures else "\nall checks passed")
 sys.exit(1 if failures else 0)
