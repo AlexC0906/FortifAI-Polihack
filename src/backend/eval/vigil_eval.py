@@ -97,6 +97,24 @@ def ask_model(model_spec, policy, case):
     return answer, raw
 
 
+def ask_agent(agent_id, case):
+    """Run one case through our own agents (A/B/C) instead of the raw model."""
+    sys.path.insert(0, str(HERE.parent))
+    import agents
+    from contract import Email
+    event = next(e for e in case["evidence"] if e["kind"] == "event")
+    if "email" in event["data"]:                       # vigil-email-100: native Email cases
+        answer = agents.run_agent(agent_id, Email(**event["data"]["email"]), event["data"].get("intel_empty", False))
+        action = {"phishing": "ESCALATE", "benign": "CLOSE", "needs_human": "REVIEW"}[answer.verdict]
+        if answer.error:
+            action = "REVIEW"
+        return {"action": action, "evidence_ids": [event["id"]], "reason": answer.rationale or "no reason"}, answer.raw
+    if hasattr(agents, "triage_case"):                 # other packs, after Step 2 of eval-integration.md
+        result = agents.triage_case(agent_id, case)
+        return result, ""
+    raise RuntimeError("agents.triage_case is missing: do Step 2 in docs/tasks/eval-integration.md")
+
+
 def run(args):
     cases, keys, policy = load_pack(args.pack, args.split)
     out_file = Path(args.out + ".predictions.jsonl")
@@ -105,7 +123,10 @@ def run(args):
     with out_file.open("x", encoding="utf-8") as f:
         for n, (case_id, case) in enumerate(cases.items(), 1):
             try:
-                answer, raw = ask_model(args.model, policy, case)
+                if args.agent:
+                    answer, raw = ask_agent(args.agent, case)
+                else:
+                    answer, raw = ask_model(args.model, policy, case)
                 row = dict(id=case_id, **answer)
             except Exception as error:   # network, invalid JSON, provider error -> counted as INVALID
                 row = {"id": case_id, "error": type(error).__name__ + ": " + str(error)[:200]}
@@ -118,7 +139,7 @@ def run(args):
                 break
             if args.pause:
                 time.sleep(args.pause)
-    meta = {"model": args.model, "pack": args.pack, "split": args.split,
+    meta = {"model": args.model, "agent": args.agent, "pack": args.pack, "split": args.split,
             "policy_sha256": hashlib.sha256(policy.encode()).hexdigest(),
             "utc": datetime.datetime.now(datetime.timezone.utc).isoformat()}
     Path(args.out + ".meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -269,6 +290,7 @@ def main():
     parser.add_argument("--pack", default="vigil-adv-100")
     parser.add_argument("--split", choices=["smoke", "dev", "holdout", "all"], default="dev")
     parser.add_argument("--model", help="provider:model, as in .env (MODEL_A)")
+    parser.add_argument("--agent", choices=["A", "B", "C"], help="run through our agents instead of a raw model")
     parser.add_argument("--pred", help="predictions .jsonl for score")
     parser.add_argument("--out", default="runs/run")
     parser.add_argument("--to", help="output file for export")
@@ -281,8 +303,8 @@ def main():
                 f.write(json.dumps(case, ensure_ascii=False) + "\n")
         return 0
     if args.command == "run":
-        if not args.model:
-            parser.error("--model is required for run")
+        if not args.model and not args.agent:
+            parser.error("run needs --model provider:model or --agent A|B|C")
         return run(args)
     cases, keys, _policy = load_pack(args.pack, args.split)
     return score_and_report(read_jsonl(args.pred), cases, keys, args.out)
