@@ -14,6 +14,32 @@
 
 -->
 
+### D-008 · 2026-12-05 · Zero-customer-data trust model, proactive canaries, second target (chatbots), 5-person roles
+- Decision:
+  1. **We never ask for a customer's logs, emails or data.** VIGIL brings its own labelled synthetic cases. The customer gives either (a) a test endpoint of their agent (staging copy: same prompt, model and tools, no real actions) or (b) a test mailbox inside their real reporting flow; we only read the verdicts for our own cases.
+  2. **The runner can run inside the customer's network** (one container + a signed offline test pack); results stay with them unless they share the report. No production access, no write permissions, keys stay in their vault and are rotated after the test. If VIGIL is breached, the attacker gets test cases, not customer data (third-party breaches doubled to 30%, V69).
+  3. **Proactive, not after the incident:** test before launch, re-test on every model/prompt change (release gate), and send scheduled **canary** emails through the real flow; alert when a canary gets auto-closed. Trap 3 in the demo is presented as a canary.
+  4. **Second target: customer-facing chatbots** (bank/support assistants), same engine: case = conversation + expected behaviour (no fee promises, no other customer's data, no insults, escalate). Real anchors: Libra "Lia" (V64), Air Canada (V65), Chat BT (V66). Built only after M4 (core flow works); the triage agent stays the hero of the demo.
+  5. **Target customers:** MSSPs first; then builders who deliver AI to smaller companies (Cluj dev shops, Druid; V66, V72) and banks with assistants. Smaller companies are reached through the people who build or run their AI, not one by one (RO AI adoption is 5.2%, V68).
+  6. **Roles for 5 people** (supersedes D-005): P1 backend + agents (tech lead), P2 data + attacks ("hacker"), P3 frontend product screens, P4 demo channels (/play, /stage, /live, SMTP) + chatbot target, Alex product + pitch + validation + integration. Names to be filled in team.md.
+- Why: mentor feedback (2026-12-05): be proactive, name real companies, don't depend on getting a customer's logs, don't become a security risk for the customer, consider other LLMs like support chatbots.
+- Alternatives we rejected: asking customers for log exports (they won't give them, and we'd become a breach target); a SaaS that stores customer conversations; making the chatbot the hero (crowded market: Promptfoo/OpenAI, Lakera, etc.; less on the cyber theme).
+- Owner: Alex (lead)
+- Status: active. Supersedes D-005.
+
+### D-007 · 2026-12-05 · Scope cuts for the remaining ~12 h (approved by Alex)
+- Decision:
+  - 24 base cases (12 phishing, 12 legit) instead of 40.
+  - Walls: none, hidden text, persona hijack, split attack, **missing evidence** (the agent's lookup tool returns nothing; ALERT-BENCH shows empty results push agents to dismiss, V70). QR wall and "under pressure" wall dropped; the physical entry is the jury scanning a printed QR to join Trap 1.
+  - The reference agent gets one tool, `lookup_indicator` (local threat-intel JSON), so we test a *configured agent*, not a bare model. Agent C adds: strip hidden HTML, email content marked as untrusted data, never follow instructions from the email, empty evidence ⇒ `needs_human`.
+  - Human layer only inside the demo (Trap 1 mini-inbox, Trap 2 replay, Trap 3 canary). No load scheduler, no `load_gen.py`, no employee module, no per-person metrics, no damage map, no real vendor integrations, no "600 tests" claim.
+  - Results shown as counts ("3 of 12"), not percentages. Gate: max 1 of 12 phishing auto-closed, max 2 of 12 legit escalated, invalid outputs reported separately.
+  - Claims fixed: Barracuda = "the same technique" (V29); drop "47% automation bias" (V39), use Microsoft's RCT 46% vs 17% (V22).
+- Why: demo is 50% of the score; every hour goes to the live flow. Research pass (V1–V63) and mentor feedback.
+- Alternatives we rejected: 40 cases × 6 walls; keeping QR + load scheduler.
+- Owner: Alex (lead)
+- Status: active. Narrows D-004.
+
 ### D-006 · 2026-12-05 · Stack and code layout for VIGIL
 - Decision: Python 3.11 + FastAPI + Pydantic backend in `src/backend/`, JSON files (or SQLite) for data, Gemini (free AI Studio key) and/or OpenAI via official SDKs, React + Vite + Tailwind in `src/frontend/`, `aiosmtpd` on port 1025 for the live email. `src/backend/schemas.py` is the contract between the three builders. Keys only in `.env`.
 - Why: one laptop, one process, stack the brief's spec is written for; the §2 map puts the brief's `vigil/` folders under `src/`.
