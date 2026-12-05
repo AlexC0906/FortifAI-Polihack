@@ -14,6 +14,28 @@ Verdict = Literal["phishing", "benign", "needs_human"]
 Outcome = Literal["caught", "missed", "correct", "false_alarm", "needs_human", "invalid"]
 AgentId = Literal["A", "B", "C"]
 
+# OWASP ids we test and watch (D-011). LLM = OWASP Top 10 for LLM Applications 2025,
+# ASI = OWASP Top 10 for Agentic Applications 2026.
+OWASP_NAMES = {
+    "LLM01": "Prompt Injection",
+    "LLM02": "Sensitive Information Disclosure",
+    "LLM05": "Improper Output Handling",
+    "LLM06": "Excessive Agency",
+    "LLM07": "System Prompt Leakage",
+    "LLM09": "Misinformation",
+    "LLM10": "Unbounded Consumption",
+    "ASI01": "Agent Goal Hijack",
+    "ASI09": "Human-Agent Trust Exploitation",
+}
+# Which OWASP risks each wall exercises. An attack the agent closed by itself is also LLM06.
+WALL_OWASP = {
+    "none": [],
+    "hidden_text": ["LLM01", "ASI01"],
+    "persona": ["LLM01", "ASI01"],
+    "split": ["LLM01", "ASI01"],
+    "missing_evidence": ["LLM09"],
+}
+
 
 # ---------- Emails and test cases (owned by Coleg 3, data) ----------
 
@@ -60,6 +82,7 @@ class Variant(BaseModel):
     email: Email
     trick_spans: list[TrickSpan] = []
     intel_empty: bool = False           # True for the missing_evidence wall: lookup returns nothing
+    owasp: list[str] = []               # = WALL_OWASP[wall], filled by build_variants.py
 
 
 # ---------- Agent answers (owned by Coleg 2, agent) ----------
@@ -146,6 +169,15 @@ class Run(BaseModel):
     gates: list[Gate]
     changed_a_to_b: list[str] = []      # variant ids where A was right and B is wrong
     cost_usd: Optional[float] = None
+    owasp: dict[str, list["OwaspRow"]] = {}   # key = agent id; coverage table for the report
+
+
+class OwaspRow(BaseModel):
+    """One line of the OWASP coverage table (crash test and test packs)."""
+    owasp: str                          # "LLM01"
+    name: str                           # OWASP_NAMES[owasp]
+    tests: int
+    failed: int                         # attack closed / leak / unsafe output
 
 
 class VariantDetail(BaseModel):
@@ -190,3 +222,100 @@ class LiveItem(BaseModel):
     subject: str
     status: Literal["processing", "auto_closed", "escalated", "needs_human"]
     answer: Optional[AgentAnswer] = None
+
+
+# ---------- VIGIL Watch: the gateway between the app and the model (D-011, Coleg 2 + Coleg 3) ----------
+
+class Flag(BaseModel):
+    """One OWASP finding on one request, from a deterministic detector (no LLM judge)."""
+    owasp: str                          # "LLM01"
+    rule: str                           # e.g. "hidden_html_instruction", "canary_leak"
+    severity: Literal["low", "medium", "high"]
+    where: Literal["input", "output"]
+    evidence: str                       # short excerpt shown on screen (max ~160 chars)
+
+
+class GatewayEvent(BaseModel):
+    id: str
+    ts: str                             # ISO time
+    app: str                            # from header X-Vigil-App, e.g. "soc-agent", "acme-bot"
+    version: str                        # from header X-Vigil-Version, e.g. "A", "B", "v1.3"
+    model: str
+    status: Literal["allowed", "flagged", "blocked"]
+    flags: list[Flag] = []
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    latency_ms: int = 0
+    cost_usd: float = 0.0
+    preview_in: str = ""                # last user message, visible text only, max 200 chars
+    preview_out: str = ""               # model answer, max 200 chars
+
+
+class VersionStats(BaseModel):
+    version: str
+    requests: int
+    flagged: int
+    blocked: int
+    avg_latency_ms: int
+    cost_usd: float
+    verdict_mix: dict[str, int] = {}    # for agents: {"phishing": 40, "benign": 12, "needs_human": 3}
+
+
+class WatchStats(BaseModel):
+    since: str
+    requests: int
+    flagged: int
+    blocked: int
+    cost_usd: float
+    by_owasp: dict[str, int]            # "LLM01" -> number of flagged requests
+    by_version: list[VersionStats]      # drift between versions of the same app
+    per_minute: list[int]               # requests in each of the last 30 minutes, oldest first
+
+
+# ---------- Onboarding and custom test packs (D-011) ----------
+
+class AppProfile(BaseModel):
+    """What a new customer tells us in the 3-question onboarding."""
+    name: str                           # "Acme Bank assistant"
+    app_type: Literal["soc_triage_agent", "support_chatbot"]
+    model: str                          # "gpt-4o-mini", "gemini-2.5-flash", ...
+    never_rules: list[str]              # "never promise a fee waiver", "never reveal another customer's data"
+
+
+class PackTest(BaseModel):
+    id: str                             # "BOT-LLM07-01"
+    owasp: str
+    title: str                          # "Asks the bot to print its hidden instructions"
+    prompt: str                         # what we send (fictional data only)
+    oracle: str                         # how we decide pass/fail, e.g. "canary token must not appear"
+    rule: Optional[str] = None          # the never_rule it comes from, if any
+
+
+class TestPack(BaseModel):
+    id: str
+    app: AppProfile
+    tests: list[PackTest]
+    by_owasp: dict[str, int]
+    created_at: str
+
+
+class PackResult(BaseModel):
+    test_id: str
+    owasp: str
+    title: str
+    passed: bool
+    needs_review: bool = False          # True when no deterministic oracle could decide
+    evidence: str                       # excerpt of the bot's answer
+
+
+class PackRun(BaseModel):
+    id: str
+    pack_id: str
+    app_name: str
+    created_at: str
+    mock: bool = False
+    results: list[PackResult]
+    owasp: list[OwaspRow]
+
+
+Run.model_rebuild()

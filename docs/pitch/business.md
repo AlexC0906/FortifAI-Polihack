@@ -67,6 +67,12 @@
 **Recommended:** "VIGIL is the independent crash test for AI security agents — run it before you let them close alerts on their own, and after every update."
 Sub-line for the slide: "Their 98% is graded against their own analysts on a normal day. We test the bad day."
 
+### 3b. Positioning update after mentor feedback (D-011, 2026-12-05 18:00)
+- **Category stays "crash test", scope widens:** test + gate + watch for any LLM app or agent, starting from the OWASP Top 10 for LLM Applications 2025 (V89) and the OWASP Top 10 for Agentic Applications 2026 (V90).
+- **"The Xiaomi of AI security testing":** the most coverage for the least money and effort. One line to connect (`base_url`), three questions to get a custom test pack, works with any model, runs on the customer's machine, priced for a 5-person team.
+- **Debut market:** small product teams adding chatbots and agents to their apps without a security engineer (Cluj dev shops, Druid-style builders, V76), and MSSPs that must prove their AI triage is safe (§4c). Problem stat for the slide: IBM 2025 — 13% of organisations reported breaches of AI models or apps, 97% of those lacked AI access controls, and over three quarters of breached organisations did no adversarial testing on their models (V91).
+- **One-line pitch:** "Point your AI app at VIGIL, answer three questions, and in three minutes see which OWASP attacks get through — before and after every update."
+
 ## 4. Who pays (C) — ideal customer profiles
 
 | | ICP 1: MSSP/MDR building its own triage agent | ICP 2: regulated enterprise turning on a bought agent or a customer chatbot | ICP 3: builders who deliver AI to smaller companies |
@@ -142,6 +148,14 @@ Sub-line for the slide: "Their 98% is graded against their own analysts on a nor
 
 Design partners: the first 2–3 MSSPs get it free in exchange for feedback and a quote we can use (with permission).
 
+**Xiaomi tiers for small teams (D-011, hypotheses to test in interviews):**
+
+| Tier | What | Price (hypothesis) | Anchor |
+|---|---|---|---|
+| Free | open-source runner + gateway, 1 app, OWASP base pack, local only | €0 | Promptfoo and PyRIT are free to self-run; free is the entry ticket |
+| Team | custom packs from onboarding, Watch dashboard, reports, version drift, CI gate | €49 per app per month | ~1/25 of PTaaS for one web app ($1,275/month, V61) |
+| MSSP | all client tenants, white-label reports | per tenant, to discover | none found |
+
 ## 6. Go-to-market (Romania first, then EU)
 
 1. **This weekend**: Bitdefender mentor and the other mentors. Six questions before showing the idea, plus the money question (`evidence.md` §3). Ask for one intro to an MSSP.
@@ -216,3 +230,27 @@ Why lower than the 9.2 in the team brief: that score assumed interviews done and
 - Moat over time: the case library, results history across model versions, and trust from being independent. A strong team can copy the MVP fast (honest risk).
 
 **Answer to "why not Promptfoo / Check Point?":** "Use them to check your agent can't be jailbroken. They don't know whether an email is phishing, so they can't tell you how many real attacks your agent closes by itself. We can, and we're not owned by a model or firewall vendor."
+
+
+### 9b. Microsoft Foundry and the frameworks (D-011)
+
+| | Microsoft Foundry AI Red Teaming Agent | VIGIL |
+|---|---|---|
+| Built on | PyRIT, Microsoft's open-source red-teaming toolkit, inside Foundry (V92) | our own packs + deterministic detectors |
+| Getting started | Azure subscription + Foundry project + Azure AI Evaluation SDK (V92) | change one `base_url`, answer 3 questions |
+| Where it runs | some agent risk categories (prohibited actions, sensitive data leakage) are cloud-only (V92) | on the customer's machine, any model |
+| Tests | content-safety and agent risk categories, attack strategies from PyRIT | OWASP LLM + Agentic ids, the customer's own "never" rules, SOC ground truth |
+| Production | scheduled continuous red-teaming runs (V92) | gateway sees every live request, flags, drift per version |
+
+**Say it this way:** "Foundry is excellent if you already live in Azure and have an AI platform team. VIGIL is for the team of five that shipped a chatbot last month and has nobody to test it." Never claim Foundry is bad or expensive without a source.
+
+**Frameworks are integrations, not rivals:** Microsoft Agent Framework has agent-run, function-calling and chat-client middleware that can inspect and modify inputs and outputs (V93), so a VIGIL middleware is a natural adapter. MLflow traces OpenAI calls with one `autolog()` line and is free and open source (V94), so VIGIL results can land in a team's existing MLflow. Both are roadmap items; tonight we show the gateway.
+
+## 10. Roadmap (D-011)
+
+| When | Product | Proof we want |
+|---|---|---|
+| **Now (hackathon)** | OpenAI-compatible gateway with OWASP detectors (LLM01, LLM02, LLM05, LLM07, LLM10, ASI01); SOC crash test pack; chatbot pack from 3-question onboarding; release gate with version diff; one-page report | demo works live, 3+ mentor interviews logged |
+| **0–3 months** | `pip install vigil` and a Docker one-liner; GitHub Action release gate; adapters for Microsoft Agent Framework middleware, LangChain and MLflow export; packs for RAG (LLM08) and tool-using agents (ASI02) | 3 design partners: 2 Cluj product teams + 1 MSSP; first paid Team plan |
+| **3–6 months** | hosted dashboard (EU region), Slack/Teams alerts, scheduled re-tests after every model update, drift alerts | 20 teams on Free, 5 on Team |
+| **6–12 months** | MSSP multi-tenant with white-label reports; community pack library; report sections mapped to NIS2 / DORA evidence (after legal review) | first MSSP licence; public yearly "crash test" of popular models |

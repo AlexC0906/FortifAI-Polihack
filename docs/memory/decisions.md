@@ -14,6 +14,13 @@
 
 -->
 
+### D-011 · 2026-12-05 · Mentor feedback: Test + Gate + Watch, OWASP-mapped, plug-and-play ("Xiaomi of AI security testing")
+- Decision: VIGIL widens from the SOC phishing crash test to three parts for any LLM app or agent: **Test** (crash test + custom test packs from a 3-question onboarding), **Gate** (release gate + version diff/drift), **Watch** (OpenAI-compatible gateway between app and model: intercepts requests, deterministic OWASP detectors, stats, cost, drift per version), plus a one-page report. Everything is tagged with OWASP LLM Top 10 2025 and Agentic Top 10 2026 ids. Our own agents and a fictional Acme Bank chatbot go through the gateway for the demo. Positioning: most coverage for the least money and effort; debut market = small teams shipping chatbots/agents + MSSPs. Microsoft Foundry is the reference competitor; MLflow and Microsoft Agent Framework are integrations on the roadmap. Minimum 16 SOC cases (24 if time).
+- Why: mentor at 17:40 asked for plug-and-play integration, reports and dashboard, request interception, statistics, drift and version diffs, OWASP as the starting point, and differentiation on onboarding, cost and custom tests versus Foundry. Alex approved.
+- Alternatives we rejected: full pivot to a generic chatbot tester (loses our strongest demo moment and SOC ground truth); building on Foundry/PyRIT tonight (Azure setup risk); LLM-as-judge oracles (not reproducible, against the truth rule).
+- Owner: Alex
+- Status: active. Extends D-008 and D-010; updates `brief.md` scope (product = Test + Gate + Watch).
+
 ### D-010 · 2026-12-05 · Brand "crash-test lab", gate counts human load, product UI in English
 - Decision: (1) Brand = crash-test lab: crash-test target logo, Crash Yellow #FFD60A as the only brand color, red/green/blue for missed/caught/sent-to-human, Archivo + IBM Plex Mono, Night theme with a Day theme for projectors (key T). Full spec in `brand.md` and `docs/tasks/alex-frontend.md` §3–4. (2) The release gate gets a 4th rule: at most 25% of variants sent to a human (`Policy.max_human_review_rate`), so an agent that answers needs_human to everything cannot pass. (3) Product screens in English, `/play` and `/stage` in Romanian, all strings in `src/frontend/src/copy.js`. (4) Positioning: vendors already guard their own models (Expel, V87); VIGIL is the independent test of the customer's agent before every change.
 - Why: Alex asked for brand + psychology before building the UI. The gate hole was flagged in the ChatGPT review (an all-REVIEW agent passed) and also existed in our contract.

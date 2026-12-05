@@ -4,6 +4,15 @@
 > Folderele tale: `src/backend/app.py`, `store.py`, `runner.py`, `metrics.py`, `fake_agent.py`, `contract.py`, `src/backend/data/runs/`.
 > Branch: `feat/T27-backend`. Stack: Python 3.11, FastAPI, Pydantic v2, fișiere JSON (fără bază de date).
 
+
+## ⚡ Update 18:00 (D-011) — ce se adaugă la tine
+Citește `README.md` §0 și `contract.md` (secțiunea „VIGIL Watch”). Pașii de mai jos rămân; adaugi:
+1. **Montezi gateway-ul** lui Coleg 2: `app.include_router(gateway.router)` (prefix `/v1`). Până e gata, `/api/watch/*` servesc `watch-events.json` și `watch-stats.json` din mock, ca la Pasul 1.
+2. **Endpointuri noi** (subțiri, logica e la alții): `GET /api/watch/events`, `GET /api/watch/stats` (din `gateway.watch_events()` / `watch_stats()`), `POST /api/onboard`, `POST /api/packs/{id}/run`, `GET /api/packs/runs/{id|latest}`.
+3. **`build_pack(profile: AppProfile) -> TestPack`** în `packs.py`: citește șabloanele lui Coleg 4 din `data/packs/{app_type}.json`, înlocuiește `{rule}` cu fiecare regulă din `never_rules`, salvează în `data/packs/generated/`. 20 de rânduri de cod, fără LLM.
+4. **`Run.owasp`** în `metrics.py`: pentru fiecare agent, rânduri `OwaspRow` din `WALL_OWASP` (teste = variante phishing ale pereților cu acel id, failed = `missed`), plus `LLM06` = toate atacurile închise singur. Exemplul exact e în `run.json`.
+5. *(stretch, după 00:30)* **MLflow**: dacă există `MLFLOW_TRACKING_URI`, la finalul unei rulări `mlflow.log_metrics` pe agent (missed, false_alarms, human_rate) și tag-ul versiunii. Arătăm 10 s în demo: „rezultatele apar și în MLflow-ul vostru”.
+
 ## 0. Ce construiești
 
 Un server FastAPI pe portul **8000** care:

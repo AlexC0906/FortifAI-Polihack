@@ -8,6 +8,25 @@
 > - Coleg 4 → [`coleg-4-pitch-validation.md`](coleg-4-pitch-validation.md)
 > - Formatul comun al datelor: [`contract.md`](contract.md) + `src/backend/contract.py` + exemple în `src/shared/mock/`
 
+## 0. ⚡ UPDATE 18:00 — feedbackul mentorului (D-011). Citește asta întâi.
+
+**Ce se schimbă:** VIGIL nu mai e doar crash testul pentru agentul de phishing. Devine **„Xiaomi-ul testelor de securitate AI”**: cât mai mult pentru cât mai puțin, pus în fluxul echipei cu o singură linie. Trei piese, toate mapate pe **OWASP Top 10 for LLM Applications (2025)** și **OWASP Top 10 for Agentic Applications (2026)**:
+
+| Piesă | Ce face | Cine o construiește | Ecran |
+|---|---|---|---|
+| **Test** | crash test (ce aveam) + **pachete de teste personalizate** din onboarding (agent SOC sau chatbot de suport) | Coleg 3 (cazuri), Coleg 4 (șabloane chatbot), Coleg 2 (chatbotul țintă) | `/`, `/case`, `/connect` |
+| **Gate** | poarta de release + diferențele dintre versiuni (A → B = update de model, „drift”) | Coleg 1 | `/gate` |
+| **Watch** *(nou)* | **gateway între aplicație și model**: interceptează fiecare cerere, rulează detectoare OWASP, statistici, cost, drift pe versiuni; integrare = schimbi `base_url` | Coleg 2 (gateway), Coleg 3 (detectoare) | `/watch` |
+| **Raport** *(nou)* | o pagină printabilă (PDF) cu acoperirea OWASP, ce a picat, ce reparăm | Alex | `/report/:runId` |
+
+**De ce (în cuvintele mentorului):** plug-and-play în fluxul lor, rapoarte și dashboard, interceptarea cererilor, statistici, model drift și diferențe între versiuni, OWASP ca punct de plecare. Concurentul de referință e Microsoft Foundry (AI Red Teaming Agent, construit pe PyRIT): puternic, dar legat de Azure și greu de pus în funcțiune pentru o echipă mică. Noi câștigăm la **onboarding în 3 minute, cost mic, teste personalizate, orice model**. Piața de debut: echipele mici care pun LLM-uri în aplicații (chatboți, agenți) fără oameni de securitate, plus MSSP-urile (D-008).
+
+**Demo-ul nou (5 min, Coleg 4 îl finalizează):** Capcana 1 `/play` → reluarea P03 `/case` (etichetă **OWASP LLM01 / ASI01**) → emailul live trece prin gateway: `/live` arată AUTO-CLOSED, `/watch` arată cererea interceptată și marcată LLM01 → `/connect`: „o linie + 3 întrebări” → pachet personalizat pentru chatbotul Acme Bank → `/gate`: B blocat, C trece → `/report`.
+
+**Ce tăiem ca să încapă:** minim **16 cazuri** (8 phishing + 8 legit; 24 doar dacă e timp); chatbotul nu mai e „stretch”, dar e mic (un prompt de sistem cu canar, 7–10 teste); MLflow și Microsoft Agent Framework = doar integrare demonstrată/roadmap, nu muncă de bază.
+
+**Ce NU se schimbă:** contractul existent (doar câmpuri noi, toate cu valori implicite), folderele, orele de sync. Fiecare are o secțiune „Update 18:00” în fișierul lui.
+
 ## 1. Ce face VIGIL, într-o frază
 
 VIGIL ia un **agent AI care decide singur dacă un email raportat e phishing** (ca agentul Microsoft care închide singur alertele), îl lovește cu emailuri de test cu răspuns cunoscut, unele cu „trucuri” pentru AI, și arată **câte atacuri reale ar închide agentul singur**, **de ce** și **dacă versiunea nouă are voie să fie lansată**.

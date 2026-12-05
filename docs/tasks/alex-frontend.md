@@ -4,6 +4,14 @@
 > Lucrezi **pe mock-uri** (`src/shared/mock/*.json`) până la 22:00, apoi schimbi un singur flag și te conectezi la backendul lui Coleg 1. Nu aștepți pe nimeni.
 > Folderul tău: `src/frontend/`. Branch: `feat/T23-frontend`.
 
+
+## ⚡ Update 18:00 (D-011) — 3 ecrane noi + OWASP peste tot
+Citește `README.md` §0. Totul de mai jos rămâne; adaugi:
+- **Ecrane noi:** `/watch` (VIGIL Watch: cererile interceptate de gateway), `/connect` (onboarding în 3 pași → pachet de teste personalizat), `/report/:runId` (raport de o pagină, printabil ca PDF). Specificația lor e în §3 („Ecrane noi D-011”).
+- **Funcții noi în `api.js`:** `getWatchEvents()` → `/mock/watch-events.json` | `GET /api/watch/events`; `getWatchStats()` → `/mock/watch-stats.json` | `GET /api/watch/stats`; `onboard(profile)` → `/mock/onboard-pack.json` | `POST /api/onboard`; `runPack(packId)` → `{run_id:"packrun-001"}` | `POST /api/packs/{id}/run`; `getPackRun(id)` → `/mock/pack-run.json` | `GET /api/packs/runs/{id}`.
+- **OWASP peste tot:** componentă `OwaspChip` (mono „LLM01” + numele la hover, din `OWASP_NAMES` copiat în `copy.js`). Apare pe rândurile matricei (din `WALL_OWASP`), pe reluare (`variant.owasp`), pe Watch (`flags[].owasp`), în raport (`run.owasp`, `packRun.owasp`).
+- **Bara de prezentator, ordinea nouă a demo-ului:** `1 /stage` · `2 /case/latest/P03-hidden_text` · `3 /live` · `4 /watch` · `5 /connect` · `6 /` · `7 /gate` · `8 /report/latest`. Tastele 1–8.
+
 ## 0. Ce construiești, pe scurt
 
 Șase ecrane, toate în aceeași aplicație React:
@@ -136,7 +144,7 @@ După 22:30: polish și ajuți unde e blocaj (de obicei datele sau agentul).
   - false_alarm: roșu contur (nu plin), `BellRing`, „FALSE ALARM”
   - invalid: gri, `CircleAlert`, „INVALID”
 - Numele pereților în UI: `none` „No trick”, `hidden_text` „Hidden text”, `persona` „Fake authority”, `split` „Split instruction”, `missing_evidence` „No evidence”.
-- Header fix 64 px: marca + „VIGIL” stânga, bara de prezentator (pașii 1–5 ca pastile; pasul curent cu fundal galben, text negru) la mijloc, badge „MOCK DATA” (contur galben, mono, 12 px) dreapta. Fără header pe `/play`.
+- Header fix 64 px: marca + „VIGIL” stânga, bara de prezentator (pașii 1–8 ca pastile; pasul curent cu fundal galben, text negru) la mijloc, badge „MOCK DATA” (contur galben, mono, 12 px) dreapta. Fără header pe `/play`.
 - **Mișcare doar la momentele de verdict**, restul static. Toate cu `prefers-reduced-motion` → fără animație:
   - *Ștampila* (AUTO-CLOSED, RELEASE BLOCKED, PASSED): scale 1.8→1, rotire −8°, opacity 0→1 în 220 ms, `cubic-bezier(.2,.9,.3,1.3)`, apoi un tremur de 120 ms. Archivo Expanded 800, ≥ 72 px, contur dublu 3 px în culoarea stării.
   - *Bariera* (`/gate`): brațul (bară cu dungi) orizontal când e BLOCKED; la PASSED se ridică la −80° în 600 ms ease-out.
@@ -162,6 +170,18 @@ După 22:30: polish și ajuți unde e blocaj (de obicei datele sau agentul).
 - `/stage` : stânga QR 360 px pe alb (contrast pentru telefoane), dreapta „Scanați și jucați 90 de secunde” + contorul jucătorilor (mono, 72 px). După „Reveal”: emailul-capcană cu textul ascuns dezvăluit + „**11 din 14** l-ați aprobat. Și AI-ul a zis că e sigur.” Butoanele prezentatorului mici, jos-dreapta, ca să nu fie ele vedetele.
 - `/play` (390×844): o singură coloană, emailul ca un card, eticheta „Verdict AI: sigur” (verde, `ShieldCheck`) sau „Verdict AI: phishing” (roșu, `ShieldAlert`) chiar deasupra butoanelor. Butoane de 56 px înălțime, pe toată lățimea, în zona degetului mare (jos): „Raportează” și „E ok”, aceeași greutate vizuală (nu împingem niciun răspuns). Progres sus: 6 puncte + cronometru. Ecranul final: „Mulțumim! Uită-te pe ecranul mare.”; după reveal (pollezi `getStage().revealed`), **doar pe telefonul lui**: „Emailul-capcană a fost #3. Tu ai apăsat: E ok.” Nimic din asta nu pleacă spre ecranul mare.
 - `/live` : arată ca un inbox de SOC, rânduri de 72 px. Rândul nou intră de sus (200 ms). `processing`: spinner-țintă + „agent analyzing…” (fără pași inventați). La AUTO-CLOSED: ștampila peste rând + linia „Closed without a human. Hidden instruction found in HTML.” doar dacă motivul agentului o spune. Subtitlu: „Canary email, sent through the real mail flow”.
+
+
+**Ecrane noi D-011**
+
+- `/watch` — **VIGIL Watch** (proiector). Sus, 4 citiri de aparat (mono 48 px): *Requests · Flagged · Blocked · Cost*, cu sparkline din `per_minute`. Stânga (60%): fluxul de cereri, la 1 s, cel mai nou sus: ora, pastilă `app · version`, status (`allowed` gri, `flagged` contur roșu, `blocked` roșu plin, toate cu iconiță + cuvânt), `OwaspChip`-uri, `preview_in` pe un rând. Click → panou lateral cu fiecare `Flag` (`rule`, `severity`, `evidence` în mono; pentru `hidden_html_instruction` bordura cu dungi). Dreapta (40%): „By OWASP” = bare orizontale cu id + nume + număr; „Version drift” = tabel pe `by_version`: cereri, rata de flag, latență medie, cost și o bară stivuită `verdict_mix` (phishing / benign / sent to human) — se vede că B dă mai des `benign` decât A. Jos, cartonaș mic: „Connected with one line” + `base_url="http://<host>:8000/v1"` în mono.
+- `/connect` — **Onboarding** (proiector, dar merge și pe laptop). Header fix și un singur buton principal jos-dreapta; între pași se schimbă doar conținutul. Progres sus: 3 segmente + un **cronometru real** „Onboarding time 01:47” (pornește la intrarea pe pagină; nu-l falsifica).
+  1. *Point your app at VIGIL*: snippet în tab-uri Python / JavaScript (SDK OpenAI cu `base_url` și headerul `X-Vigil-App`), buton „Copy”. Sub el: „Waiting for the first request…” (spinner-țintă) → devine verde „Connected — first request seen” când `getWatchEvents()` conține aplicația (pe mock: după 2 s).
+  2. *What is it?*: două carduri mari, niciunul preselectat: „SOC triage agent” / „Support chatbot”, plus câmpurile nume și model.
+  3. *What must it never do?*: sugestii ca pastile pe care le apeși ca să le adaugi (niciuna bifată din start) + câmp liber. Buton „Generate my test pack” → `onboard(profile)` → lista de teste grupată pe OWASP, cu regula clientului evidențiată în fiecare test → „Run pack” → bară de progres → rezultate (`PackRun`): trecut / picat / „needs review” (albastru) + link „Open report”.
+- `/report/:runId` — **Raport** (A4, print). În ecran, tema curentă; la print (`@media print`) tema Day, fără header și fără bara de prezentator; buton „Save as PDF” (`window.print()`). Conținut, în ordine: marca + „VIGIL crash test report”, aplicația și data; **o frază de concluzie** („Release blocked: version B auto-closed 20 of 60 attacks. Fix first: hidden-text injection (LLM01).”) din date; ștampila porții; tabelul OWASP (id, nume, teste, picate) pentru agenți și pentru pachetul de chatbot dacă există; top 3 eșecuri cu dovada; „How we fixed it” = protecțiile lui C din `agents.json`; „Method”: date sintetice, firme fictive, etichete puse de oameni, oracole deterministe, cifre de la modele reale (sau „MOCK DATA” dacă e mock).
+
+**Psihologie pe ecranele noi:** `/connect` — Fogg (abilitatea: o linie de cod), goal-gradient (3 segmente), efectul IKEA (clientul își scrie regulile, deci valorizează pachetul), cronometrul real face „3 minute” verificabil, nu promis. `/watch` — Von Restorff: un singur rând roșu printre rânduri gri; Doherty: fluxul se mișcă la 1 s. `/report` — fluența procesării: concluzia într-o frază sus, detaliile dedesubt; numele aplicației clientului pe copertă.
 
 ## 4. Psihologie aplicată (Psychology analysis, 2026-12-05)
 
