@@ -87,7 +87,7 @@ python check_backend.py      # end-to-end against a running server (one live ema
 python check_data.py         # data, detectors, secrets scan
 python check_gateway.py      # gateway routing and masking
 python test_detectors.py     # detector unit tests
-python eval_llmail.py        # V99 on the cached LLMail-Inject sample
+python eval_llmail.py --fetch   # V99: downloads the fixed LLMail-Inject sample (seed 2026) the first time
 python scan_secrets.py       # exit 1 if anything looks like a real key
 cd eval && python vigil_eval.py run --pack vigil-email-100 --agent C --split dev --out runs/email-C
 ```
@@ -117,6 +117,8 @@ Simulated: the emails and the company (Acme Cluj, `.test` domains), the threat-i
 
 - Microsoft **LLMail-Inject** challenge dataset (MIT licence), used for the unseen-attack measurement (V99): [dataset](https://huggingface.co/datasets/microsoft/llmail-inject-challenge), [paper](https://arxiv.org/abs/2506.09956)
 - **OWASP** Top 10 for LLM Applications (2025 IDs) and OWASP Top 10 for Agentic Applications, used for the flag mapping
+- Fonts **Archivo** and **IBM Plex Mono** (SIL Open Font License 1.1), via Fontsource
+- The LLMail-Inject data is not stored in this repo (gitignored); it is downloaded on demand
 
 ## Team
 

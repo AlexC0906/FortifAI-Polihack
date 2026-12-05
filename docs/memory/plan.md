@@ -61,6 +61,9 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T62 | Cost per 1,000 alerts for A, B, C from `agents/pricing.py` + the tokens of run 4575 | Coleg 2 | 02:30 | done | three numbers with their sum, in the doc and evidence.md |
 | T63 | GET `/api/runs/{id}/guard`: `vigil_guard.guard_check` on A's recorded answers, no model calls (missed, false_alarms, needs_human, per_wall, note) | Coleg 2 | 02:30 | done | on 4575: 0/60 missed, 0/24 false alarms, 19/84 to a human |
 | T64 | Live trap with 37 fictional Cc recipients; rehearsals 3× Guard OFF / 3× ON under 10 s; Guard holds no legit email; LLMail held-out stays 0/203 | Coleg 3 | 02:30 | doing | `send_mail.py --watch` prints recipients 37 and the Guard result |
+| T65 | README for the jury (what, numbers with V#, architecture, run, security by design, credits) | Coleg 2 | 03:45 | done | README.md in main, every number has a V# |
+| T66 | Choose the repo licence (or state "all rights reserved") and check the event rules on code ownership | Alex | before submission | todo | LICENSE in root or a line in README |
+| T67 | Final pass on deck, backup video and screenshots: no key, `.env`, real IP or real name visible | Coleg 4 | before submission | todo | checked frame by frame, noted in the doc |
 
 ## Ideas (anyone can add; reviewed at every sync → becomes a task or gets deleted)
 
