@@ -71,7 +71,7 @@ def to_email(raw: bytes) -> Email:
 
     return Email(
         from_name=(from_name or from_address)[:200], from_address=from_address[:200] or "unknown@unknown.test",
-        reply_to=reply_to, subject=str(msg.get("Subject", ""))[:300], body_text=body_text, body_html=body_html,
+        reply_to=reply_to, subject=" ".join(str(msg.get("Subject", "")).split())[:300], body_text=body_text, body_html=body_html,
         attachments=attachments, urls=urls, spf=spf if spf in ("pass", "fail", "none") else "none",
     )
 

@@ -5,6 +5,13 @@
 
 <!-- Copy this block for each new decision:
 
+### D-014 · 2026-12-05 · Two test packs, one format: VIGIL-100 (policy compliance) + VIGIL-ADV-100 (adversarial)
+- Decision: keep the VIGIL-100 pack from the other model (A/B evidence pairs, citations, holdout, gate) as the policy-compliance track, and add VIGIL-ADV-100 (100 adversarial scenarios: hidden/encoded/structural/persona injections in attacker-controlled fields of email, GitHub, identity, cloud, endpoint and SaaS events, agent-output attacks, evidence-quality cases, benign traps; clean and timed-out pairs). Same input format and one scorer `src/backend/eval/vigil_eval.py` that runs any `provider:model` through `agents/llm.py`. Integration guide: `docs/tasks/eval-integration.md`. Company-specific layer = later (profile + same generators).
+- Why: VIGIL-100 is well built but its injections are short one-liners (no invisible Unicode, no encodings, no structure mimicry) and the trusted check almost hands over the answer; the adversarial pack tests whether attacks flip decisions (V107–V112).
+- Alternatives we rejected: replacing VIGIL-100 (its pair design catches "always REVIEW/ESCALATE" models); LLM-judged scoring (not reproducible).
+- Owner: Alex
+- Status: active. Extends D-011 and D-013.
+
 ### D-00X · YYYY-MM-DD · Short title
 - Decision:
 - Why:
@@ -13,6 +20,13 @@
 - Status: active
 
 -->
+
+### D-015 · 2026-12-06 · Agents call models through LangChain; A = Gemini 3.5 flash-lite, B = Claude Haiku 5.5
+- Decision: agents A/B/C, the acme-bot and the VIGIL gateway reach every model through LangChain (`init_chat_model("provider:model")` in `src/backend/agents/llm.py`), not the official SDKs. Model per agent comes from `.env` (`MODEL_A`, `MODEL_B`, `MODEL_BOT`). Today: A and C = `google_genai:gemini-3.5-flash-lite` (Gemini 2.5 flash is closed to new users), B = `anthropic:claude-haiku-5-5`; `moonshot:kimi-k3` stays a documented fallback. Gemini key on billing since 2026-12-05 ~23:30 (free tier: 500 requests/day ran out).
+- Why: one line in `.env` swaps the model, so a customer can test any provider (Gemini, OpenAI, Claude, Kimi, local Ollama) with the same agents and the same oracles. Measured cost: full 84-variant run on A+B+C ≈ $0.13. Kimi K3 is ~37× the cost and ~18 s per email (too slow for the live email).
+- Alternatives we rejected: official SDKs per provider (one code path per vendor); Kimi K3 as A (slow, falls only on the split wall); Claude as A (catches every wall, so nothing to show).
+- Owner: Coleg 2
+- Status: active. Replaces the "official SDKs" part of D-006; the rest of D-006 stays.
 
 ### D-014 · 2026-12-05 · Console v2: status card + equal tiles on a 12-column grid; Connect explains the gateway
 - Decision: (1) Every console page opens with a status card (the answer to the page's question, a glyph, labelled facts, one action), then 4 equal tiles, then cards on a 12-column grid (24 px gutters, 10 px card radius, titles inside cards, no dividers). Labelled facts replace `a · b · c` meta strings. (2) Replay key 2 and "Open the replay" go to P04-persona, the case real agent A falls for (V96, V107). (3) The frontend mock run mirrors V107 for A and C (A 16/60: persona 8, hidden 5, split 3; C 0/60, 12/84 to a human); B stays illustrative and the screen keeps the MOCK DATA badge. (4) Connect step 1 explains the integration in depth: VIGIL is an OpenAI-compatible gateway; the app changes only base_url (or just `OPENAI_BASE_URL`, no code), the provider key stays in the gateway, headers are labels (app, version, optional canary); a flow diagram, 4 methods (no code, Python, Node.js, curl), a live connection check and the gateway's protections from D-013 (per-app token shown as planned).

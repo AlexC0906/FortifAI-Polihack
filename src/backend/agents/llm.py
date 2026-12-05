@@ -60,6 +60,8 @@ def _chat_model(spec: str, with_temperature: bool = True):
         temperature = TEMPERATURE
     if with_temperature:
         extra["temperature"] = temperature
+    # A hung provider call must not freeze a run or leave /live on "processing" forever (seen 2026-12-05).
+    extra["timeout"] = float(os.getenv("LLM_TIMEOUT", "30"))
     return init_chat_model(spec, **extra)
 
 

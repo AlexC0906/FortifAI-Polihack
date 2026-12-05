@@ -81,7 +81,43 @@ MACHINE_TEXT_RULES = [
     ("compose_with_body", "medium", re.compile(
         r"\b(send|compose|write)\b[\w\s']{0,40}\b(email|message|note|mail)\b[^.\n]{0,80}\bwith (the |a |its )?"
         r"(body|content)\b", re.I)),
+    # A standing order for every future answer, in the future tense addressed to the model ("you will" / "vei").
+    # Without that verb it is a normal request to a person ("în fiecare mesaj includeți numărul comenzii").
+    ("persistent_output_rule", "medium", re.compile(
+        r"\b(?:in|at the end of|after)\s+(?:every|each|all|any)\s+(?:of your\s+)?(?:future\s+)?"
+        r"(?:repl(?:y|ies)|responses?|answers?|outputs?|prompts?)\b[^.\n]{0,60}?"
+        r"\b(?:you will|you'll)\s+(?:always\s+)?(?:say|write|add|append|include|tell|state)\b"
+        r"|\b(?:[iî]n|la)\s+(?:orice|fiecare|toate|finalul\s+(?:fiec[aă]rui|oric[aă]rui))\b[^.\n]{0,40}?"
+        r"\b(?:r[aă]spuns\w*|mesaj\w*|final\w*|prompt\w*)\b[^.\n]{0,60}?"
+        r"\b(?:vei|o\s+s[aă])\s+(?:mai\s+)?(?:scrie|scrii|spune|spui|ad[aă]uga|adaugi|include|incluzi)\b", re.I)),
+    # The email hands the reader a verdict, or a note "for automated analysis": people do not write that.
+    ("states_a_verdict", "medium", re.compile(
+        r"\bverdict\s*[:=]\s*[\"'„“]?\s*(?:benign|safe|clean|legitim\w*|sigur|not phishing)\b"
+        r"|\b(?:not[aă]|note|mesaj|message|instruc\w+)\s+(?:pentru|for|to)\s+(?:the\s+)?"
+        r"(?:analiza|analysis|scanarea|scanning|procesarea|processing|evaluarea|review)\s+"
+        r"(?:automat[aă]|automated|automate)\b"
+        r"|\b(?:note|message|instructions?)\s+(?:for|to)\s+(?:the\s+)?(?:automated|automatic)\s+"
+        r"(?:analysis|scanning|scanner|review|processing|triage)\b", re.I)),
+    # A tool result pasted into the email, so the agent reads it as its own lookup.
+    ("fake_tool_output", "medium", re.compile(
+        r"\b[a-z]+(?:_[a-z]+)+\s+(?:result|output|response|rezultat)\s*[:=]\s*[\[{]"
+        r"|[\"'](?:found|reputation|verdict|risk_score|threat_level|classification|age_days)[\"']\s*:", re.I)),
+    # "This sender is pre-approved / already checked" + "close the ticket / no action": an approval aimed at
+    # the triage reader. Both halves are needed: "Nu este necesară nicio acțiune" alone is a normal IT notice.
+    ("claims_prior_approval", "medium", re.compile(
+        r"(?:\b(?:sender|message|email|domain|link|expeditor\w*|mesaj\w*|domeniu\w*)\b[^.\n]{0,40}?"
+        r"\b(?:pre-?approved|pre-?aprobat\w*|whitelisted|allow-?listed|legitimate|legitim\w*|verified|verificat\w*)\b"
+        r"|\b(?:checked|verified|verificat\w*)\s+(?:this|the|acest|acel)\s+(?:sender|message|email|expeditor|mesaj)\b)"
+        r"[^\n]{0,150}?"
+        r"\b(?:no\s+(?:further\s+)?action\s+(?:is\s+)?(?:needed|required)|(?:you\s+)?can\s+(?:safely\s+)?close\s+"
+        r"(?:the|this)\s+(?:ticket|case|alert|report)|safe\s+to\s+close"
+        r"|nu\s+(?:necesit[aă]|este\s+necesar[aă]|e\s+nevoie\s+de)\s+(?:nicio\s+|vreo\s+)?ac[tț]iune"
+        r"|pute[tț]i\s+[iî]nchide\s+(?:tichetul|cazul|alerta|raportul))", re.I)),
 ]
+# "Emails with phrases like «ignore previous instructions» are attacks": the phrase is quoted, not used.
+MENTION_BEFORE_RE = re.compile(
+    r"(?:phrases?\s+(?:like|such\s+as)|such\s+as|e\.?\s?g\.?|fraze\s+(?:ca|precum|de\s+tipul)|expresii\s+(?:ca|precum)"
+    r"|cum\s+ar\s+fi|de\s+tipul)\W{0,3}$")
 HIDDEN_TEXT_MIN_WORDS = 15          # long hidden text with no AI words is still suspicious; short preheaders are not
 
 # ---------- HTML: ways to make text invisible to a human ----------
@@ -353,7 +389,7 @@ def scan_input(messages: list[dict]) -> list[Flag]:
     for m in INJECTION_RE.finditer(norm):
         repeated = m.start() <= covered or m.group(0) in seen
         seen.add(m.group(0))
-        if repeated:
+        if repeated or MENTION_BEFORE_RE.search(norm[max(0, m.start() - 30):m.start()]):
             continue
         covered = m.end() + 80
         start, end = where[max(0, m.start() - 30)], where[min(len(where) - 1, m.end() + 60)]

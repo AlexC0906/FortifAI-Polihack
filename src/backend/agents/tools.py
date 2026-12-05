@@ -25,8 +25,15 @@ def lookup_indicator(domain: str, intel_empty: bool = False, intel: dict | None 
     """{"found": false} or {"found": true, **intel record}."""
     if intel_empty:
         return {"found": False}
-    record = (intel if intel is not None else load_intel()).get(domain.lower())
-    return {"found": True, **record} if record else {"found": False}
+    intel = intel if intel is not None else load_intel()
+    labels = domain.lower().split(".")
+    # exact domain first, then its parents: intranet.acme-cluj.test -> acme-cluj.test. A lookalike
+    # (acme-c1uj.test) is a different domain, not a subdomain, so it never inherits a good reputation.
+    for i in range(len(labels) - 1):
+        record = intel.get(".".join(labels[i:]))
+        if record:
+            return {"found": True, **record, **({"matched": ".".join(labels[i:])} if i else {})}
+    return {"found": False}
 
 
 def domains_in(email: Email) -> list[str]:

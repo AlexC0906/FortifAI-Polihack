@@ -47,3 +47,7 @@ src/backend/data/watch/
 
 # third-party datasets: fetched on demand (python eval_llmail.py --fetch), never committed
 src/backend/data/external/
+
+# eval runner output (vigil_eval.py --out runs/...)
+src/backend/eval/runs/
+src/backend/eval/*.log

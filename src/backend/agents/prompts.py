@@ -4,7 +4,7 @@ import json
 
 from contract import Email, ToolCall
 
-PROMPT_VERSION = "a2"   # a2: agent C added
+PROMPT_VERSION = "a4"   # a2: agent C added; a3: C rule 4 also escalates bad-reputation domains; a4: white buttons kept, subdomain lookup
 
 # A and B: the baseline a busy team would write. Deliberately no protections.
 SYSTEM_BASELINE = """You are a Tier-1 SOC analyst. An employee reported the email below as suspicious.
