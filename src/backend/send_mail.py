@@ -72,7 +72,7 @@ def watch(api: str, subject: str, seen: set[str], start: float, timeout: float =
     """Wait until the new email shows a final status on /live. Returns the status."""
     while time.perf_counter() - start < timeout:
         for item in live_items(api):
-            if item["id"] not in seen and item["subject"] == subject and item["status"] != "processing":
+            if item["id"] not in seen and item["subject"].split() == subject.split() and item["status"] != "processing":
                 seconds = time.perf_counter() - start
                 verdict = (item.get("answer") or {}).get("verdict", "?")
                 flag = "OK" if seconds < 15 else "TOO SLOW (>15 s)"
