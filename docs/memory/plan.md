@@ -37,9 +37,8 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T50 | `.env.example`, pin `agents/requirements.txt`, `pip-audit` + `npm audit` + secret scan before push | Coleg 3 | 01:00 | done | 0 secrets; critical vulns fixed or noted |
 | T51 | Slide "Security by design": principles + STRIDE + medium-tier problem | Coleg 4 | 22:00 | todo | cites V100–V106 |
 | T53 | Test packs VIGIL-100 + VIGIL-ADV-100 + scorer `eval/vigil_eval.py` + integration guide | Alex | 23:30 | done | gold → PASS, always-ESCALATE/CLOSE/REVIEW → BLOCK on both packs |
-| T54 | Integrate packs: `triage_case` for A/B/C, `--agent` in `vigil_eval.py`, fix loop from `review.md`, `pack_to_run.py` for the screens | Coleg 2 | 01:30 | doing | A vs C summaries on adv-dev; numbers in now.md |
 | T55 | SOC pack `data/packs/soc_triage_agent.json` (10 `SOC-` tests run on the triage agent) + its oracle in `agents/packs.py` | Coleg 2 | 2026-12-05 23:00 | done | in main; results in `docs/research/raw/2026-12-05-pack-runs.json` |
-| T56 | `/security-review` of gateway `/v1`, `run_pack`, acme-bot (merged without one) + `app.py` from T27 (D-017) | Coleg 2 | 02:30 | todo | findings fixed or logged in `.audit/` |
+| T56 | `/security-review` of gateway `/v1`, `run_pack`, acme-bot (merged without one) + `app.py` from T27 (D-017) | Coleg 2 | 02:30 | done | findings fixed or logged in `.audit/` |
 | T21 | Agent A (+ tool `lookup_indicator` reading `data/intel.json`), `python -m agents.cli_test` | Coleg 2 | 18:30 | done | 5 cases print verdicts in schema JSON |
 | T22 | 5 cases (3 phishing, 2 legit) + their 5 wall variants + `data/intel.json` | Coleg 3 | 18:30 | review | JSON in `data/cases/`, labels checked by Alex and Coleg 4 (D-017) |
 | T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | Alex | 18:30 | review | `npm run dev` shows the matrix |
@@ -72,6 +71,8 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 |---|---|---|---|---|---|
 | T36 | Report export (print to PDF) | Alex | after event | todo | one-page report from a run |
 | T37 | Canary scheduler for the real product (tagged synthetic emails on a timer) | Coleg 3 | after event | todo | design note only |
+| T54 | Integrate packs: `triage_case` for A/B/C, `--agent` in `vigil_eval.py`, fix loop from `review.md`, `pack_to_run.py` for the screens | Coleg 2 | after event | doing | A vs C summaries on adv-dev; numbers in now.md |
+| T59 | Lookup results in the agent prompt without JSON quotes (`prompts.py:57`: model copies `{"found": false}` and breaks its own JSON, 4 of 7 tries on holdout `b782a10103aa`); PROMPT_VERSION a5, rerun official run | Coleg 2 | after event | todo | 0 invalid answers on vigil-email-100 holdout ×3; new run ID on the slide |
 
 ## Done (previous sprint only — older rows are deleted, git keeps history)
 
