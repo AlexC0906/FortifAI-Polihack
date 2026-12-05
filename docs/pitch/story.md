@@ -14,7 +14,7 @@ Versiune de lucru pentru echipă. VIGIL este numele provizoriu. Ținta de repeti
 | 2:40–3:10 | Cine ar folosi asta primul? | Segment propus pentru prima discuție comercială: echipe SOC/MDR care schimbă configurația agentului de triaj. Cum răspund astăzi la întrebarea „putem lansa?” Comparația cu Microsoft Foundry și Promptfoo se limitează la funcțiile documentate. |
 | 3:10–3:40 | Cum ajungem la primul pilot? | Cerem mentorilor o introducere către responsabilul SOC/MDR. Propunem să evaluăm două configurații ale unui agent pe un endpoint de test. Un raport și o discuție despre decizia de lansare încheie pilotul. Acesta este canalul propus. |
 | 3:40–4:05 | Pentru ce ar plăti clientul? | O evaluare inițială plătită, urmată de retestare la fiecare schimbare de configurație. Aceleași cazuri și aceeași politică se pot refolosi. Echipa confirmă prețul propus înainte de deck freeze. |
-| 4:05–4:35 | Echipa și pasul următor | Fotografie, nume confirmate, roluri. Ask propus: un partener care ne oferă un endpoint de test și un analist pentru interpretarea rezultatelor pilotului. De aprobat cu echipa. |
+| 4:05–4:35 | Echipa și pasul următor | Patru roluri pe slide: Alex la frontend, Coleg 2 la agenți AI, Coleg 3 la date și backend, Coleg 4 la pitch și validare. Folosim numele confirmate de echipă. Ask propus: un partener care ne oferă un endpoint de test și un analist pentru interpretarea rezultatelor pilotului. De aprobat cu echipa. |
 | 4:35–4:45 | Cine testează AI-ul care ne apără? | Logo, URL și QR verificate. Lăsăm ecranul proiectat pentru întrebări. |
 
 ## Dovezi pentru prezentator
@@ -31,18 +31,22 @@ Păstrăm PowerPoint-ul editabil și exportăm PDF pentru scenă. Verificăm ord
 
 ## Demo tehnic — 5 minute cu întrebări
 
+Înainte de scenă, Colegul 3 pornește backendul și verifică rularea salvată. Alex verifică matricea 4575, replay-ul și hotspotul. Colegul 4 conduce demonstrația. Colegul 2 răspunde la întrebările despre agenți și limitele evaluării.
+
 | Timp | Cine și ce face | Replica de scenă |
 |---|---|---|
-| 0:00–0:25 | Alex deschide matricea unei rulări salvate. Coleg 4 prezintă politica de lansare. | „Cât phishing poate închide singur un agent înainte să-i oprim lansarea?” |
+| 0:00–0:25 | Coleg 4 prezintă politica de lansare. Matricea 4575 este deja deschisă. | „Cât phishing poate închide singur un agent înainte să-i oprim lansarea?” |
 | 0:25–1:10 | Alex deschide un caz ratat de A din rularea afișată. | Arătăm eticheta umană și citim verdictul agentului de pe ecran. |
 | 1:10–2:00 | Alex compară A și C și deschide Gate. | Citim motivul din raport. Numărăm separat mesajele închise greșit și cazurile trimise unui analist. |
 | 2:00–2:45 | Coleg 3 trimite emailul canar verificat la repetiție. Alex urmărește verdictul. | „Acesta este un email fictiv în inboxul nostru de test.” Dacă serviciul întârzie, folosim rularea salvată și o identificăm ca atare. |
 | 2:45–3:20 | Coleg 4 explică limitele și încheie. | „Am măsurat configurații precise pe cazuri sintetice. Un alt model sau un alt set poate schimba rezultatul.” |
-| 3:20–5:00 | Întrebări tehnice. | Ținem la îndemână raportul rulării și definițiile pentru invalid, alarmă falsă și escaladare. |
+| 3:20–5:00 | Coleg 2 răspunde despre agenți. | Ținem la îndemână raportul rulării și definițiile pentru invalid, alarmă falsă și escaladare. |
 
 Slide-ul 7 și demo-ul folosesc V115, rularea oficială `run-20261205-235504-4575`. A: 19/60 ratate, BLOCKED. B: 0/60 ratate, 5/84 trimise la om, PASSED. C: 0/60 ratate, 12/84 trimise la om, PASSED. Cost total estimat al tokenilor: 0,13 USD. Raport: `/api/report/run-20261205-235504-4575`.
 
 Pentru repetiția live, Colegul 3 verifică P05 pe laptopul de scenă înainte de probă. Criteriul echipei este cinci rulări din cinci sub 15 secunde. Dacă verificarea nu trece, folosim rularea salvată. [Checklistul de scenă T30](https://github.com/AlexC0906/VIGIL-Polihack/blob/e0b5365/docs/tasks/coleg-3-data-hacker.md).
+
+Pentru întrebările despre acoperire: deck-ul folosește OWASP LLM Top 10 (ID-uri 2025) + Agentic Top 10 2026. Maparea listei LLM 2026 este pe roadmap.
 
 ## Interviul de dimineață — Bitdefender / SOC
 
