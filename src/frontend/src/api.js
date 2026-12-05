@@ -45,7 +45,7 @@ export const startRun = (agents, subset = 'demo') =>
 export async function getVariant(runId, variantId) {
   if (USE_MOCK) {
     // Mock files exist for the demo replays only; anything else falls back to P04-persona.
-    const known = ['P04-persona', 'P03-hidden_text']
+    const known = ['P04-persona', 'P03-hidden_text', 'P05-hidden_text']
     return mock(`variant-${known.includes(variantId) ? variantId : known[0]}.json`)
   }
   const id = runId === 'latest' ? (await getLatestRun()).id : runId
@@ -92,6 +92,62 @@ export async function resetStage() {
     revealed: false,
   }
   return { ...mockStage }
+}
+
+// ---------- VIGIL Guard (T65) ----------
+// GET/POST /api/guard {"on": bool}. Until the backend has it (404), the switch runs on
+// public/mock/guard.json and every answer carries mock: true so the screen can say so.
+let guardMock = null
+const is404 = (e) => String(e?.message ?? '').startsWith('404')
+
+// Ask FastAPI's own route list first, so a backend without the endpoint does not
+// leave a 404 in the console. If /openapi.json is off, we just try the call.
+let routes = null
+async function hasRoute(path) {
+  routes ??= get('/openapi.json').then((o) => Object.keys(o.paths ?? {}), () => null)
+  const list = await routes
+  return !list || list.includes(path)
+}
+
+async function guardFallback(on) {
+  if (!guardMock) guardMock = await mock('guard.json')
+  if (on !== undefined) guardMock = { ...guardMock, on }
+  return { ...guardMock, mock: true }
+}
+
+export async function getGuard() {
+  if (!USE_MOCK && (await hasRoute('/api/guard'))) {
+    try {
+      return { ...(await get('/api/guard')), mock: false }
+    } catch (e) {
+      if (!is404(e)) throw e
+    }
+  }
+  return guardFallback()
+}
+
+export async function setGuard(on) {
+  if (!USE_MOCK && (await hasRoute('/api/guard'))) {
+    try {
+      return { ...(await post('/api/guard', { on })), mock: false }
+    } catch (e) {
+      if (!is404(e)) throw e
+    }
+  }
+  return guardFallback(on)
+}
+
+// A + VIGIL Guard on a finished run: GET /api/runs/{id}/guard, computed from the same
+// answers (no new model calls). Falls back to public/mock/guard-summary.json, marked mock.
+export async function getGuardSummary(runId) {
+  if (!USE_MOCK && runId && (await hasRoute('/api/runs/{run_id}/guard'))) {
+    try {
+      return { ...(await get(`/api/runs/${enc(runId)}/guard`)), mock: false }
+    } catch (e) {
+      if (!is404(e)) throw e
+    }
+  }
+  return { ...(await mock('guard-summary.json')), mock: true }
 }
 
 // ---------- Trap 3: live canary inbox ----------

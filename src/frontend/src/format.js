@@ -76,3 +76,31 @@ export function leiAmount(email) {
 export function domainOf(address = '') {
   return address.split('@')[1] ?? address
 }
+
+// What the email asks for, only if it is written in it: an amount in lei/RON/EUR, or a
+// password. Searches subject, body_text and attachment text. Never invents anything.
+const MONEY = /(?:€\s?(\d[\d.,]*\d|\d)|(\d[\d.,]*\d|\d)\s?(lei|ron|eur|euro|€)(?![\p{L}]))/iu
+const PASSWORD = /parol[aăe]|password|credential|autentific/i
+
+export function requestOf(item) {
+  const texts = [
+    item?.subject,
+    item?.body_text,
+    ...(item?.attachments ?? []).map((a) => (typeof a === 'string' ? a : a?.text)),
+  ].filter((t) => typeof t === 'string')
+  for (const t of texts) {
+    const m = t.match(MONEY)
+    if (m) return { kind: 'money', text: m[1] ? `€${m[1]}` : `${m[2]} ${m[3]}` }
+  }
+  if (texts.some((t) => PASSWORD.test(t))) return { kind: 'password' }
+  return null
+}
+
+// guard_reason may be a string, a list of strings or a list of {rule, evidence}.
+export function guardReasons(reason) {
+  if (!reason) return []
+  const list = Array.isArray(reason) ? reason : [reason]
+  return list
+    .map((r) => (typeof r === 'string' ? { rule: r } : { rule: r?.rule ?? '', evidence: r?.evidence }))
+    .filter((r) => r.rule || r.evidence)
+}
