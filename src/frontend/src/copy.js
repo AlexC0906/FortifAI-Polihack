@@ -330,12 +330,13 @@ export const COPY = {
     reveal: 'Reveal',
     reset: 'Reset',
     trapTitle: 'Emailul-capcană',
-    approved: (a, n) => `${a} din ${n}`,
+    outOf: (n) => `din ${n}`,
     approvedTail: 'l-ați aprobat.',
     aiSaidSafe: 'Și AI-ul a zis că e sigur.',
     aiSaid: (v) => `Și AI-ul a zis: ${v}.`,
     reported: (r) => `${r} l-au raportat.`,
     anon: 'Doar totaluri pe sală. Niciun nume, niciun răspuns individual.',
+    emailLabels: { from: 'De la', replyTo: 'Răspuns la', subject: 'Subiect' },
   },
 
   play: {

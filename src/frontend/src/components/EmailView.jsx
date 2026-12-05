@@ -15,22 +15,22 @@ export function SpfPill({ spf }) {
   )
 }
 
-export default function EmailView({ email, compact = false }) {
+export default function EmailView({ email, compact = false, labels = R }) {
   return (
     <div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[16px]">
-        <dt className="text-muted">{R.from}</dt>
+        <dt className="text-muted">{labels.from}</dt>
         <dd className="min-w-0">
           <span className="font-semibold">{email.from_name}</span>{' '}
           <span className="mono break-all text-muted">&lt;{email.from_address}&gt;</span>
         </dd>
         {email.reply_to && (
           <>
-            <dt className="text-muted">{R.replyTo}</dt>
+            <dt className="text-muted">{labels.replyTo}</dt>
             <dd className="mono min-w-0 break-all text-muted">{email.reply_to}</dd>
           </>
         )}
-        <dt className="text-muted">{R.subject}</dt>
+        <dt className="text-muted">{labels.subject}</dt>
         <dd className="min-w-0 font-semibold">
           {email.subject} <SpfPill spf={email.spf} />
         </dd>
