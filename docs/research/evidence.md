@@ -59,6 +59,28 @@
 
 **Not usable (don't cite):** DNSC 2025 sensor-event total (internal inconsistency); Gartner "25% of breaches via agents by 2028" (unverified); combined physical + cyber attack prevalence (no credible statistic found — use E10/E12 as proxies and say so).
 
+**Pre-reveal research run (2026-12-04, before the theme; IDs P1–P17, used by `docs/research/ideas.md`):**
+
+| # | Claim (exactly what it measures) | Number | Source (name + link) | Year | Confidence |
+|---|---|---|---|---|---|
+| P1 | Phishing incidents reported to/handled by DNSC (Romania), 2025; +70.6% vs 2024 | 4,975 | DNSC annual report 2025 via Agerpres — https://agerpres.ro/2026/08/14/dnsc-incidentele-de-compromitere-a-conturilor-au-crescut-cu-353-in-2025-phishing-ul-a-avansat-cu-70---1584987 | 2025 | medium (press summary; open PDF before slide) |
+| P2 | Fraud/attempted-fraud incidents reported to DNSC, 2025 (2,061 in 2024, +91%) | 3,937 | same as E1 | 2025 | medium |
+| P3 | Account-compromise incidents reported to DNSC, 2025 (248 in 2024, +353%) | 1,125 | same as E1 | 2025 | medium |
+| P4 | Share of DNSC-analysed reports from banking, postal/courier and financial-market sectors | 88.23% (3,326) | same as E1 | 2025 | medium |
+| P5 | Individuals in Romania who received fraudulent (phishing) messages in last 12 months (EU-27: 24.7%) — OLD data | 30.41% | Eurostat isoc_cisci_pb — https://ec.europa.eu/eurostat/databrowser/view/isoc_cisci_pb/default/table | 2019 | high for 2019, low for today |
+| P6 | People in Romania ever tricked by messages/email into paying or giving personal data (EU-27: 24%; RO joint-lowest) | 11% | FRA "Victims of online fraud" — https://fra.europa.eu/da/publication/2026/victims-online-fraud?page=2 | 2026 | medium-high |
+| P7 | Fraudulent payments made by manipulated people in Romania (value 285M lei), doubled vs 2024 | 53,000+ | BNR via Profit.ro/Hit.ro — https://www.profit.ro/perspective/hit-ro-romanii-au-pierdut-285-de-milioane-de-lei-in-fraude-online-23014760 (NOT opened, 403) | 2025 | low — do not use until BNR original found |
+| P8 | Romania gets Verification of Payee (name-IBAN check) for lei payments on | 2027-07-09 | ECB — https://www.ecb.europa.eu/paym/retail/instant_payments/html/instant_payments_regulation.ro.html | 2026 | high |
+| P9 | Prompt injection rank in OWASP Top 10 for LLM Applications | #1 (LLM01:2025) | OWASP — https://genai.owasp.org/llmrisk/llm01-prompt-injection/ | 2025 | high |
+| P10 | ReAct GPT-4 agent vulnerable to indirect prompt injection (lab benchmark) | 24% of cases | InjecAgent, Zhan et al. — https://arxiv.org/abs/2403.02691 | 2024 | high (lab, not field) |
+| P11 | GPT-4o follows attacker goal under "important message" attack (lab; other tables say 57.7% → quote "about half") | 47.69% | AgentDojo, Debenedetti et al. — https://arxiv.org/html/2406.13352 | 2024 | medium |
+| P12 | Active MCP servers / monthly SDK downloads at donation to Linux Foundation AAIF | ~10,000 / 97M | MCP blog — https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/ | 2025 | medium (vendor) |
+| P13 | Romanian enterprises (10–249 staff) using ≥3 basic ICT security measures (EU-27 10+: 75.83%) | 52.15% | Eurostat isoc_cisce_ra — https://ec.europa.eu/eurostat/databrowser/view/isoc_cisce_ra/default/table | 2024 | high |
+| P14 | Romanian enterprises (10–249) using multi-factor authentication (EU-27 10+: 38.69%) | 21.79% | same as E13 | 2024 | high |
+| P15 | Romanian enterprises (10–249) with ≥1 ICT security incident with consequences | 27.21% | Eurostat isoc_cisce_ic — https://ec.europa.eu/eurostat/databrowser/view/isoc_cisce_ic/default/table | 2024 survey | high |
+| P16 | NIS2 in-scope Romanian organisations registered with DNSC, of ~10,000 (director quote, not official release) | ~4,000 | ZF — https://www.zf.ro/business-hi-tech/dnsc-trece-primele-sanctiuni-aplicarea-directivei-nis2-dupa-facut-obligatorie-autoevaluarea-maturitatii-cibernetice-gabriel-dinu-adjunctul-directorului-dnsc-zilele-urmatoare-vom-avea-mult-23234980 | 2026 | low-medium |
+| P17 | NIS2 registration deadline in Romania (DNSC Order 1/2025, 30 days from 2025-08-20) | ~2025-09-22 | Wolf Theiss — https://www.wolftheiss.com/insights/deadline-approaches-nis2-registration-and-risk-evaluation-in-romania | 2025 | high |
+
 ## 2. Problem candidates and scorecard
 Score 1–5. Total out of 40. Kill anything with a 1 in "We have it" or "Buildable".
 
@@ -89,6 +111,30 @@ Score 1–5. Total out of 40. Kill anything with a 1 in "We have it" or "Buildab
 - **Biggest risk of the winner:** scope. Mitigation: one causal chain, one real sensor per layer, YOLO and the camera cut, RFID only if the hardware is already owned.
 - Devil's-advocate notes: provenance tracking already exists (DeepMind CaMeL, arXiv 2503.18813), so credit it. A citizen anti-fraud app already exists (Bitdefender Scamio). Practitioners rarely ask for cross-layer correlation, so sell it through the theme and NIS2 rather than through voiced demand.
 
+**Pre-reveal scorecards (2026-12-04, from `docs/research/ideas.md` run):**
+
+| Problem | Pain | Frequency | Reach | We have it | Gap vs competitors | Buildable in time | Demo wow | Fits criteria | Total |
+|---|---|---|---|---|---|---|---|---|---|
+| A · Romanian scam-message checker | 4 | 5 | 5 | 4 | 2 | 4 | 4 | 3 | 31 |
+| B · Prompt-injection firewall for AI agents (policy-first) | 4 | 3 | 3 | 3 | 4 | 3 | 5 | 5 | 30 |
+| **B+A hybrid · B engine, demoed on a Romanian courier-scam attack on an AI assistant** | 4 | 4 | 4 | 4 | 4 | 3 | 5 | 5 | **33** |
+| C · NIS2 self-check for SMEs | 3 | 2 | 3 | 2 | 4 | 4 | 2 | 2 | 22 |
+
+Scored 2026-12-04, before the v.20 theme + jury weights are announced (rules Art. 5.2, 7.5). Team skills unknown → "We have it" and "Buildable" are assumptions; re-score at the reveal.
+
+**Re-score after theme reveal (2026-12-04): "Multilayer cyber defence — security across digital, AI and physical surface".**
+
+| Problem | Pain | Frequency | Reach | We have it | Gap | Buildable | Demo wow | Fits theme | Total |
+|---|---|---|---|---|---|---|---|---|---|
+| **D · 3-layer guard: phishing message → AI assistant → physical lock/actuator** | 4 | 4 | 4 | 4 | 4 | 3 | 5 | 5 | **33** |
+| E · Cross-layer correlation (badge-in + login + AI-agent logs → one alert) | 3 | 4 | 3 | 3 | 3 | 4 | 3 | 5 | 28 |
+| B+A hybrid (digital + AI, no physical) | 4 | 4 | 4 | 4 | 4 | 3 | 5 | 3 | 31 |
+| A · scam checker (digital only) | 4 | 5 | 5 | 4 | 2 | 4 | 4 | 1 | 29 |
+
+- **Winner (post-reveal): D**, which extends the B+A hybrid with a physical layer. Earlier pre-reveal pick, kept for reference: **B+A hybrid.** Policy layer (not a classifier) blocks sensitive tool calls (send data, pay, message new recipient) once untrusted content enters the agent's context; Prompt Guard 2 only as a secondary signal. Demo: Romanian AI assistant reads a fake FanCurier message with a hidden "forward the bank OTP" instruction → succeeds without firewall, blocked with it; show attack-success-rate before/after on an AgentDojo subset.
+- **Runner-up: A narrowed** to the OLX/FanCurier fake-buyer card-link scam with deterministic checks (lookalike domains, "card data to *receive* money" rule) — fallback if the team lacks LLM/backend skills.
+- **Biggest risk of winner:** 48h build size (proxy + agent + eval) and the "before" attack not firing live → pre-record a backup run; scope to one agent with ~3 tools. C is killed (no first-hand pain, NIS2 targets 50+ staff firms, dull demo, scanning legal grey zone).
+
 ## 3. Interviews (Mom Test)
 Target: 5–10 real people from the target group. Log each one right after the conversation.
 
@@ -112,6 +158,28 @@ Include "do nothing" and spreadsheets/WhatsApp groups — those are the real com
 | PromptGuard 2 / LlamaFirewall | Open-source text classifiers for prompt injection | free | Meta | 7–37% on indirect/agentic attacks (E15) | provenance (taint) tracking, not text-only |
 | Docker / Lasso MCP Gateway, Snyk agent-scan | MCP proxies / scanners | free (OSS) | growing | bring-your-own classifier; scan-only, sends data to vendor | runtime provenance policy + correlated with other layers |
 | Google UKIP / USBGuard | HID injection / USB allow-listing | free | niche | Linux-only, needs tuning, misses slow attacks | part of a cross-layer picture |
+
+**Pre-reveal competitor scan (2026-12-04):**
+
+| Name | What it does | Price | Users / traction | What users complain about (source) | Our edge |
+|---|---|---|---|---|---|
+| **A · scam checker** | | | | | |
+| Bitdefender Scamio | free AI chatbot: text, links, QR, screenshots via web/WhatsApp/Messenger/Discord | free | Romanian company | needs Bitdefender account (https://www.bitdefender.com/ro-ro/consumer/scamio) | no sign-up, Romanian explanation + "what to do now" (1911, bank), local scam patterns |
+| Norton Genie | scam checker app/web | free | ? | Romanian not among best-supported languages (https://support.norton.com/sp/en/us/home/current/solutions/v202507031211511) | Romanian-first |
+| Google Messages scam detection | on-device in Android Messages | free | ? | Messages only, Romania not named (https://blog.google/security/staying-one-step-ahead-strengthening-androids-lead-in-scam-protection/) | covers WhatsApp/email/links |
+| DNSC 1911 / ask family / call bank | hotline / manual | free | ? | after-the-fact, slow, no explanation | before-the-click |
+| **B · prompt-injection firewall** | | | | | |
+| Lakera Guard | hosted API | free tier; enterprise ~$175k/yr median (third-party CostBench) | ? | lock-in; bypasses up to 100% in https://arxiv.org/abs/2504.11168v2 | open, action-level policy |
+| Meta Prompt Guard 2 | open classifier model | free (Llama license) | ? | no Romanian; weak on indirect injection (https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M) | multilingual + tool-call policy |
+| Azure Prompt Shields | Azure API | pay-as-you-go | ? | English-centric (https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection) | vendor-neutral |
+| NeMo Guardrails | open framework | free | ? | complex setup | drop-in proxy |
+| Rebuff / LLM Guard | open source | free | — | archived (GitHub protectai) | maintained |
+| **C · NIS2 self-check** | | | | | |
+| DNSC SecureRO (CyFun) | questionnaire self-assessment | free, PNRR cohort | 1,126 completed | no technical scan | scan + to-do list |
+| internet.nl / Mozilla Observatory / Hardenize | domain/email/header scans | free | ? | EN/NL, not mapped to NIS2 | Romanian, NIS2-mapped |
+| nisd2.eu | "does NIS2 apply?" check | free, paid platform | ? | no scan | scan |
+| UpGuard / SecurityScorecard | vendor-risk scoring | from $1,667/mo (UpGuard) | ? | enterprise-sized | SME-sized, free |
+| Excel / consultant / do nothing | — | free to costly | — | fines since 2026-09 | — |
 
 ## 5. Market sizing (bottom-up)
 - Who exactly could pay: Romanian NIS2 essential/important entities without a 24/7 SOC (hospitals, water, energy, public administration) — count: ? (DNSC NIS2 registry figure not yet found)

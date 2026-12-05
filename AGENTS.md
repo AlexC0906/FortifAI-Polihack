@@ -100,10 +100,13 @@ Plugins every teammate gets (declared in `.claude/settings.json`, installed when
 ## 7. Project specifics (filled at kickoff)
 
 - Steps this project uses (on/off, decided at kickoff, change any time):
-  kickoff on · patrocle ? · validate on · brand on · psychology on · ship on · pitch ? · audit on · post ? · sync on
+  kickoff on · patrocle on · validate on · brand on · psychology on · ship on · pitch on · audit on · post ? · sync on
 
-- Event / deadline: ?
-- Stack: ?
-- Run locally: ?
-- Test / check: ?
-- Deploy / demo URL: ?
+- Project: **VIGIL** — a crash test for AI security-triage agents (phishing-email triage on Gemini/GPT), plus a human layer (canary cases for blind approval, team-level only) and a load-aware attack scheduler. Full team brief: `docs/research/VIGIL brief pentru echipa PoliHack v21.md`.
+- Event / deadline: PoliHack v20, started 2026-12-05, ~12 h build. Theme: "Multilayer cyber defence security: digital, AI and physical surface". Judging: demo 50% · pitch 25% · validation 12.5% · market 12.5%. Feature freeze at hour 10 (then only rehearsals).
+- Stack: Python 3.11 + FastAPI + Pydantic (backend), JSON files in `data/` (or SQLite), Gemini and/or OpenAI via official SDKs, React + Vite + Tailwind (frontend), `aiosmtpd` local SMTP on port 1025 for the live email.
+- Code layout: the brief's `vigil/backend` and `vigil/frontend` live at `src/backend/` and `src/frontend/` (§2 map wins). API keys only in `.env`, never in git.
+- Run locally (planned): `uvicorn app:app --reload` in `src/backend`; `npm run dev` in `src/frontend` (port 5173); `smtp_inbox.py` listens on `0.0.0.0:1025`.
+- Test / check: `python test_5_cases.py` in `src/backend` (runs the first 5 cases through agent A). Labels are set and checked by humans, never by an LLM.
+- Deploy / demo URL: everything runs on one laptop; judges' phones reach it over the same hotspot (laptop IP) or `cloudflared tunnel --url http://localhost:5173` as plan B.
+- Demo safety rules: only fictional companies and `.test` domains, no real brands impersonated, no real malicious links, the agent takes no real actions, `load_gen.py` sends only to our local SMTP with a fixed cap, nothing per person is ever shown (room/team averages only).
