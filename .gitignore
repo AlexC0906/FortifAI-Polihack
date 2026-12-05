@@ -5,6 +5,8 @@ CLAUDE.local.md
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
 # dependencies and builds
 node_modules/
@@ -15,6 +17,17 @@ build/
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+mlruns/
+*.log
+*.tmp
+
+# demo runtime state: changes every rehearsal; jury answers stay off git.
+# cache.json and run-*.json stay committed (cached full run = plan B)
+src/backend/data/runs/play_answers.json
+src/backend/data/runs/live.json
 
 # OS / editor
 .DS_Store
