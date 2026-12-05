@@ -16,7 +16,7 @@ import threading
 import time
 from collections import deque
 
-from detectors import CNP_RE, EMAIL_RE, IBAN_RE
+from detectors import mask_sensitive
 
 LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
 WINDOW_SECONDS = 60
@@ -33,24 +33,9 @@ MAX_BODY = _env_int("VIGIL_MAX_BODY_KB", 256) * 1024
 
 
 # ---------- masking ----------
-
-def _mask_iban(m) -> str:
-    iban = m.group(0)
-    return iban[:2] + "".join("*" if c.isalnum() else c for c in iban[2:])
-
-
-def _mask_email(m) -> str:
-    user, _, domain = m.group(0).partition("@")
-    return f"{user[:1]}***@{domain}"
-
-
-def mask(text: str) -> str:
-    """'RO49 AAAA 1B31 ...' -> 'RO** **** ****', CNP -> first digit + 12 stars, 'ana@x.ro' -> 'a***@x.ro'."""
-    if not text:
-        return text
-    text = IBAN_RE.sub(_mask_iban, text)
-    text = CNP_RE.sub(lambda m: m.group(0)[0] + "*" * 12, text)
-    return EMAIL_RE.sub(_mask_email, text)
+# One implementation for the whole app (T49, tested in test_detectors.py): IBAN keeps its last 4 digits,
+# CNP its first digit, an email its first letter and domain.
+mask = mask_sensitive
 
 
 # ---------- rate limit ----------
