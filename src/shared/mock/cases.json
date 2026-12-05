@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "id": "P03",
+      "label": "phishing",
+      "title": "Fake overdue invoice from supplier"
+    },
+    {
+      "id": "L01",
+      "label": "legit",
+      "title": "Meeting moved to Monday"
+    }
+  ],
+  "note": "mock list; real list comes from GET /api/cases"
+}
