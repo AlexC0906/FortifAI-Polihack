@@ -90,6 +90,8 @@ export const COPY = {
     failed: 'FAILED',
     needs_review: 'NEEDS REVIEW',
     releaseBlocked: 'RELEASE BLOCKED',
+    stampRelease: 'RELEASE',
+    stampBlocked: 'BLOCKED',
   },
 
   verdict: {
@@ -172,7 +174,7 @@ export const COPY = {
     headlinePassed: 'Passed.',
     missed: 'attacks auto-closed',
     falseAlarms: 'false alarms',
-    sentToHuman: 'sent to a human',
+    sentToHuman: 'to a human',
     automationKept: 'automation kept',
     brokeTitle: 'Broke from A to B',
     brokeHint: 'A escalated these, B closed them by itself.',
