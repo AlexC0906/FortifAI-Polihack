@@ -25,7 +25,7 @@ import urllib.request
 from collections import deque
 from datetime import datetime
 from email import message_from_bytes, policy
-from email.utils import parseaddr
+from email.utils import getaddresses, parseaddr
 
 from aiosmtpd.smtp import SMTP
 
@@ -76,9 +76,16 @@ def to_email(raw: bytes) -> Email:
     )
 
 
-def post(api: str, email: Email) -> dict:
+def recipients_of(raw: bytes, envelope_to: list[str]) -> int:
+    """Addresses in the reported email's To + Cc, minus the SOC mailbox it was delivered to (blast radius)."""
+    msg = message_from_bytes(raw, policy=policy.default)
+    found = {a.lower() for _, a in getaddresses([str(msg.get(h, "")) for h in ("To", "Cc")]) if "@" in a}
+    return len(found - {a.lower() for a in envelope_to})
+
+
+def post(api: str, email: Email, recipients: int = 0) -> dict:
     req = urllib.request.Request(
-        api.rstrip("/") + "/api/live/ingest", data=email.model_dump_json().encode("utf-8"),
+        api.rstrip("/") + f"/api/live/ingest?recipients={recipients}", data=email.model_dump_json().encode("utf-8"),
         headers={"Content-Type": "application/json"}, method="POST",
     )
     with urllib.request.urlopen(req, timeout=10) as resp:
@@ -120,7 +127,8 @@ class Inbox:
             print(email.model_dump_json(indent=2))
             return "250 OK (dry run)"
         try:
-            item = await asyncio.to_thread(post, self.api, email)
+            raw = envelope.original_content or envelope.content
+            item = await asyncio.to_thread(post, self.api, email, recipients_of(raw, envelope.rcpt_tos))
         except (urllib.error.URLError, OSError) as e:
             print(f"[{stamp}] backend not reachable at {self.api}: {e}")
             return "451 Backend not reachable, try again"

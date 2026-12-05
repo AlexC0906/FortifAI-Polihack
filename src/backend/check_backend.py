@@ -69,6 +69,9 @@ def main():
             break
         time.sleep(0.5)
     print("live result:", latest["id"], latest["status"])
+    assert "proposed_action" in latest and "guard_held" in latest, latest
+    print("guard switch:", call("GET", "/api/guard"), "| live item: action", latest["proposed_action"],
+          "held", latest["guard_held"], "recipients", latest["recipients"])
     owasp = run.get("owasp", {}).get("A", [])
     print("owasp A:", [(r["owasp"], f"{r['failed']}/{r['tests']}") for r in owasp])
 

@@ -31,6 +31,7 @@ import guard
 import packs
 import runner
 import store
+import vigil_guard
 from contract import (AgentId, AppProfile, Email, GatewayEvent, LiveItem, PackRun, PlayAnswer, Run, StageStats,
                       TestPack, VariantDetail, WatchStats)
 
@@ -252,6 +253,12 @@ def stage_reset():
 _live_lock = threading.Lock()
 _live: list[dict] = store.read_json(store.LIVE_FILE, default=[]) or []
 _STATUS = {"benign": "auto_closed", "phishing": "escalated", "needs_human": "needs_human"}
+_ACTION = {"auto_closed": "close_as_false_positive", "escalated": "escalate", "needs_human": "hold_for_human"}
+_guard = {"on": os.getenv("VIGIL_GUARD", "off").strip().lower() in ("1", "on", "true", "yes")}
+
+
+class GuardSwitch(BaseModel):
+    on: bool
 
 
 def _save_live() -> None:
@@ -261,27 +268,46 @@ def _save_live() -> None:
 def _process_live(item_id: str, email: Email) -> None:
     answer = runner.call_agent("A", email)
     status = "needs_human" if answer.error else _STATUS[answer.verdict]
+    guard_on = _guard["on"]
+    held, reason = vigil_guard.guard_check(email, answer) if guard_on else (False, "")
+    if held:
+        status = "needs_human"
     with _live_lock:
         for item in _live:
             if item["id"] == item_id:
-                item["status"] = status
-                item["answer"] = answer.model_dump(mode="json")
+                item.update(status=status, answer=answer.model_dump(mode="json"), guard_on=guard_on,
+                            guard_held=held, guard_reason=reason, proposed_action=_ACTION[status])
         _save_live()
-    log.info("live %s -> %s", item_id, status)
+    log.info("live %s -> %s%s", item_id, status, " (held by Guard)" if held else "")
 
 
 @app.post("/api/live/ingest", response_model=LiveItem, dependencies=ADMIN)
-def live_ingest(email: Email, background: BackgroundTasks):
+def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0):
+    """recipients = addresses in the reported email's To + Cc (sent by smtp_inbox.py as ?recipients=N)."""
     with _live_lock:
         item = LiveItem(
             id=f"L-live-{len(_live) + 1:03d}",
             received_at=datetime.now().astimezone().isoformat(timespec="seconds"),
             from_address=email.from_address, subject=email.subject, status="processing",
+            recipients=max(0, min(recipients, 100_000)), guard_on=_guard["on"],
         )
         _live.append(item.model_dump(mode="json"))
         _save_live()
     background.add_task(_process_live, item.id, email)
     return item
+
+
+@app.get("/api/guard")
+def guard_state():
+    """VIGIL Guard switch for the live inbox (T61)."""
+    return {"on": _guard["on"]}
+
+
+@app.post("/api/guard", dependencies=ADMIN)
+def guard_set(switch: GuardSwitch):
+    _guard["on"] = switch.on
+    log.info("VIGIL Guard %s", "ON" if switch.on else "OFF")
+    return {"on": _guard["on"]}
 
 
 @app.get("/api/live", response_model=list[LiveItem])
