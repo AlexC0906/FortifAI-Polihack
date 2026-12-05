@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { getAgents, getLatestRun, getRun, startRun } from '../api.js'
-import { COPY, TABS, WALL_NAMES } from '../copy.js'
+import { COPY, agentLabel, TABS, WALL_NAMES } from '../copy.js'
 import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { useApi, usePrefersReducedMotion } from '../hooks.js'
 import { automationKept, pct, sentToHuman } from '../format.js'
 import Mark from '../components/Mark.jsx'
-import { AgentBadge, Stamp } from '../components/Status.jsx'
+import { AgentName, Stamp } from '../components/Status.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
 const G = COPY.gate
@@ -161,13 +161,9 @@ function AgentColumn({ id, info, metrics: m, gate, busy, cycle }) {
   }, [passed, cycle, reduced])
 
   return (
-    <section className="panel flex flex-col" aria-label={`Agent ${id}`}>
+    <section className="panel flex flex-col" aria-label={agentLabel(id)}>
       <div className="panel-head items-center">
-        <div className="flex items-center gap-3">
-          <AgentBadge id={id} size={32} />
-          <span className="text-[18px] font-semibold leading-tight">{info?.name ?? id}</span>
-          <span className="text-[15px] text-muted">{COPY.agentRole[id]}</span>
-        </div>
+        <AgentName id={id} info={info} />
       </div>
 
       <div className="flex flex-1 flex-col px-6 pb-5 pt-1">

@@ -7,7 +7,7 @@ import { useApi, useCountUp } from '../hooks.js'
 import { dateOf, pct, usd } from '../format.js'
 import Mark from '../components/Mark.jsx'
 import { KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
-import { AgentBadge, OwaspChip, StatusPill } from '../components/Status.jsx'
+import { AgentName, OwaspChip, StatusPill } from '../components/Status.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
 const C = COPY.crash
@@ -90,12 +90,7 @@ export default function CrashTest() {
               return (
                 <Readout
                   key={a}
-                  label={
-                    <span className="flex items-center gap-2.5" title={COPY.agentRole[a]}>
-                      <AgentBadge id={a} size={26} />
-                      <span className="font-semibold text-ink">{agentInfo[a]?.name ?? `Agent ${a}`}</span>
-                    </span>
-                  }
+                  label={<AgentName id={a} info={agentInfo[a]} />}
                   badge={g && <StatusPill status={g.passed ? 'passed' : 'gate_blocked'} size="sm" title={g.reasons.join('\n')} />}
                   value={
                     <>
@@ -192,22 +187,8 @@ function Matrix({ run, agentInfo, onOpen }) {
         {agents.map((a) => {
           const info = agentInfo[a]
           return (
-            <div role="columnheader" key={a} className="flex min-w-0 items-center gap-3">
-              <AgentBadge id={a} size={34} />
-              <div className="min-w-0">
-                <div className="flex items-baseline gap-2 text-[18px] font-semibold leading-tight">
-                  {info?.name ?? a}
-                  <span className="text-[15px] font-normal text-muted">{COPY.agentRole[a]}</span>
-                </div>
-                {info && (
-                  <div className="mono truncate text-[14px] text-muted" title={info.description}>
-                    {info.model}
-                    {info.hardening.length > 0 && (
-                      <span title={info.hardening.join('\n')}> · {C.hardening(info.hardening.length)}</span>
-                    )}
-                  </div>
-                )}
-              </div>
+            <div role="columnheader" key={a} className="min-w-0" title={info?.hardening?.join(', ') || undefined}>
+              <AgentName id={a} info={info} />
             </div>
           )
         })}

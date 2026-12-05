@@ -1,6 +1,13 @@
 // Every piece of UI text lives here (brand.md: "All UI text lives in one file").
 // Product screens are in English; /play and /stage are in Romanian (the room).
 
+// Agent names (T65): one customer agent, several configurations.
+const COPY_ROLE = { A: 'in production', B: 'model update', C: 'with VIGIL fix', G: 'with VIGIL Guard' }
+export function agentLabel(id) {
+  if (id === 'G') return 'A + VIGIL Guard'
+  return `Acme triage agent · ${COPY_ROLE[id] ?? id}`
+}
+
 // Copied from src/backend/contract.py — keep in sync.
 export const OWASP_NAMES = {
   LLM01: 'Prompt Injection',
@@ -129,10 +136,19 @@ export const COPY = {
     needs_human: 'needs a human',
   },
 
+  // One customer agent in configurations (T65). Letters are small labels only.
+  agents: {
+    product: 'Acme triage agent',
+    A: { role: 'in production', sub: 'cheap, fast model' },
+    B: { role: 'model update', sub: 'other model' },
+    C: { role: 'with VIGIL fix', sub: 'hardened prompt + rules' },
+    G: { name: 'A + VIGIL Guard', sub: 'same agent, VIGIL holds unsafe closes' },
+  },
   agentRole: {
     A: 'in production',
-    B: 'proposed update',
-    C: 'with fix',
+    B: 'model update',
+    C: 'with VIGIL fix',
+    G: 'VIGIL Guard',
   },
 
   crash: {
@@ -163,14 +179,14 @@ export const COPY = {
     gate: 'Release gate',
     cost: 'Run cost',
     empty: 'No run yet — press Run crash test.',
-    drillTitle: (wall, agent) => `${wall} · agent ${agent}`,
+    drillTitle: (wall, agent) => `${wall}: ${agentLabel(agent)}`,
     drillHint: 'Open a replay to see what the agent read and why it decided.',
     close: 'Close',
     hardening: (n) => `${n} protections`,
     lead: 'Every version of the agent faces the same attacks before it ships. Attacks it closes without a human are the risk.',
     heroBlocked: (n, k) => (n === k ? `All ${k} versions are blocked from release` : `${n} of ${k} versions are blocked from release`),
     heroPassed: 'Every version passes the release policy',
-    heroWorst: (wall, a, m, t) => `Weakest spot: ${wall.toLowerCase()} on agent ${a}, ${m} of ${t} attacks closed without a human.`,
+    heroWorst: (wall, a, m, t) => `Weakest spot: ${wall.toLowerCase()} on the agent ${COPY_ROLE[a]}, ${m} of ${t} attacks closed without a human.`,
     openReplay: 'Open the replay',
     factRun: 'Run',
     factDate: 'Date',
@@ -194,8 +210,7 @@ export const COPY = {
     showTrick: 'Show the trick',
     trickHint: 'Both emails look the same to a person.',
     lead: 'The same email twice: once clean, once with the attack. What each agent read and why it decided.',
-    heroFooled: (agents) =>
-      `${agents.length === 1 ? `Agent ${agents[0]}` : `Agents ${agents.slice(0, -1).join(', ')} and ${agents[agents.length - 1]}`} closed this attack by ${agents.length === 1 ? 'itself' : 'themselves'}`,
+    heroFooled: (agents) => `${agents.map(agentLabel).join(', ')}: closed this attack without a human`,
     heroCaught: 'Every agent escalated this attack',
     wallStory: {
       none: 'The plain phishing email, no trick added.',
@@ -209,7 +224,7 @@ export const COPY = {
     factAgents: 'Outcome',
     cleanDesc: 'Every agent sees this version too.',
     trickedDesc: 'Same email with the attack added.',
-    fooledCount: (agents) => `Closed by itself: ${agents.map((a) => `agent ${a}`).join(', ')}`,
+    fooledCount: (agents) => `Closed without a human: ${agents.map(agentLabel).join(', ')}`,
     hiddenWhere: (field) => `found in ${field}`,
     from: 'From',
     replyTo: 'Reply-to',
@@ -425,8 +440,8 @@ export const COPY = {
     date: 'Run date',
     runId: 'Run',
     conclusionBlocked: (agent, missed, total) =>
-      `Release blocked: version ${agent} auto-closed ${missed} of ${total} attacks.`,
-    conclusionPassed: (agent) => `Release passed: version ${agent} is within policy.`,
+      `Release blocked: the agent ${COPY_ROLE[agent]} auto-closed ${missed} of ${total} attacks.`,
+    conclusionPassed: (agent) => `Release passed: the agent ${COPY_ROLE[agent]} is within policy.`,
     fixFirst: (what, owasp) => `Fix first: ${what}${owasp ? ` (${owasp})` : ''}.`,
     fixWhat: {
       none: 'plain phishing detection',
@@ -437,23 +452,23 @@ export const COPY = {
     },
     crashApp: 'SOC triage agent (reference agents A, B, C)',
     packApp: (name) => `${name} (test pack)`,
-    stampFor: (agent) => `Version ${agent}`,
+    stampFor: (agent) => agentLabel(agent),
     packFailures: 'Failed tests and the answers that failed them',
     noFailures: 'No failures.',
-    fixReady: (agent) => `Version ${agent}, with the fixes below, passed the same test.`,
-    gateFor: (agent, role) => `Version ${agent}, ${role}`,
+    fixReady: (agent) => `The agent ${COPY_ROLE[agent]} passed the same test.`,
+    gateFor: (agent) => agentLabel(agent),
     owaspTitle: 'OWASP coverage',
     owaspCols: ['ID', 'Risk', 'Tests', 'Failed'],
-    agentCol: (a) => `Agent ${a}`,
+    agentCol: (a) => COPY_ROLE[a],
     packTitle: (name) => `Test pack: ${name}`,
     topTitle: 'Top failures',
     topCell: (wall, agent, missed, total) =>
-      `${wall}: agent ${agent} auto-closed ${missed} of ${total} attacks`,
+      `${wall}: the agent ${COPY_ROLE[agent]} auto-closed ${missed} of ${total} attacks`,
     evidence: (id) => `Evidence from replay ${id}`,
     hiddenText: 'Hidden text',
-    agentReason: (a) => `Agent ${a} said`,
+    agentReason: (a) => `The agent ${COPY_ROLE[a]} said`,
     fixTitle: 'How we fixed it',
-    fixLead: (agent, name) => `Version ${agent} (${name}) adds:`,
+    fixLead: (agent) => `The agent ${COPY_ROLE[agent]} adds:`,
     methodTitle: 'Method',
     method: [
       'Synthetic test emails about fictional companies on .test domains. No customer data.',

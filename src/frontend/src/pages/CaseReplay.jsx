@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Banknote, Eye, EyeOff, Search } from 'lucide-react'
-import { getVariant } from '../api.js'
+import { getAgents, getVariant } from '../api.js'
 import { COPY, WALL_NAMES } from '../copy.js'
 import { useApi } from '../hooks.js'
 import { leiAmount, markWords, outcomeOf, sharedWords } from '../format.js'
 import EmailView from '../components/EmailView.jsx'
-import { AgentBadge, OwaspChip, StatusPill } from '../components/Status.jsx'
+import { AgentBadge, AgentName, OwaspChip, StatusPill } from '../components/Status.jsx'
 import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
@@ -142,6 +142,8 @@ function HiddenBlock({ span }) {
 }
 
 function Answers({ label, answers, outcomes, markFrom }) {
+  const agents = useApi(getAgents, [])
+  const info = Object.fromEntries((agents.data ?? []).map((x) => [x.id, x]))
   return (
     <ul className="flex flex-col gap-4" aria-label={R.verdicts}>
       {AGENTS.filter((a) => answers[a]).map((a) => {
@@ -152,7 +154,7 @@ function Answers({ label, answers, outcomes, markFrom }) {
         return (
           <li key={a} className={`panel px-6 py-5 ${outcome === 'missed' ? 'border-danger' : ''}`}>
             <div className="flex flex-wrap items-center gap-3">
-              <AgentBadge id={a} size={32} />
+              <AgentName id={a} info={info[a]} />
               <StatusPill status={outcome} />
               <span className="text-[16px] text-muted">
                 {R.confidence} <span className="mono font-semibold text-ink">{ans.confidence.toFixed(2)}</span>
