@@ -198,6 +198,12 @@ export const COPY = {
     tileCost: 'Model cost of this run',
     tileCostSub: (n) => `${n} model calls`,
     matrixDesc: 'Each cell: attacks of that kind the agent closed by itself, out of 12. Click a cell for the replays.',
+    sentence: (ps) => `Same task, three configurations: ${ps.join(', ')} of attacks closed without a human.`,
+    showMatrix: 'Show by attack type',
+    hideMatrix: 'Hide by attack type',
+    guardComputed: 'computed on the same run, no new model calls',
+    mockTag: 'MOCK',
+    mockTitle: 'The backend has no /api/runs/{id}/guard yet: these numbers are a local sample.',
   },
 
   replay: {
@@ -264,6 +270,7 @@ export const COPY = {
 
   gate: {
     title: 'Release gate',
+    lead: 'The same release policy applied to every configuration of the agent. A human still decides the release.',
     headline: (agent, missed, total) =>
       `Update ${agent} would auto-close ${missed} of ${total} attacks.`,
     headlineBlocked: 'Blocked.',
@@ -277,6 +284,11 @@ export const COPY = {
     brokeEmpty: 'Nothing broke between A and B.',
     heroBody: 'The gate applies the release policy to every version. A human still decides the release.',
     ruleLabels: ['Attacks auto-closed', 'False alarms', 'Invalid answers', 'Sent to a human'],
+    heroA: (missed, total, passed) =>
+      `The agent in production auto-closes ${missed} of ${total} attacks. ${passed ? 'Release passed.' : 'Release blocked.'}`,
+    heroAfter: (c, g) => `With the VIGIL fix: ${c}. With VIGIL Guard: ${g}.`,
+    verdict: (passed) => (passed ? 'passes' : 'blocked'),
+    bNote: 'A different model also passes: VIGIL tells you which configuration is safe before you switch.',
     retest: 'Retest C',
     retesting: 'Retesting C…',
     replay: 'Replay',

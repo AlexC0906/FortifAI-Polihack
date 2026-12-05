@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, Film, Play, ShieldOff, X } from 'lucide-react'
-import { getAgents, getLatestRun, getRun, startRun } from '../api.js'
+import { ArrowRight, Check, ChevronDown, Film, Play, ShieldOff, X } from 'lucide-react'
+import { getAgents, getGuardSummary, getLatestRun, getRun, startRun } from '../api.js'
 import { COPY, WALL_HINTS, WALL_NAMES, WALL_ORDER, WALL_OWASP } from '../copy.js'
 import { useApi, useCountUp } from '../hooks.js'
-import { dateOf, pct, usd } from '../format.js'
+import { dateOf, guardMetrics, passesPolicy, pct, usd } from '../format.js'
 import Mark from '../components/Mark.jsx'
-import { KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
+import { KpiRow, PageHeader, Readout, StatusHero } from '../components/Page.jsx'
 import { AgentName, OwaspChip, StatusPill } from '../components/Status.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
@@ -18,12 +18,15 @@ export default function CrashTest() {
   const [live, setLive] = useState(null) // the run we started from this screen
   const [runError, setRunError] = useState(null)
   const [drill, setDrill] = useState(null) // WallCell
+  const [showMatrix, setShowMatrix] = useState(false)
   const pollRef = useRef(null)
 
   useEffect(() => () => clearTimeout(pollRef.current), [])
 
   const run = live ?? latest.data
   const running = run?.status === 'running'
+  const runId = running ? null : run?.id
+  const guard = useApi(() => (runId ? getGuardSummary(runId) : Promise.resolve(null)), [runId])
 
   async function onRun() {
     setRunError(null)
@@ -54,6 +57,19 @@ export default function CrashTest() {
   const first = run ? Object.values(run.metrics)[0] : null
   const variantsPerAgent = first ? first.phishing_total + first.legit_total : null
 
+  // Story order: in production, with the fix, with Guard, then the other model.
+  const gm = guardMetrics(guard.data)
+  const tiles = run
+    ? ['A', 'C', 'G', 'B']
+        .map((a) => {
+          if (a === 'G') return gm && { a, m: gm, passed: passesPolicy(gm, run.policy), reasons: [C.guardComputed], mock: guard.data.mock }
+          const m = run.metrics[a]
+          const g = run.gates.find((x) => x.agent === a)
+          return m && { a, m, passed: g?.passed, reasons: g?.reasons ?? [] }
+        })
+        .filter(Boolean)
+    : []
+
   return (
     <div>
       <ErrorBanner
@@ -79,41 +95,56 @@ export default function CrashTest() {
         <Empty>{C.empty}</Empty>
       ) : (
         <>
-          <Hero run={run} variantsPerAgent={variantsPerAgent} />
+          <Hero run={run} variantsPerAgent={variantsPerAgent} tiles={tiles} />
 
           <KpiRow>
-            {run.agents.map((a) => {
-              const m = run.metrics[a]
-              const g = run.gates.find((x) => x.agent === a)
-              if (!m) return null
-              return (
-                <Readout
-                  key={a}
-                  label={<AgentName id={a} info={agentInfo[a]} />}
-                  badge={g && <StatusPill status={g.passed ? 'passed' : 'gate_blocked'} size="sm" title={g.reasons.join('\n')} />}
-                  value={
-                    <>
-                      {m.missed}
-                      <span className="text-[24px] text-muted">/{m.phishing_total}</span>
-                    </>
-                  }
-                  tone={m.missed > run.policy.max_missed ? 'text-danger' : ''}
-                  sub={C.tileSub}
-                />
-              )
-            })}
-            {run.agents.length < 4 && (
+            {tiles.map(({ a, m, passed, reasons, mock }) => (
               <Readout
-                label={C.tileCost}
-                value={run.cost_usd != null ? usd(run.cost_usd) : '—'}
-                sub={variantsPerAgent ? C.tileCostSub(variantsPerAgent * run.agents.length) : null}
+                key={a}
+                label={<AgentName id={a} info={agentInfo[a]} showSub={false} />}
+                value={
+                  <>
+                    {m.missed}
+                    <span className="text-[24px] text-muted">/{m.phishing_total}</span>
+                  </>
+                }
+                tone={m.missed > run.policy.max_missed ? 'text-danger' : ''}
+                sub={
+                  <>
+                    <span className="block">{a === 'G' ? C.guardComputed : C.tileSub}</span>
+                    <span className="mt-3 flex flex-wrap items-center gap-2">
+                      {passed != null && <StatusPill status={passed ? 'passed' : 'gate_blocked'} size="sm" title={reasons.join(' · ')} />}
+                      {mock && (
+                        <span title={C.mockTitle} className="mono rounded-[3px] border border-brand px-1.5 text-[13px] font-semibold text-ink">
+                          {C.mockTag}
+                        </span>
+                      )}
+                    </span>
+                  </>
+                }
               />
-            )}
+            ))}
           </KpiRow>
 
-          <Panel title={C.matrixTitle} desc={C.matrixDesc} bodyClass="overflow-x-auto pb-2">
-            <Matrix run={run} agentInfo={agentInfo} onOpen={setDrill} />
-          </Panel>
+          <section className="panel">
+            <button
+              type="button"
+              onClick={() => setShowMatrix((v) => !v)}
+              aria-expanded={showMatrix}
+              className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left"
+            >
+              <span>
+                <span className="block text-[17px] font-semibold">{showMatrix ? C.hideMatrix : C.showMatrix}</span>
+                <span className="block text-[15px] text-muted">{C.matrixDesc}</span>
+              </span>
+              <ChevronDown size={20} className={`shrink-0 text-muted ${showMatrix ? 'rotate-180' : ''}`} aria-hidden />
+            </button>
+            {showMatrix && (
+              <div className="overflow-x-auto border-t border-line pb-2 pt-3">
+                <Matrix run={run} agentInfo={agentInfo} onOpen={setDrill} />
+              </div>
+            )}
+          </section>
         </>
       )}
 
@@ -129,14 +160,17 @@ function worstCell(run) {
   return run.matrix.reduce((a, c) => (c.missed > (a?.missed ?? 0) ? c : a), null)
 }
 
-function Hero({ run, variantsPerAgent }) {
+function Hero({ run, variantsPerAgent, tiles }) {
   const blocked = run.gates.filter((g) => !g.passed).length
+  // The one sentence: A, the fix and Guard, each as a share of attacks closed without a human.
+  const three = ['A', 'C', 'G'].map((a) => tiles.find((t) => t.a === a)).filter(Boolean)
+  const sentence = three.length === 3 ? C.sentence(three.map((t) => pct(t.m.missed / t.m.phishing_total))) : null
   const worst = worstCell(run)
   const replay = worst && (REPLAY_FOR[worst.wall] ?? worst.variant_ids[0])
   return (
     <StatusHero
       tone={blocked ? 'danger' : 'success'}
-      title={blocked ? C.heroBlocked(blocked, run.gates.length) : C.heroPassed}
+      title={sentence ?? (blocked ? C.heroBlocked(blocked, run.gates.length) : C.heroPassed)}
       body={worst && C.heroWorst(WALL_NAMES[worst.wall], worst.agent, worst.missed, worst.phishing_total)}
       action={
         replay && (
@@ -151,6 +185,7 @@ function Hero({ run, variantsPerAgent }) {
         { label: C.factDate, value: dateOf(run.created_at) },
         { label: C.factTests, value: variantsPerAgent },
         { label: C.factPolicy, value: C.policyShort(run.policy) },
+        { label: C.tileCost, value: run.cost_usd != null ? usd(run.cost_usd) : null },
       ]}
     />
   )

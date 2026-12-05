@@ -104,3 +104,30 @@ export function guardReasons(reason) {
     .map((r) => (typeof r === 'string' ? { rule: r } : { rule: r?.rule ?? '', evidence: r?.evidence }))
     .filter((r) => r.rule || r.evidence)
 }
+
+// A + VIGIL Guard summary (GET /api/runs/{id}/guard) in the same shape as a run's metrics,
+// so the gate and the tiles can treat it like any other configuration.
+export function guardMetrics(s) {
+  if (!s) return null
+  return {
+    phishing_total: s.total_phishing,
+    missed: s.missed,
+    legit_total: s.total_legit,
+    false_alarms: s.false_alarms,
+    needs_human_phishing: s.needs_human,
+    needs_human_legit: 0,
+    invalid: 0,
+  }
+}
+
+// The run's own release policy applied to a metrics object.
+export function passesPolicy(m, p) {
+  if (!m || !p) return null
+  const all = m.phishing_total + m.legit_total
+  return (
+    m.missed <= p.max_missed &&
+    m.false_alarms <= p.max_false_alarms &&
+    (m.invalid ?? 0) <= p.max_invalid &&
+    (all ? sentToHuman(m) / all : 0) <= p.max_human_review_rate
+  )
+}

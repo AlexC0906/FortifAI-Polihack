@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, RotateCcw } from 'lucide-react'
-import { getAgents, getLatestRun, getRun, startRun } from '../api.js'
+import { getAgents, getGuardSummary, getLatestRun, getRun, startRun } from '../api.js'
 import { COPY, agentLabel, WALL_NAMES } from '../copy.js'
 import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { useApi, usePrefersReducedMotion } from '../hooks.js'
-import { automationKept, pct, sentToHuman } from '../format.js'
+import { automationKept, guardMetrics, passesPolicy, pct, sentToHuman } from '../format.js'
 import Mark from '../components/Mark.jsx'
 import { AgentName, Stamp } from '../components/Status.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
@@ -37,6 +37,7 @@ export default function Gate() {
   }, [latest.data, run])
   useEffect(() => () => clearTimeout(pollRef.current), [])
 
+  const guard = useApi(() => (run ? getGuardSummary(run.id) : Promise.resolve(null)), [run?.id])
   const info = useMemo(() => Object.fromEntries((agents.data ?? []).map((a) => [a.id, a])), [agents.data])
 
   async function retestC() {
@@ -77,19 +78,25 @@ export default function Gate() {
       </>
     )
 
-  const order = ['A', 'B', 'C'].filter((a) => run.metrics[a])
-  const gateOf = (a) => run.gates.find((g) => g.agent === a)
-  const candidate = order.includes('B') ? 'B' : order[order.length - 1]
-  const cm = run.metrics[candidate]
-  const cg = gateOf(candidate)
+  // Story order: the agent in production, the fix, the guard, then the other model.
+  const gm = guardMetrics(guard.data)
+  const metricsOf = (a) => (a === 'G' ? gm : run.metrics[a])
+  const gateOf = (a) =>
+    a === 'G'
+      ? gm && { agent: 'G', passed: passesPolicy(gm, run.policy), reasons: [COPY.crash.guardComputed] }
+      : run.gates.find((g) => g.agent === a)
+  const order = ['A', 'C', 'G', 'B'].filter((a) => metricsOf(a))
+  const am = run.metrics.A
+  const ag = gateOf('A')
+  const verdictOf = (a) => (gateOf(a) ? G.verdict(gateOf(a).passed) : null)
 
   return (
     <div>
       <ErrorBanner error={retestError ?? latest.error} hasData onRetry={latest.reload} />
 
       <PageHeader
-        title={COPY.crash.title}
-        lead={COPY.crash.lead}
+        title={G.title}
+        lead={G.lead}
         actions={
           order.includes('C') && (
             <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={retestC} disabled={retesting}>
@@ -98,14 +105,13 @@ export default function Gate() {
             </button>
           )
         }
-       
       />
 
-      {cm && cg && (
+      {am && ag && (
         <StatusHero
-          tone={cg.passed ? 'success' : 'danger'}
-          title={`${G.headline(candidate, cm.missed, cm.phishing_total)} ${cg.passed ? G.headlinePassed : G.headlineBlocked}`}
-          body={G.heroBody}
+          tone={ag.passed ? 'success' : 'danger'}
+          title={G.heroA(am.missed, am.phishing_total, ag.passed)}
+          body={verdictOf('C') && verdictOf('G') ? G.heroAfter(verdictOf('C'), verdictOf('G')) : G.heroBody}
           facts={[
             `≤ ${run.policy.max_missed}`,
             `≤ ${run.policy.max_false_alarms}`,
@@ -115,18 +121,19 @@ export default function Gate() {
         />
       )}
 
-      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)_24px_minmax(0,1fr)]">
-        {order.map((a, i) => (
-          <FragmentWithArrow key={a} last={i === order.length - 1}>
-            <AgentColumn
-              id={a}
-              info={info[a]}
-              metrics={run.metrics[a]}
-              gate={gateOf(a)}
-              busy={a === 'C' && retesting}
-              cycle={a === 'C' ? cycle : 0}
-            />
-          </FragmentWithArrow>
+      <div className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {order.map((a) => (
+          <AgentColumn
+            key={a}
+            id={a}
+            info={info[a]}
+            metrics={metricsOf(a)}
+            gate={gateOf(a)}
+            busy={a === 'C' && retesting}
+            cycle={a === 'C' ? cycle : 0}
+            mock={a === 'G' && guard.data?.mock}
+            note={a === 'B' && gateOf('B')?.passed ? G.bNote : null}
+          />
         ))}
       </div>
 
@@ -135,20 +142,7 @@ export default function Gate() {
   )
 }
 
-function FragmentWithArrow({ children, last }) {
-  return (
-    <>
-      {children}
-      {!last && (
-        <div className="hidden items-center justify-center lg:flex" aria-hidden>
-          <ArrowRight size={24} strokeWidth={1.75} className="text-muted" />
-        </div>
-      )}
-    </>
-  )
-}
-
-function AgentColumn({ id, info, metrics: m, gate, busy, cycle }) {
+function AgentColumn({ id, info, metrics: m, gate, busy, cycle, mock, note }) {
   const reduced = usePrefersReducedMotion()
   const passed = gate?.passed && !busy
   // The arm starts down and lifts once on screen (peak-end: C's barrier rises).
@@ -164,6 +158,11 @@ function AgentColumn({ id, info, metrics: m, gate, busy, cycle }) {
     <section className="panel flex flex-col" aria-label={agentLabel(id)}>
       <div className="panel-head items-center">
         <AgentName id={id} info={info} />
+        {mock && (
+          <span title={COPY.crash.mockTitle} className="mono shrink-0 rounded-[3px] border border-brand px-1.5 text-[13px] font-semibold">
+            {COPY.crash.mockTag}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col px-6 pb-5 pt-1">
@@ -185,21 +184,22 @@ function AgentColumn({ id, info, metrics: m, gate, busy, cycle }) {
         <div className="relative z-10 -mt-2 flex h-[100px] items-center justify-center">
           {busy ? null : gate?.passed ? (
             lifted && (
-              <Stamp kind="success" className="text-[46px]" style={{ fontStretch: '112%' }}>
+              <Stamp kind="success" className="text-[38px]" style={{ fontStretch: '100%' }}>
                 {COPY.status.passed}
               </Stamp>
             )
           ) : (
             gate && (
               <Stamp className="text-center" style={{ fontStretch: '100%' }}>
-                <span className="block text-[20px]">{COPY.status.stampRelease}</span>
-                <span className="block text-[48px]">{COPY.status.stampBlocked}</span>
+                <span className="block text-[17px]">{COPY.status.stampRelease}</span>
+                <span className="block text-[38px]">{COPY.status.stampBlocked}</span>
               </Stamp>
             )
           )}
         </div>
 
-        {gate && <p className="mt-auto pt-2 text-[15px] leading-snug text-muted">{gate.reasons.join(' ')}</p>}
+        {gate && <p className="mt-auto pt-2 text-[15px] leading-snug text-muted">{gate.reasons.join(' · ')}</p>}
+        {note && <p className="pt-2 text-[16px] font-semibold leading-snug">{note}</p>}
       </div>
     </section>
   )
