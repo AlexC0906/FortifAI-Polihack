@@ -1,58 +1,30 @@
-# Pitch story — Polihack
+﻿# LowCortisol — scheletul pitch-ului VIGIL
 
-> Built by the `pitch` skill. Every number here must point to an `E#` row in `docs/research/evidence.md`.
+Versiune de lucru pentru echipă. VIGIL este numele provizoriu. Ținta de repetiție este 4:45 din cele 5 minute de pitch. Demo-ul tehnic are un slot separat de 5 minute, inclusiv întrebările.
 
-## The room
-- Event / audience: ? · Time limit: ? min · Live demo allowed: ?
-- Rubric → where the pitch scores each criterion:
+## Firul prezentării
 
-| Criterion | Weight | Moment in the pitch |
+| Timp | Slide | Ce spune prezentatorul și ce apare pe ecran |
 |---|---|---|
-| ? | ? | ? |
+| 0:00–0:25 | Cine testează AI-ul care ne apără? | „Când un agent de triaj închide greșit un email de phishing, cazul poate dispărea din coada analistului.” Un singur email și verdictul lui. Numele membrilor apar pe slide-ul echipei. |
+| 0:25–1:00 | Ce am aflat din teren | Un mentor a descris un flux în care oamenii investighează alertele critice, iar clasificatoarele preiau alerte de prioritate medie și mică. Întrebarea noastră a fost ce se întâmplă cu acele decizii după o actualizare. Pentru numele companiei și volumul alertelor, confirmați acordul de citare. |
+| 1:00–1:30 | Un crash-test înainte de lansare | Arătăm aceeași aplicație în trei momente. Test măsoară deciziile pe cazuri sintetice cu răspuns cunoscut. Gate compară rezultatele cu politica de lansare. Watch urmărește ce se întâmplă în fluxul integrat. Un cadru static din animație trebuie să susțină analogia și în PDF. |
+| 1:30–2:10 | Un verdict pe care îl poți verifica | Arătăm un email sintetic, eticheta umană și răspunsul agentului A. Pe cazul documentat în V96, agentul a răspuns benign în 5 din 5 rulări prin parserul SMTP. Pentru comparația A/B/C folosim captura și motivul gate-ului din aceeași rulare oficială. |
+| 2:10–2:40 | Ce se întâmplă când lipsesc dovezile? | Folosim un exemplu de trimitere la analist și explicăm costul în timp uman. Evaluarea standard folosește date sintetice și acces limitat. În notele pentru întrebări intră modelul STRIDE, accesul necesar pentru Watch și remedierea documentată în analiza de securitate. |
+| 2:40–3:10 | Cine ar folosi asta primul? | Segment propus pentru prima discuție comercială: echipe SOC/MDR care schimbă configurația agentului de triaj. Cum răspund astăzi la întrebarea „putem lansa?” Comparația cu Microsoft Foundry și Promptfoo se limitează la funcțiile documentate. |
+| 3:10–3:40 | Cum ajungem la primul pilot? | Cerem mentorilor o introducere către responsabilul SOC/MDR. Propunem să evaluăm două configurații ale unui agent pe un endpoint de test. Un raport și o discuție despre decizia de lansare încheie pilotul. Acesta este canalul propus. |
+| 3:40–4:05 | Pentru ce ar plăti clientul? | O evaluare inițială plătită, urmată de retestare la fiecare schimbare de configurație. Aceleași cazuri și aceeași politică se pot refolosi. Echipa confirmă prețul propus înainte de deck freeze. |
+| 4:05–4:35 | Echipa și pasul următor | Fotografie, nume confirmate, roluri. Ask propus: un partener care ne oferă un endpoint de test și un analist pentru interpretarea rezultatelor pilotului. De aprobat cu echipa. |
+| 4:35–4:45 | Cine testează AI-ul care ne apără? | Logo, URL și QR verificate. Lăsăm ecranul proiectat pentru întrebări. |
 
-## The one sentence
-?
+## Dovezi pentru prezentator
 
-## Rule of three — the 3 things they must remember
-1. ?
-2. ?
-3. ?
+- [Interviul și măsurătorile V95–V96](../research/evidence.md). Validarea problemei vine din interviu. Rezultatul V96 descrie un singur model și un caz sintetic.
+- [Politica de release](../../src/backend/contract.py) și implementarea metrics.py de pe ramura feat/T27-backend. O eroare de model se numără la invalid. Politica implicită blochează lansarea la primul răspuns invalid. Un mesaj legitim trimis la om intră în încărcarea analistului. Un mesaj legitim clasificat phishing intră la alarme false. Cauza erorilor lui B și verdictul final se verifică în raportul salvat.
+- Setul de 84 de variante, pachetul SOC repetat și evaluarea Lia au numitori diferiți. Pentru cifra publică se consemnează modelul, versiunea, ID-ul rulării și numărul rezultatelor invalide sau în așteptarea verificării. Totalul pentru C din pachetul SOC așteaptă reconcilierea cu JSON-ul brut.
+- [Cele 100 de scenarii suplimentare](../research/test-scenarios.md) reprezintă un set pregătit pentru evaluare. Etichetele așteaptă confirmarea a două persoane. Prezentarea lor ca rezultate măsurate ar cere și o rulare documentată.
+- [Planul comercial și sursele despre concurență](business.md). Prețurile, canalul de vânzări și ask-ul sunt propuneri. [Principii de securitate și răspunsuri pentru Q&A](../tasks/security-by-design.md).
 
-## Story spine
-- Hero (the user, a real person type): ?
-- Villain (the problem / status quo): ?
-- What is (today): ?
-- What could be (with us): ?
-- Holy-smokes moment: ?
-- Call to action / the ask: ?
+## Repetiție și predare
 
-## Slide-by-slide (headline ≤ 6 words, one idea each)
-| # | Time | Headline | Visual | What I say (key line) | Evidence |
-|---|---|---|---|---|---|
-| 1 | 0:00 | ? | ? | ? | |
-
-Deck file/link: ?
-
-## Script (word-for-word first, then cut to cue words)
-?
-
-## Demo plan
-- Driver: ? · Speaker: ?
-- Click path (exact steps): ?
-- Seeded data: ? · Offline fallback: ? · Backup video: `docs/pitch/YYYY-MM-DD-backup-demo.mp4`
-
-## Q&A prep (answer in ≤ 20 seconds)
-| Question | Answer | Evidence |
-|---|---|---|
-| Who are your competitors? | ? | |
-| How do you make money? | ? | |
-| What is real and what is mocked? | ? | |
-
-## Scorecard (0–10, see the pitch skill)
-| Version | Clarity | Hook | Villain | Proof | Demo | Why us | Business | Rubric | Design | Delivery | Memorable | Truth |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| v0 | | | | | | | | | | | | |
-
-## Rehearsal log
-| Date | Run time | What broke | Fix |
-|---|---|---|---|
+Păstrăm PowerPoint-ul editabil și exportăm PDF pentru scenă. Verificăm ordinea slide-urilor, lizibilitatea capturilor și QR-ul pe proiector. Testăm clickerul sau stabilim cu un coleg cuvântul la care avansează fiecare slide. Un coleg filmează repetiția. Prezentatorul privește publicul, ține microfonul la distanță constantă și lasă o pauză după rezultat. Repetăm separat demo-ul și înregistrăm parcursul verificat pentru backup.
