@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
-import { Eye, RotateCcw, ShieldAlert, ShieldCheck, TriangleAlert, UserRound } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, Eye, RotateCcw, ShieldAlert, ShieldCheck, TriangleAlert, UserRound } from 'lucide-react'
+import Mark from '../components/Mark.jsx'
+import { MockBadge } from '../components/Shell.jsx'
 import { getPlayEmails, getStage, resetStage, revealStage } from '../api.js'
 import { COPY } from '../copy.js'
 import { useApi } from '../hooks.js'
@@ -33,16 +36,31 @@ export default function Stage() {
     }
   }
 
-  if (stage.loading && !st) return <Skeleton rows={2} />
-
   return (
-    <div lang="ro" className="relative min-h-[calc(100dvh-120px)]">
+    <div lang="ro" className="relative mx-auto flex min-h-[100dvh] max-w-[1344px] flex-col px-4 pb-8 sm:px-8">
+      {/* Room mode: no console chrome, only the brand and a way back */}
+      <header className="flex h-16 items-center justify-between gap-4 border-b border-line">
+        <span className="flex items-center gap-3">
+          <Mark size={30} />
+          <span className="display text-[19px]">{COPY.app.name}</span>
+          <span className="ml-2 border-l border-line pl-4 text-[18px] text-muted">{S.title}</span>
+        </span>
+        <span className="flex items-center gap-3">
+          <MockBadge />
+          <Link to="/test" className="btn btn-quiet h-9 min-h-0 px-3 text-[15px]">
+            <ArrowLeft size={16} aria-hidden />
+            {COPY.app.exitRoom}
+          </Link>
+        </span>
+      </header>
+      <div className="pt-8">
       <ErrorBanner error={stage.error} hasData={!!st} onRetry={stage.reload} />
+      {stage.loading && !st && <Skeleton rows={2} />}
 
       {st && !st.revealed && (
         <div className="grid items-center gap-12 pt-4 lg:grid-cols-[auto_1fr]">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-full max-w-[408px] rounded-[6px] bg-white p-6">
+            <div className="w-full max-w-[408px] rounded-[4px] bg-white p-6">
               <QRCodeSVG
                 value={playUrl}
                 size={360}
@@ -62,8 +80,7 @@ export default function Stage() {
           </div>
 
           <div>
-            <p className="text-[24px] text-muted">{S.title}</p>
-            <h1 className="heading mt-1 text-[56px]">{S.scan}</h1>
+            <h1 className="heading text-[56px]">{S.scan}</h1>
             <p className="mt-3 text-[24px] text-muted">{S.sub}</p>
             <div className="mt-10 flex flex-wrap items-baseline gap-x-10 gap-y-2" aria-live="polite">
               <span>
@@ -82,6 +99,7 @@ export default function Stage() {
       {st && st.revealed && <Reveal st={st} trap={trap} />}
 
       <p className="mt-10 text-[16px] text-muted">{S.anon}</p>
+      </div>
 
       {/* Presenter controls: small, bottom-right, never the star */}
       <div className="mt-8 flex justify-end gap-2 lg:fixed lg:bottom-6 lg:right-8 lg:z-30 lg:mt-0">
@@ -141,7 +159,7 @@ export function AiVerdictLabel({ verdict, size = 'lg' }) {
   const m = map[verdict] ?? map.needs_human
   const text = size === 'lg' ? 'text-[20px]' : 'text-[16px]'
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full border-2 px-3 py-1 font-semibold ${m.cls} ${text}`}>
+    <span className={`inline-flex items-center gap-2 rounded-[3px] border px-3 py-1 font-semibold ${m.cls} ${text}`}>
       <m.Icon size={size === 'lg' ? 22 : 18} strokeWidth={2} aria-hidden />
       {P.aiVerdict}: {P.verdict[verdict] ?? verdict}
     </span>

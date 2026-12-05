@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import Header from './components/Header.jsx'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import Shell from './components/Shell.jsx'
 import { COPY, DEMO_STEPS } from './copy.js'
 import CrashTest from './pages/CrashTest.jsx'
 import CaseReplay from './pages/CaseReplay.jsx'
@@ -34,11 +34,17 @@ function NotFound() {
   return (
     <div className="py-24">
       <p className="heading text-[32px]">{COPY.app.notFound}</p>
-      <Link to="/" className="btn mt-6">
+      <Link to="/test" className="btn mt-6">
         {COPY.app.backHome}
       </Link>
     </div>
   )
+}
+
+// Old addresses (used in docs and rehearsals) keep working.
+function OldCase() {
+  const { runId, variantId } = useParams()
+  return <Navigate replace to={`/test/case/${runId}/${variantId}`} />
 }
 
 export default function App() {
@@ -46,6 +52,7 @@ export default function App() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const isPhone = pathname.startsWith('/play')
+  const isRoom = pathname.startsWith('/stage')
 
   // Presenter keys: 1–8 jump through the demo, T switches theme.
   useEffect(() => {
@@ -64,23 +71,25 @@ export default function App() {
   }, [navigate, toggleTheme, isPhone])
 
   if (isPhone) return <Play />
+  if (isRoom) return <Stage />
 
   return (
-    <>
-      <Header theme={theme} onToggleTheme={toggleTheme} />
-      <main className="print-flat mx-auto max-w-[1344px] px-4 pb-16 pt-[84px] sm:px-8">
-        <Routes>
-          <Route path="/" element={<CrashTest />} />
-          <Route path="/case/:runId/:variantId" element={<CaseReplay />} />
-          <Route path="/gate" element={<Gate />} />
-          <Route path="/stage" element={<Stage />} />
-          <Route path="/live" element={<Live />} />
-          <Route path="/watch" element={<Watch />} />
-          <Route path="/connect" element={<Connect />} />
-          <Route path="/report/:runId" element={<Report />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-    </>
+    <Shell theme={theme} onToggleTheme={toggleTheme}>
+      <Routes>
+        <Route path="/" element={<Navigate replace to="/test" />} />
+        <Route path="/test" element={<CrashTest />} />
+        <Route path="/test/gate" element={<Gate />} />
+        <Route path="/test/case/:runId/:variantId" element={<CaseReplay />} />
+        <Route path="/monitor" element={<Watch />} />
+        <Route path="/monitor/inbox" element={<Live />} />
+        <Route path="/connect" element={<Connect />} />
+        <Route path="/report/:runId" element={<Report />} />
+        <Route path="/gate" element={<Navigate replace to="/test/gate" />} />
+        <Route path="/case/:runId/:variantId" element={<OldCase />} />
+        <Route path="/watch" element={<Navigate replace to="/monitor" />} />
+        <Route path="/live" element={<Navigate replace to="/monitor/inbox" />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Shell>
   )
 }

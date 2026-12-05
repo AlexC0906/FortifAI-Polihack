@@ -9,7 +9,7 @@ export function SpfPill({ spf }) {
   const tone =
     spf === 'pass' ? 'border-success text-success' : spf === 'fail' ? 'border-danger text-danger' : 'border-line text-muted'
   return (
-    <span className={`mono ml-1 inline-flex h-7 items-center align-middle rounded-full border-2 px-2.5 text-[14px] font-semibold ${tone}`}>
+    <span className={`mono ml-1 inline-flex h-7 items-center align-middle rounded-[3px] border px-2 text-[14px] font-semibold ${tone}`}>
       {R.spf} {spf}
     </span>
   )

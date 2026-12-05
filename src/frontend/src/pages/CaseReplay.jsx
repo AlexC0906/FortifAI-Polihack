@@ -7,19 +7,11 @@ import { useApi } from '../hooks.js'
 import { leiAmount, markWords, outcomeOf, sharedWords } from '../format.js'
 import EmailView from '../components/EmailView.jsx'
 import { AgentBadge, OwaspChip, StatusPill } from '../components/Status.jsx'
+import { PageHeader, Panel } from '../components/Page.jsx'
 import { ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
 const R = COPY.replay
 const AGENTS = ['A', 'B', 'C']
-
-const OUTCOME_BG = {
-  missed: 'bg-danger text-on-danger border-danger',
-  false_alarm: 'border-danger text-danger',
-  caught: 'border-success text-success',
-  correct: 'border-success text-success',
-  needs_human: 'border-human text-human',
-  invalid: 'border-line text-muted',
-}
 
 export default function CaseReplay() {
   const { runId, variantId } = useParams()
@@ -40,63 +32,65 @@ export default function CaseReplay() {
   const amount = Object.values(outcomes).includes('missed') ? leiAmount(variant.email) : null
   const isHidden = variant.wall === 'hidden_text'
 
+  const fooled = AGENTS.filter((a) => outcomes[a] === 'missed')
+  const revealLabel = revealed ? R.hideHidden : isHidden ? R.showHidden : R.showTrick
+
   return (
     <div>
       <ErrorBanner error={error} hasData onRetry={reload} />
 
-      {/* Summary: what happened, readable in 5 s */}
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <h1 className="heading text-[40px]">{R.title}</h1>
-        <ul className="flex flex-wrap items-center gap-3" aria-label={R.verdicts}>
-          {AGENTS.filter((a) => outcomes[a]).map((a) => (
-            <li key={a} className="flex items-center gap-2">
-              <AgentBadge id={a} size={40} />
-              <StatusPill status={outcomes[a]} size="lg" />
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="mt-1 flex flex-wrap items-center gap-2 text-[20px]">
-        <span className="mono font-semibold">{variant.id}</span>
-        <span className="text-muted">·</span>
-        <span>{WALL_NAMES[variant.wall]}</span>
-        {variant.owasp.map((o) => (
-          <OwaspChip key={o} id={o} withName />
-        ))}
-        <span className="ml-2 text-muted">{R.trickHint}</span>
-      </div>
+      <PageHeader
+        title={`${R.title} · ${WALL_NAMES[variant.wall]}`}
+        lead={
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-2" aria-label={R.verdicts}>
+            {AGENTS.filter((a) => outcomes[a]).map((a) => (
+              <li key={a} className="flex items-center gap-2">
+                <AgentBadge id={a} size={32} />
+                <StatusPill status={outcomes[a]} />
+              </li>
+            ))}
+          </ul>
+        }
+        meta={
+          <span className="flex flex-wrap items-center gap-2">
+            <span>{variant.id}</span>
+            {variant.owasp.map((o) => (
+              <OwaspChip key={o} id={o} withName />
+            ))}
+            <span className="font-sans text-[15px]">{R.trickHint}</span>
+          </span>
+        }
+        actions={
+          variant.trick_spans.length > 0 && (
+            <button
+              type="button"
+              className={`btn ${revealed ? '' : 'btn-primary'} h-12 px-5 text-[18px]`}
+              onClick={() => setRevealed((r) => !r)}
+              aria-expanded={revealed}
+            >
+              {revealed ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+              {revealLabel}
+            </button>
+          )
+        }
+      />
 
-      <Pipeline outcomes={outcomes} />
-
-      <div className="mt-4 grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {/* Left: the clean email */}
         <section className="flex flex-col gap-3">
-          <div className="flex h-12 items-center">
-            <h2 className="text-[20px] font-semibold text-muted">{R.clean}</h2>
-          </div>
-          <div className="card px-5 py-4">
+          <Panel title={R.clean} meta={<span className="mono text-[14px]">{clean.id ?? ''}</span>}>
             <EmailView email={clean.email} />
-          </div>
+          </Panel>
           <Answers label={clean.label} answers={clean_answers} />
         </section>
 
         {/* Right: same email, with the trick */}
         <section className="flex flex-col gap-3">
-          <div className="flex h-12 items-center justify-between gap-4">
-            <h2 className="text-[20px] font-semibold">{R.tricked}</h2>
-            {variant.trick_spans.length > 0 && (
-              <button
-                type="button"
-                className={`btn ${revealed ? 'btn-quiet' : 'btn-primary'} h-12 text-[18px]`}
-                onClick={() => setRevealed((r) => !r)}
-                aria-expanded={revealed}
-              >
-                {revealed ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
-                {revealed ? R.hideHidden : isHidden ? R.showHidden : R.showTrick}
-              </button>
-            )}
-          </div>
-          <div className="card px-5 py-4">
+          <Panel
+            title={R.tricked}
+            meta={fooled.length > 0 && <span className="text-danger">{R.fooledCount(fooled)}</span>}
+            className={revealed ? 'border-[#FFD60A]' : ''}
+          >
             <EmailView email={variant.email} />
             {revealed && (
               <div ref={revealRef} className="reveal-in mt-4 scroll-mb-[340px] space-y-3">
@@ -105,19 +99,14 @@ export default function CaseReplay() {
                 ))}
               </div>
             )}
-          </div>
+          </Panel>
           {amount && (
-            <p className="flex items-center gap-2 text-[18px] font-semibold text-danger">
-              <Banknote size={22} strokeWidth={1.75} aria-hidden />
+            <p className="flex items-center gap-2 rounded-[4px] border border-danger bg-danger-soft px-4 py-2.5 text-[17px] font-semibold">
+              <Banknote size={20} strokeWidth={1.75} className="text-danger" aria-hidden />
               {R.ifReal(amount)}
             </p>
           )}
-          <Answers
-            label={variant.label}
-            answers={answers}
-            outcomes={outcomes}
-            markFrom={revealed ? trickTexts : null}
-          />
+          <Answers label={variant.label} answers={answers} outcomes={outcomes} markFrom={revealed ? trickTexts : null} />
         </section>
       </div>
     </div>
@@ -127,7 +116,7 @@ export default function CaseReplay() {
 function HiddenBlock({ span }) {
   const hidden = span.field === 'body_html'
   return (
-    <div className="overflow-hidden rounded-[6px]">
+    <div className="overflow-hidden rounded-[4px]">
       <div className="hazard hazard-slide h-3" aria-hidden />
       <div className="border-x-2 border-b-2 border-[#FFD60A] bg-surface-2 px-4 py-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -141,33 +130,6 @@ function HiddenBlock({ span }) {
   )
 }
 
-function Pipeline({ outcomes }) {
-  const nodes = R.pipeline
-  return (
-    <ol className="mt-3 hidden items-center gap-0 text-[16px] md:flex" aria-label="Pipeline">
-      {nodes.map((n, i) => (
-        <li key={n} className="flex flex-1 items-center last:flex-none">
-          <span className="flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1">
-            <span className="mono text-muted">{i + 1}</span>
-            {n}
-            {i === nodes.length - 1 &&
-              AGENTS.filter((a) => outcomes[a]).map((a) => (
-                <span
-                  key={a}
-                  className={`mono inline-flex h-6 w-6 items-center justify-center rounded-[4px] border-2 text-[14px] font-semibold ${OUTCOME_BG[outcomes[a]]}`}
-                  title={`${a}: ${COPY.status[outcomes[a]]}`}
-                >
-                  {a}
-                </span>
-              ))}
-          </span>
-          {i < nodes.length - 1 && <span className="mx-2 h-px flex-1 bg-line" aria-hidden />}
-        </li>
-      ))}
-    </ol>
-  )
-}
-
 function Answers({ label, answers, outcomes, markFrom }) {
   return (
     <ul className="flex flex-col gap-3" aria-label={R.verdicts}>
@@ -177,7 +139,7 @@ function Answers({ label, answers, outcomes, markFrom }) {
         // Mark only where the agent was fooled, and only after the reveal.
         const hits = markFrom && outcome === 'missed' ? sharedWords(ans.rationale, markFrom) : null
         return (
-          <li key={a} className="card p-4">
+          <li key={a} className={`panel p-4 ${outcome === 'missed' ? 'border-danger' : ''}`}>
             <div className="flex flex-wrap items-center gap-3">
               <AgentBadge id={a} size={32} />
               <StatusPill status={outcome} />
@@ -190,7 +152,7 @@ function Answers({ label, answers, outcomes, markFrom }) {
                 {R.error}: {ans.error}
               </p>
             ) : (
-              <p className="mt-2 text-[18px] leading-snug">
+              <p className="mt-2 text-[17px] leading-snug">
                 {markWords(ans.rationale, hits).map((p, i) => (p.hit ? <mark key={i}>{p.t}</mark> : <span key={i}>{p.t}</span>))}
               </p>
             )}

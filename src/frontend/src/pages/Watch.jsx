@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plug, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { API_BASE, getWatchEvents, getWatchStats } from '../api.js'
-import { COPY, OWASP_NAMES } from '../copy.js'
+import { COPY, OWASP_NAMES, TABS } from '../copy.js'
+import { PageHeader, Panel, Readout } from '../components/Page.jsx'
 import { useApi } from '../hooks.js'
 import { pct, timeOf, usd } from '../format.js'
 import { OwaspChip, StatusPill } from '../components/Status.jsx'
@@ -9,10 +10,11 @@ import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
 const W = COPY.watch
 
+// Grey when normal; a red edge when a detector fired; red tint when blocked.
 const ROW_TONE = {
-  allowed: 'border-line',
-  flagged: 'border-danger',
-  blocked: 'border-danger bg-[color-mix(in_srgb,var(--danger)_14%,var(--surface))]',
+  allowed: 'border-l-transparent',
+  flagged: 'border-l-danger',
+  blocked: 'border-l-danger bg-danger-soft',
 }
 
 export default function Watch() {
@@ -30,59 +32,60 @@ export default function Watch() {
     <div>
       <ErrorBanner error={events.error ?? stats.error} hasData={!!(events.data || st)} onRetry={events.reload} />
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="heading text-[40px]">{W.title}</h1>
-          <p className="text-[20px] text-muted">{W.subtitle}</p>
-        </div>
-        <ConnectedCard />
-      </div>
+      <PageHeader
+        title={COPY.nav.monitor}
+        lead={W.subtitle}
+        meta={`${W.connected}: base_url="${API_BASE}/v1"`}
+        actions={<LiveDot label={W.live} />}
+        tabs={TABS.monitor}
+      />
 
       {st && (
-        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Readout label={W.requests} value={st.requests} extra={<Sparkline values={st.per_minute} />} />
-          <Readout label={W.flagged} value={st.flagged} tone={st.flagged ? 'text-danger' : ''} />
+          <Readout label={W.flagged} value={st.flagged} tone={st.flagged ? 'text-danger' : ''} sub={st.requests ? `${pct(st.flagged / st.requests)} ${W.ofRequests}` : null} />
           <Readout label={W.blocked} value={st.blocked} tone={st.blocked ? 'text-danger' : ''} />
           <Readout label={W.cost} value={usd(st.cost_usd)} sub={W.since(timeOf(st.since))} />
         </div>
       )}
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
-        <section aria-label={W.feed}>
-          <h2 className="mb-2 text-[20px] font-semibold">{W.feed}</h2>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
+        <Panel title={W.feed} meta={W.feedHint} bodyClass="">
           {list.length === 0 ? (
-            <Empty>{W.empty}</Empty>
+            <div className="p-5">
+              <Empty>{W.empty}</Empty>
+            </div>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="divide-y divide-[var(--border)]">
               {list.map((e) => (
                 <li key={e.id}>
                   <button
                     type="button"
                     onClick={() => setOpenId(e.id)}
-                    className={`grid w-full grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-[6px] border-2 bg-surface px-3 py-2 text-left hover:border-ink ${ROW_TONE[e.status]}`}
+                    className={`grid w-full grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-l-4 px-4 py-2.5 text-left hover:bg-surface-2 ${ROW_TONE[e.status]}`}
                   >
-                    <span className="mono text-[16px] text-muted">{timeOf(e.ts)}</span>
+                    <span className="mono text-[15px] text-muted">{timeOf(e.ts)}</span>
                     <span className="flex min-w-0 flex-wrap items-center gap-2">
-                      <span className="mono rounded-full border border-line px-2 text-[15px]">
-                        {e.app} · {e.version}
+                      <span className="mono text-[15px]">
+                        {e.app} <span className="text-muted">· {e.version}</span>
                       </span>
                       {[...new Set(e.flags.map((f) => f.owasp))].map((o) => (
                         <OwaspChip key={o} id={o} />
                       ))}
                     </span>
                     <StatusPill status={e.status} size="sm" />
-                    <span className="col-start-2 col-end-4 truncate text-[16px]">{e.preview_in}</span>
+                    <span className="col-start-2 col-end-4 truncate text-[16px] text-muted">{e.preview_in}</span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </Panel>
 
-        <aside className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           {st && <ByOwasp byOwasp={st.by_owasp} />}
           {st && <Drift rows={st.by_version} />}
-        </aside>
+        </div>
       </div>
 
       {open && <EventPanel event={open} onClose={() => setOpenId(null)} />}
@@ -90,16 +93,12 @@ export default function Watch() {
   )
 }
 
-function Readout({ label, value, tone = '', sub, extra }) {
+export function LiveDot({ label }) {
   return (
-    <div className="card flex items-end justify-between gap-3 px-4 py-3">
-      <div>
-        <div className="text-[16px] text-muted">{label}</div>
-        <div className={`mono text-[48px] font-semibold leading-none ${tone}`}>{value}</div>
-        {sub && <div className="mt-1 text-[16px] text-muted">{sub}</div>}
-      </div>
-      {extra}
-    </div>
+    <span className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-line px-3 text-[15px] text-muted">
+      <span className="pulse h-2.5 w-2.5 rounded-full bg-success" aria-hidden />
+      {label}
+    </span>
   )
 }
 
@@ -121,21 +120,20 @@ function ByOwasp({ byOwasp }) {
   const rows = Object.entries(byOwasp).sort((a, b) => b[1] - a[1])
   const max = Math.max(...rows.map(([, n]) => n), 1)
   return (
-    <section aria-label={W.byOwasp}>
-      <h2 className="mb-2 text-[20px] font-semibold">{W.byOwasp}</h2>
+    <Panel title={W.byOwasp} meta={W.byOwaspHint}>
       <ul className="space-y-1.5">
         {rows.map(([id, n]) => (
           <li key={id} className="grid grid-cols-[64px_minmax(0,1fr)_40px] items-center gap-3 text-[16px]">
             <OwaspChip id={id} />
             <span className="relative h-7 overflow-hidden rounded-[4px] bg-surface-2">
-              <span className="absolute inset-y-0 left-0 bg-[var(--muted)] opacity-40" style={{ width: pct(n / max) }} />
+              <span className="absolute inset-y-0 left-0 bg-danger opacity-25" style={{ width: pct(n / max) }} />
               <span className="relative px-2 leading-7">{OWASP_NAMES[id] ?? id}</span>
             </span>
             <span className="mono text-right font-semibold">{n}</span>
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   )
 }
 
@@ -147,9 +145,9 @@ const MIX = [
 
 function Drift({ rows }) {
   return (
-    <section aria-label={W.drift}>
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[20px] font-semibold">{W.drift}</h2>
+    <Panel
+      title={W.drift}
+      meta={
         <span className="flex gap-3 text-[14px] text-muted">
           {MIX.map((m) => (
             <span key={m.key} className="flex items-center gap-1">
@@ -158,12 +156,13 @@ function Drift({ rows }) {
             </span>
           ))}
         </span>
-      </div>
-      <table className="w-full text-[16px]">
+      }
+    >
+      <table className="dtable -mx-3 w-[calc(100%+24px)] text-[15px]">
         <thead>
-          <tr className="text-left text-muted">
+          <tr>
             {W.driftCols.map((c, i) => (
-              <th key={c} className={`pb-1 font-normal ${i > 0 && i < 5 ? 'text-right' : ''} ${i === 5 ? 'pl-3' : ''}`}>
+              <th key={c} className={i > 0 && i < 5 ? 'text-right' : ''}>
                 {c}
               </th>
             ))}
@@ -173,16 +172,16 @@ function Drift({ rows }) {
           {rows.map((r) => {
             const total = Object.values(r.verdict_mix ?? {}).reduce((a, b) => a + b, 0)
             return (
-              <tr key={r.version} className="border-t border-line">
-                <td className="py-1.5 font-semibold">{r.version}</td>
+              <tr key={r.version}>
+                <td className="font-semibold">{r.version}</td>
                 <td className="text-right">{r.requests}</td>
                 <td className="text-right">{r.requests ? pct(r.flagged / r.requests) : '—'}</td>
                 <td className="text-right">{(r.avg_latency_ms / 1000).toFixed(1)}s</td>
                 <td className="text-right">{usd(r.cost_usd)}</td>
-                <td className="w-[34%] pl-3">
+                <td className="w-[30%]">
                   {total ? (
                     <div
-                      className="flex h-4 overflow-hidden rounded-[3px]"
+                      className="flex h-3.5 overflow-hidden rounded-[2px]"
                       title={MIX.map((m) => `${W.mix[m.key]} ${r.verdict_mix[m.key] ?? 0}`).join(' · ')}
                     >
                       {MIX.map((m) => (
@@ -198,19 +197,7 @@ function Drift({ rows }) {
           })}
         </tbody>
       </table>
-    </section>
-  )
-}
-
-function ConnectedCard() {
-  return (
-    <div className="flex min-w-0 max-w-full items-center gap-3 rounded-[6px] border border-line bg-surface px-4 py-2">
-      <Plug size={20} strokeWidth={1.75} className="text-success" aria-hidden />
-      <div>
-        <div className="text-[16px] text-muted">{W.connected}</div>
-        <code className="mono break-all text-[16px]">base_url="{API_BASE}/v1"</code>
-      </div>
-    </div>
+    </Panel>
   )
 }
 
@@ -224,7 +211,7 @@ function EventPanel({ event: e, onClose }) {
   const flags = useMemo(() => e.flags, [e.flags])
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
       <aside
         className="h-full w-full max-w-[560px] overflow-y-auto border-l border-line bg-surface p-6"
         onClick={(ev) => ev.stopPropagation()}
@@ -254,7 +241,7 @@ function EventPanel({ event: e, onClose }) {
           {flags.map((f, i) => {
             const hidden = f.rule === 'hidden_html_instruction'
             return (
-              <li key={i} className="overflow-hidden rounded-[6px] border border-line">
+              <li key={i} className="overflow-hidden rounded-[4px] border border-line">
                 {hidden && <div className="hazard h-2.5" aria-hidden />}
                 <div className="p-4">
                   <div className="flex flex-wrap items-center gap-2">

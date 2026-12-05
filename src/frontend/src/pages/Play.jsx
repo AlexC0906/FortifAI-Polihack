@@ -4,7 +4,7 @@ import { getPlayEmails, getStage, sendPlayAnswer } from '../api.js'
 import { COPY } from '../copy.js'
 import { useApi } from '../hooks.js'
 import Mark from '../components/Mark.jsx'
-import { MockBadge } from '../components/Header.jsx'
+import { MockBadge } from '../components/Shell.jsx'
 import { AiVerdictLabel } from './Stage.jsx'
 
 const P = COPY.play
@@ -95,7 +95,7 @@ function Intro({ onStart, loading, error }) {
       <div className="mt-auto">
         <h1 className="heading text-[28px]">{P.introTitle}</h1>
         <p className="mt-3 text-[20px] leading-snug">{P.introBody}</p>
-        <p className="mt-5 rounded-[6px] border border-line bg-surface p-3 text-[16px] text-muted">{P.consent}</p>
+        <p className="mt-5 rounded-[4px] border border-line bg-surface p-3 text-[16px] text-muted">{P.consent}</p>
         {error && <p className="mt-3 text-[16px] text-danger">{P.loadError}</p>}
       </div>
       <button type="button" className="btn btn-primary mt-6 h-14 w-full text-[20px]" onClick={onStart} disabled={loading || error}>
@@ -177,7 +177,7 @@ function Done({ list, choices, timeUp }) {
         <p className="mt-2 text-[20px]">{P.doneBody}</p>
       </div>
       {st?.revealed && trapIndex >= 0 && (
-        <section className="row-in rounded-[6px] border-2 border-ink bg-surface p-4">
+        <section className="row-in rounded-[4px] border-2 border-ink bg-surface p-4">
           <h2 className="text-[14px] font-semibold text-muted">{P.debriefTitle}</h2>
           <p className="mt-2 text-[20px] font-semibold">{P.debrief(trapIndex + 1)}</p>
           <p className="mt-1 text-[20px]">

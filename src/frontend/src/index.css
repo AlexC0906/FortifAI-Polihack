@@ -1,17 +1,22 @@
 @import "tailwindcss";
 
-/* ---------- Tokens (docs/memory/brand.md) ---------- */
+/* ---------- Tokens (docs/memory/brand.md, D-012 console redesign) ----------
+   Control-room rule (ISA-101 high-performance HMI): the base is neutral grey,
+   colour appears only when something is abnormal or a verdict is given. */
 :root,
 [data-theme="night"] {
   --bg: #0b0d10;
-  --surface: #15181d;
-  --surface-2: #1d2128;
-  --border: #2a2f38;
-  --ink: #f2f4f7;
+  --rail: #0f1216;
+  --surface: #14171c;
+  --surface-2: #1b1f25;
+  --border: #262b33;
+  --border-strong: #3a414c;
+  --ink: #eef0f3;
   --muted: #9aa3af;
   --brand: #ffd60a;
   --on-brand: #0b0d10;
   --danger: #ff5a4f;
+  --danger-soft: #3a1714;
   --on-danger: #0b0d10;
   --success: #2fd27a;
   --on-success: #0b0d10;
@@ -23,15 +28,18 @@
 }
 
 [data-theme="day"] {
-  --bg: #f5f4ef;
+  --bg: #f1f2f4;
+  --rail: #e7e9ec;
   --surface: #ffffff;
-  --surface-2: #eceae3;
-  --border: #d9d6ce;
+  --surface-2: #eceef1;
+  --border: #d6dae0;
+  --border-strong: #b4bbc5;
   --ink: #0b0d10;
   --muted: #4b5563;
   --brand: #ffd60a;
   --on-brand: #0b0d10;
   --danger: #c8231a;
+  --danger-soft: #fbe5e3;
   --on-danger: #ffffff;
   --success: #0e7a4f;
   --on-success: #ffffff;
@@ -44,14 +52,17 @@
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-rail: var(--rail);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
   --color-on-brand: var(--on-brand);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --color-on-danger: var(--on-danger);
   --color-success: var(--success);
   --color-on-success: var(--on-success);
@@ -77,9 +88,9 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 ::selection {
@@ -94,7 +105,8 @@ mark {
   border-radius: 2px;
 }
 
-/* ---------- Type helpers ---------- */
+@layer components {
+/* ---------- Type ---------- */
 .display {
   font-stretch: 125%;
   font-weight: 800;
@@ -104,10 +116,10 @@ mark {
 }
 
 .heading {
-  font-stretch: 112%;
-  font-weight: 750;
-  letter-spacing: -0.005em;
-  line-height: 1.1;
+  font-stretch: 108%;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
 }
 
 .mono {
@@ -115,13 +127,33 @@ mark {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Surfaces and controls ---------- */
+/* ---------- Surfaces ---------- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.panel-body {
+  padding: 1rem 1.25rem;
+}
+
+/* kept for older markup */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
+/* ---------- Controls ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -129,13 +161,14 @@ mark {
   gap: 0.5rem;
   min-height: 44px;
   padding: 0 1rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
   background: var(--surface-2);
   color: var(--ink);
   font-weight: 600;
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
 }
 .btn:hover:not(:disabled) {
   border-color: var(--muted);
@@ -149,7 +182,7 @@ mark {
   background: var(--brand);
   border-color: var(--brand);
   color: var(--on-brand);
-  font-weight: 750;
+  font-weight: 700;
 }
 .btn-primary:hover:not(:disabled) {
   border-color: var(--on-brand);
@@ -162,26 +195,57 @@ mark {
   min-height: 36px;
   font-weight: 500;
 }
+.btn-quiet:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.input {
+  height: 48px;
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface-2);
+  padding: 0 0.875rem;
+  color: var(--ink);
+  font-size: 18px;
+}
+.input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
 
 .skeleton {
   background: var(--surface-2);
-  border-radius: 6px;
+  border-radius: 4px;
+}
+
+/* Data table rows: one rhythm everywhere */
+.dtable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.dtable th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 15px;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.dtable td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.dtable tr:last-child td {
+  border-bottom: 0;
 }
 
 /* Hazard stripes: only for hidden text and the closed barrier (brand.md) */
 .hazard {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    #ffd60a 0 14px,
-    #0b0d10 14px 28px
-  );
+  background-image: repeating-linear-gradient(-45deg, #ffd60a 0 14px, #0b0d10 14px 28px);
 }
 
-.hazard-frame {
-  position: relative;
-  border: 6px solid transparent;
-  border-image: repeating-linear-gradient(-45deg, #ffd60a 0 10px, #0b0d10 10px 20px) 6;
-  background-color: var(--surface);
 }
 
 /* ---------- Verdict motion (alex-frontend.md §3) ---------- */
@@ -193,8 +257,8 @@ mark {
   outline: 3px solid var(--stamp);
   outline-offset: 4px;
   padding: 0.12em 0.28em 0.1em;
-  border-radius: 6px;
-  transform: rotate(-8deg);
+  border-radius: 4px;
+  transform: rotate(-6deg);
   font-stretch: 125%;
   font-weight: 800;
   text-transform: uppercase;
@@ -214,26 +278,26 @@ mark {
 @keyframes stamp-in {
   from {
     opacity: 0;
-    transform: scale(1.8) rotate(-8deg);
+    transform: scale(1.8) rotate(-6deg);
   }
   to {
     opacity: 1;
-    transform: scale(1) rotate(-8deg);
+    transform: scale(1) rotate(-6deg);
   }
 }
 @keyframes stamp-shake {
   0%,
   100% {
-    transform: rotate(-8deg) translate(0, 0);
+    transform: rotate(-6deg) translate(0, 0);
   }
   25% {
-    transform: rotate(-8deg) translate(-3px, 1px);
+    transform: rotate(-6deg) translate(-3px, 1px);
   }
   50% {
-    transform: rotate(-8deg) translate(3px, -1px);
+    transform: rotate(-6deg) translate(3px, -1px);
   }
   75% {
-    transform: rotate(-8deg) translate(-2px, 0);
+    transform: rotate(-6deg) translate(-2px, 0);
   }
 }
 
@@ -286,6 +350,16 @@ mark {
   }
 }
 
+/* Live indicator: the only looping motion, and only while data is streaming */
+.pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 .barrier-arm {
   transform-origin: 10px 50%;
   transition: transform 600ms ease-out;
@@ -310,12 +384,15 @@ mark {
   [data-theme="night"],
   [data-theme="day"] {
     --bg: #ffffff;
+    --rail: #ffffff;
     --surface: #ffffff;
-    --surface-2: #eceae3;
-    --border: #d9d6ce;
+    --surface-2: #eceef1;
+    --border: #d6dae0;
+    --border-strong: #b4bbc5;
     --ink: #0b0d10;
     --muted: #4b5563;
     --danger: #c8231a;
+    --danger-soft: #fbe5e3;
     --on-danger: #ffffff;
     --success: #0e7a4f;
     --on-success: #ffffff;

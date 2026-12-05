@@ -31,10 +31,12 @@ Two themes from the same tokens. **Night** (default, laptop and dark rooms). **D
 
 | Role | Night | Day | Use |
 |---|---|---|---|
-| Background | `#0B0D10` | `#F5F4EF` | page |
-| Surface | `#15181D` | `#FFFFFF` | cards, email panes |
-| Surface 2 | `#1D2128` | `#ECEAE3` | table headers, inputs |
-| Border | `#2A2F38` | `#D9D6CE` | 1–2 px lines, no shadows |
+| Background | `#0B0D10` | `#F1F2F4` | page |
+| Rail | `#0F1216` | `#E7E9EC` | left navigation rail |
+| Surface | `#14171C` | `#FFFFFF` | panels, email panes |
+| Surface 2 | `#1B1F25` | `#ECEEF1` | table headers, inputs |
+| Border | `#262B33` | `#D6DAE0` | 1–2 px lines, no shadows |
+| Border strong | `#3A414C` | `#B4BBC5` | inputs, buttons, hover |
 | Ink | `#F2F4F7` | `#0B0D10` | text (17.7:1) |
 | Ink muted | `#9AA3AF` | `#4B5563` | secondary text (≥ 6.8:1) |
 | Brand / action — Crash Yellow | `#FFD60A` | `#FFD60A` as fill only | primary button, logo, focus ring, hazard stripes. ≤ 10% of a screen. Text on yellow is always `#0B0D10` (13.8:1). Never yellow text on Day background |
@@ -44,16 +46,19 @@ Two themes from the same tokens. **Night** (default, laptop and dark rooms). **D
 
 Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG AA). State is never shown by color alone: always color + icon + word.
 
+**Control-room rule (D-012, ISA-101):** the base is neutral grey; colour appears only when something is abnormal or a verdict is given. Normal = grey. Quantities are shown by bar length and position, not by filling surfaces red.
+
 ## Type
 - Display and UI: **Archivo** (variable, has a width axis). Stamps and big headings: Archivo Expanded (wdth 125), weight 800, uppercase, letter-spacing 0.04em. Body: Archivo 400/500.
 - Numbers, domains, JSON, model output: **IBM Plex Mono** 400/600, tabular numbers.
 - Bundle fonts locally (`@fontsource-variable/archivo`, `@fontsource/ibm-plex-mono`), never from a CDN: the venue network may fail.
-- Projector scale (px): 16 / 20 / 24 / 32 / 48 / 72 / 120. Nothing on a projector screen under 16; matrix numbers ≥ 48; stamps ≥ 72.
+- Projector scale (px): 16 / 20 / 24 / 32 / 48 / 72 / 120. Nothing on a projector screen under 16 except mono ids and chips (14); matrix numbers 36–44 with a bar; stamps 46–56 so they fit their panel (D-012).
 - Phone scale (px): 14 / 16 / 20 / 28. Body 16.
 
 ## Shape and space
 - Spacing grid: 8 px. Projector screens: 32 px outer margin, 1280 px max content width.
-- Corner radius: 6 px (cards, buttons), 999 px only for status pills. Industrial, not bubbly.
+- Corner radius: 4 px (panels, buttons, inputs), 3 px for status tags. No round pills. Industrial, not bubbly (D-012).
+- Status words in sentence case ("Auto-closed", "Sent to human"); only stamps are uppercase.
 - Borders instead of shadows. Only the stamp has a shadow-like double outline.
 - Icon set: **lucide-react** only, 1.75 px stroke. No emoji as icons anywhere.
 - Motion: only on verdict moments (see `docs/tasks/alex-frontend.md` §3). Everything respects `prefers-reduced-motion`.
@@ -65,6 +70,7 @@ Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG
 
 ## Visual rules
 - One idea per screen, one primary action per screen, readable from the back of the room in 5 seconds.
+- Console layout (D-012): left rail with four places (Crash test, Monitor, Connect, Report) + Room mode; top bar = breadcrumb + data source; every page = title, one-sentence answer, one primary action, tabs, then panels with the same header.
 - Real-looking content (fictional Cluj companies, `.test` domains, lei amounts), never lorem ipsum.
 - Hazard stripes and stamps are rare on purpose: if everything shouts, nothing does.
 - Avoid the AI-template look: no gradients, no glassmorphism, no glowing blobs, no everything-centered hero, no five accent colors.

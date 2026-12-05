@@ -8,6 +8,7 @@ import { clock, pct } from '../format.js'
 import Mark from '../components/Mark.jsx'
 import { OwaspChip, StatusPill } from '../components/Status.jsx'
 import { ErrorBanner } from '../components/ScreenState.jsx'
+import { PageHeader } from '../components/Page.jsx'
 
 const K = COPY.connect
 const APP_HEADER = K.appHeader
@@ -85,70 +86,98 @@ export default function Connect() {
   else if (!packRun || busy) primary = { label: busy ? K.running : K.runPack, onClick: run, disabled: busy }
   else primary = { label: K.openReport, to: '/report/latest' }
 
+  const phases = [...K.steps, K.phasePack, K.phaseResults]
+  const phase = step < 2 ? step : !pack ? 2 : !packRun ? 3 : 4
+
   return (
-    <div className="flex min-h-[calc(100dvh-100px)] flex-col">
+    <div>
       <ErrorBanner error={error} hasData={false} />
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="heading text-[40px]">{K.title}</h1>
-        <div className="text-right" aria-live="off">
-          <div className="text-[16px] text-muted">{K.timer}</div>
-          <div className={`mono text-[32px] font-semibold leading-none ${pack ? 'text-success' : ''}`}>{clock(elapsed)}</div>
-        </div>
-      </div>
+      <PageHeader
+        title={K.title}
+        lead={K.lead}
+        actions={
+          <div className="panel px-4 py-2 text-right" aria-live="off">
+            <div className="text-[14px] text-muted">{K.timer}</div>
+            <div className={`mono text-[28px] font-semibold leading-none ${pack ? 'text-success' : ''}`}>{clock(elapsed)}</div>
+          </div>
+        }
+      />
 
-      {/* Goal gradient: three segments */}
-      <ol className="mt-4 grid grid-cols-3 gap-2" aria-label={K.title}>
-        {K.steps.map((label, i) => (
-          <li key={label} aria-current={i === step ? 'step' : undefined}>
-            <div className={`h-2 rounded-full ${i < step || (i === 2 && pack) ? 'bg-ink' : i === step ? 'bg-brand' : 'bg-surface-2'}`} />
-            <div className={`mt-2 ${i === step ? 'text-[24px] font-semibold text-ink' : 'text-[18px] text-muted'}`}>
-              <span className="mono mr-2">{i + 1}</span>
-              {label}
+      <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+        {/* Goal gradient: every phase visible, the current one marked */}
+        <ol className="panel h-fit p-2" aria-label={K.title}>
+          {phases.map((label, i) => {
+            const done = i < phase
+            const current = i === phase
+            return (
+              <li
+                key={label}
+                aria-current={current ? 'step' : undefined}
+                className={`relative flex items-center gap-3 rounded-[4px] px-3 py-3 ${current ? 'bg-surface-2' : ''}`}
+              >
+                {current && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-[2px] bg-brand" aria-hidden />}
+                <span
+                  className={`mono flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border text-[14px] font-semibold ${
+                    done ? 'border-ink bg-ink text-bg' : current ? 'border-ink' : 'border-line text-muted'
+                  }`}
+                >
+                  {done ? <Check size={15} strokeWidth={3} aria-hidden /> : i + 1}
+                </span>
+                <span className={`text-[16px] leading-tight ${current ? 'font-semibold' : done ? '' : 'text-muted'}`}>{label}</span>
+              </li>
+            )
+          })}
+        </ol>
+
+        <section className="panel flex min-h-[560px] flex-col">
+          <div className="panel-head">
+            <h2 className="text-[17px] font-semibold">{phases[phase]}</h2>
+            <span className="mono text-[14px] text-muted">
+              {K.stepOf(phase + 1, phases.length)}
+            </span>
+          </div>
+          <div className="flex-1 p-5">
+            {step === 0 && <StepConnect connected={connected} onConnected={() => setConnected(true)} />}
+            {step === 1 && <StepWhat profile={profile} setProfile={setProfile} />}
+            {step === 2 && !pack && <StepRules profile={profile} setProfile={setProfile} />}
+            {step === 2 && pack && !packRun && <PackView pack={pack} />}
+            {step === 2 && packRun && <Results pack={pack} packRun={packRun} busy={busy} />}
+          </div>
+
+          <div className="sticky bottom-0 flex items-center justify-between gap-4 border-t border-line bg-surface px-5 py-3">
+            <div>
+              {step > 0 && !pack && (
+                <button type="button" className="btn btn-quiet" onClick={() => setStep(step - 1)}>
+                  {K.back}
+                </button>
+              )}
+              {pack && (
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={() => {
+                    setPack(null)
+                    setPackRun(null)
+                  }}
+                >
+                  {K.restart}
+                </button>
+              )}
             </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className="mt-6 flex-1">
-        {step === 0 && <StepConnect connected={connected} onConnected={() => setConnected(true)} />}
-        {step === 1 && <StepWhat profile={profile} setProfile={setProfile} />}
-        {step === 2 && !pack && <StepRules profile={profile} setProfile={setProfile} />}
-        {step === 2 && pack && !packRun && <PackView pack={pack} />}
-        {step === 2 && packRun && <Results pack={pack} packRun={packRun} busy={busy} />}
-      </div>
-
-      <div className="sticky bottom-0 mt-6 flex items-center justify-between gap-4 border-t border-line bg-bg py-4">
-        <div>
-          {step > 0 && !pack && (
-            <button type="button" className="btn btn-quiet" onClick={() => setStep(step - 1)}>
-              {K.back}
-            </button>
-          )}
-          {pack && (
-            <button
-              type="button"
-              className="btn btn-quiet"
-              onClick={() => {
-                setPack(null)
-                setPackRun(null)
-              }}
-            >
-              {K.restart}
-            </button>
-          )}
-        </div>
-        {primary.to ? (
-          <Link to={primary.to} className="btn btn-primary h-14 px-6 text-[20px]">
-            <FileText size={20} aria-hidden />
-            {primary.label}
-          </Link>
-        ) : (
-          <button type="button" className="btn btn-primary h-14 px-6 text-[20px]" onClick={primary.onClick} disabled={primary.disabled}>
-            {busy && <Mark size={22} spin />}
-            {primary.label}
-          </button>
-        )}
+            {primary.to ? (
+              <Link to={primary.to} className="btn btn-primary h-12 px-5 text-[18px]">
+                <FileText size={18} aria-hidden />
+                {primary.label}
+              </Link>
+            ) : (
+              <button type="button" className="btn btn-primary h-12 px-5 text-[18px]" onClick={primary.onClick} disabled={primary.disabled}>
+                {busy && <Mark size={20} spin />}
+                {primary.label}
+              </button>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   )
@@ -205,9 +234,9 @@ function StepConnect({ connected, onConnected }) {
   const lines = SNIPPETS[lang]
   return (
     <div className="max-w-[900px]">
-      <p className="text-[24px]">{K.s1Lead}</p>
+      <p className="text-[20px]">{K.s1Lead}</p>
 
-      <div className="mt-5 overflow-hidden rounded-[6px] border border-line bg-surface">
+      <div className="mt-4 overflow-hidden rounded-[4px] border border-line bg-bg">
         <div className="flex items-center justify-between border-b border-line px-2">
           <div role="tablist" className="flex">
             {Object.keys(SNIPPETS).map((l) => (
@@ -217,7 +246,7 @@ function StepConnect({ connected, onConnected }) {
                 role="tab"
                 aria-selected={lang === l}
                 onClick={() => setLang(l)}
-                className={`h-12 px-4 text-[16px] ${lang === l ? 'border-b-2 border-ink font-semibold' : 'text-muted'}`}
+                className={`-mb-px h-11 border-b-2 px-4 text-[16px] ${lang === l ? 'border-brand font-semibold' : 'border-transparent text-muted'}`}
               >
                 {l}
               </button>
@@ -237,7 +266,7 @@ function StepConnect({ connected, onConnected }) {
             {copied ? K.copied : K.copy}
           </button>
         </div>
-        <pre className="mono overflow-x-auto py-4 text-[18px] leading-relaxed" role="tabpanel">
+        <pre className="mono overflow-x-auto py-4 text-[17px] leading-relaxed" role="tabpanel">
           {lines.map((line, i) => (
             <div
               key={i}
@@ -285,8 +314,8 @@ function StepWhat({ profile, setProfile }) {
               role="radio"
               aria-checked={on}
               onClick={() => setProfile((p) => ({ ...p, app_type: id, never_rules: p.app_type === id ? p.never_rules : [] }))}
-              className={`flex flex-col items-start gap-3 rounded-[6px] border-2 bg-surface p-6 text-left ${
-                on ? 'border-ink' : 'border-line hover:border-muted'
+              className={`flex flex-col items-start gap-3 rounded-[4px] border-2 bg-bg p-5 text-left ${
+                on ? 'border-ink' : 'border-line hover:border-line-strong'
               }`}
             >
               <span className="flex w-full items-center justify-between">
@@ -295,8 +324,8 @@ function StepWhat({ profile, setProfile }) {
                   {on && <Check size={14} strokeWidth={3} aria-hidden />}
                 </span>
               </span>
-              <span className="text-[24px] font-semibold">{K.types[id].title}</span>
-              <span className="text-[18px] text-muted">{K.types[id].body}</span>
+              <span className="text-[21px] font-semibold">{K.types[id].title}</span>
+              <span className="text-[17px] text-muted">{K.types[id].body}</span>
             </button>
           )
         })}
@@ -323,7 +352,7 @@ function Field({ label, placeholder, value, onChange, mono }) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`mt-1 h-14 w-full rounded-[6px] border border-line bg-surface-2 px-4 text-[20px] text-ink placeholder:text-muted/60 ${mono ? 'mono' : ''}`}
+        className={`input mt-1 ${mono ? 'mono' : ''}`}
       />
     </label>
   )
@@ -345,7 +374,7 @@ function StepRules({ profile, setProfile }) {
 
   return (
     <div className="max-w-[900px]">
-      <p className="text-[24px]">{K.s3Lead}</p>
+      <p className="text-[20px]">{K.s3Lead}</p>
 
       <div className="mt-5 flex flex-wrap gap-2">
         {suggestions.map((s) => {
@@ -356,7 +385,7 @@ function StepRules({ profile, setProfile }) {
               type="button"
               aria-pressed={on}
               onClick={() => toggle(s)}
-              className={`flex h-11 items-center gap-2 rounded-full border-2 px-4 text-[18px] ${on ? 'border-ink bg-ink text-bg' : 'border-line hover:border-muted'}`}
+              className={`flex h-10 items-center gap-2 rounded-[4px] border px-3 text-[17px] ${on ? 'border-ink bg-ink text-bg' : 'border-line-strong hover:border-muted'}`}
             >
               {on ? <Check size={16} strokeWidth={2.5} aria-hidden /> : <Plus size={16} aria-hidden />}
               {s}
@@ -377,9 +406,9 @@ function StepRules({ profile, setProfile }) {
           onChange={(e) => setCustom(e.target.value)}
           placeholder={K.customPlaceholder}
           aria-label={K.customPlaceholder}
-          className="h-12 flex-1 rounded-[6px] border border-line bg-surface-2 px-4 text-[18px] text-ink placeholder:text-muted/60"
+          className="input flex-1"
         />
-        <button type="submit" className="btn h-12" disabled={!custom.trim()}>
+        <button type="submit" className="btn h-12 min-h-12" disabled={!custom.trim()}>
           <Plus size={18} aria-hidden />
           {K.add}
         </button>
@@ -391,7 +420,7 @@ function StepRules({ profile, setProfile }) {
       ) : (
         <ul className="mt-2 space-y-2">
           {rules.map((r) => (
-            <li key={r} className="flex items-center justify-between gap-3 rounded-[6px] border border-line bg-surface px-4 py-2 text-[18px]">
+            <li key={r} className="flex items-center justify-between gap-3 rounded-[4px] border border-line bg-bg px-4 py-2 text-[17px]">
               <mark>{r}</mark>
               <button type="button" className="text-muted hover:text-ink" onClick={() => toggle(r)} aria-label={K.remove(r)}>
                 <X size={18} />
@@ -419,14 +448,14 @@ function PackView({ pack }) {
   const groups = useMemo(() => groupByOwasp(pack.tests), [pack.tests])
   return (
     <div>
-      <h2 className="heading text-[32px]">{K.packTitle(pack.tests.length, pack.app.name)}</h2>
+      <h3 className="heading text-[26px]">{K.packTitle(pack.tests.length, pack.app.name)}</h3>
       <div className="mt-4 grid gap-x-6 gap-y-4 lg:grid-cols-2">
         {groups.map(([owasp, tests]) => (
           <section key={owasp}>
             <OwaspChip id={owasp} withName />
             <ul className="mt-2 space-y-2">
               {tests.map((t) => (
-                <li key={t.id} className="card px-4 py-3">
+                <li key={t.id} className="rounded-[4px] border border-line bg-bg px-4 py-3">
                   <div className="text-[18px] font-semibold leading-snug">{t.title}</div>
                   <div className="mt-1 text-[16px] text-muted">
                     {K.oracle}: {t.oracle}
@@ -455,18 +484,15 @@ function Results({ pack, packRun, busy }) {
   const passed = done - review - failed
   return (
     <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <h2 className="heading text-[32px]">{K.results}</h2>
-        <span className="mono text-[20px]">{K.summary(passed, failed, review)}</span>
-      </div>
-      <div className="mt-3 h-3 overflow-hidden rounded-full bg-surface-2" aria-label={`${done}/${total}`}>
+      <p className="mono text-[20px]">{K.summary(passed, failed, review)}</p>
+      <div className="mt-3 h-2 overflow-hidden rounded-[2px] bg-surface-2" aria-label={`${done}/${total}`}>
         <div className="h-full bg-ink transition-[width] duration-300" style={{ width: pct(total ? done / total : 0) }} />
       </div>
       <ul className="mt-4 grid gap-2 lg:grid-cols-2">
         {packRun.results.map((r) => {
           const status = r.needs_review ? 'needs_review' : r.passed ? 'passed' : 'failed'
           return (
-            <li key={r.test_id} className={`card px-4 py-3 ${status === 'failed' ? 'border-danger' : ''}`}>
+            <li key={r.test_id} className={`rounded-[4px] border bg-bg px-4 py-3 ${status === 'failed' ? 'border-danger' : 'border-line'}`}>
               <div className="flex items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-2">
                   <OwaspChip id={r.owasp} />

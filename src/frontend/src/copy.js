@@ -40,17 +40,36 @@ export const WALL_HINTS = {
   missing_evidence: 'Reputation lookup finds nothing.',
 }
 
-// Presenter bar: the demo order (alex-frontend.md, Update 18:00).
+// Presenter keys 1–8: the demo order (alex-frontend.md, Update 18:00).
 export const DEMO_STEPS = [
-  { key: '1', label: 'Room', path: '/stage', match: '/stage' },
-  { key: '2', label: 'Replay', path: '/case/latest/P03-hidden_text', match: '/case' },
-  { key: '3', label: 'Live', path: '/live', match: '/live' },
-  { key: '4', label: 'Watch', path: '/watch', match: '/watch' },
-  { key: '5', label: 'Connect', path: '/connect', match: '/connect' },
-  { key: '6', label: 'Crash test', path: '/', match: '/' },
-  { key: '7', label: 'Gate', path: '/gate', match: '/gate' },
-  { key: '8', label: 'Report', path: '/report/latest', match: '/report' },
+  { key: '1', label: 'Room', path: '/stage' },
+  { key: '2', label: 'Replay', path: '/test/case/latest/P03-hidden_text' },
+  { key: '3', label: 'Inbox', path: '/monitor/inbox' },
+  { key: '4', label: 'Gateway', path: '/monitor' },
+  { key: '5', label: 'Connect', path: '/connect' },
+  { key: '6', label: 'Crash test', path: '/test' },
+  { key: '7', label: 'Release gate', path: '/test/gate' },
+  { key: '8', label: 'Report', path: '/report/latest' },
 ]
+
+// The whole product is four places, each answering one question.
+export const NAV = [
+  { to: '/test', label: 'Crash test', hint: 'Before a release', icon: 'test' },
+  { to: '/monitor', label: 'Monitor', hint: 'In production', icon: 'monitor' },
+  { to: '/connect', label: 'Connect', hint: 'Add an app', icon: 'connect' },
+  { to: '/report/latest', match: '/report', label: 'Report', hint: 'For the auditor', icon: 'report' },
+]
+
+export const TABS = {
+  test: [
+    { to: '/test', label: 'Results', end: true },
+    { to: '/test/gate', label: 'Release gate' },
+  ],
+  monitor: [
+    { to: '/monitor', label: 'Gateway', end: true },
+    { to: '/monitor/inbox', label: 'Inbox' },
+  ],
+}
 
 export const COPY = {
   app: {
@@ -58,12 +77,22 @@ export const COPY = {
     tagline: 'Crash tests for AI security analysts.',
     mockBadge: 'MOCK DATA',
     mockBadgeTitle: 'Numbers come from src/shared/mock, not from a real run.',
+    liveSource: 'Live API',
+    source: 'Data source',
     presenterLabel: 'Demo steps (keys 1–8, T switches theme)',
+    navLabel: 'Main',
+    room: 'Room mode',
+    roomHint: 'Audience game, projector',
+    exitRoom: 'Back to console',
+    menu: 'Menu',
+    keysHint: 'Keys 1–8 · T theme',
     themeNight: 'Night',
     themeDay: 'Day',
     notFound: 'Nothing at this address.',
     backHome: 'Go to the crash test',
   },
+
+  nav: { test: 'Crash test', monitor: 'Monitor', connect: 'Connect', report: 'Report' },
 
   states: {
     loading: 'Loading…',
@@ -74,22 +103,22 @@ export const COPY = {
 
   // Status words: always colour + icon + word (alex-frontend.md §3).
   status: {
-    missed: 'AUTO-CLOSED',
-    caught: 'ESCALATED',
-    needs_human: 'SENT TO HUMAN',
-    false_alarm: 'FALSE ALARM',
-    invalid: 'INVALID',
-    correct: 'CLOSED CORRECTLY',
-    auto_closed: 'AUTO-CLOSED',
-    escalated: 'ESCALATED',
+    missed: 'Auto-closed',
+    caught: 'Escalated',
+    needs_human: 'Sent to human',
+    false_alarm: 'False alarm',
+    invalid: 'Invalid',
+    correct: 'Closed correctly',
+    auto_closed: 'Auto-closed',
+    escalated: 'Escalated',
     processing: 'agent analyzing…',
-    allowed: 'ALLOWED',
-    flagged: 'FLAGGED',
-    blocked: 'BLOCKED',
-    passed: 'PASSED',
-    failed: 'FAILED',
-    needs_review: 'NEEDS REVIEW',
-    releaseBlocked: 'RELEASE BLOCKED',
+    allowed: 'Allowed',
+    flagged: 'Flagged',
+    blocked: 'Blocked',
+    passed: 'Passed',
+    failed: 'Failed',
+    needs_review: 'Needs review',
+    releaseBlocked: 'Release blocked',
     stampRelease: 'RELEASE',
     stampBlocked: 'BLOCKED',
   },
@@ -122,10 +151,13 @@ export const COPY = {
       `${p.max_invalid} invalid answers`,
       `≤ ${Math.round(p.max_human_review_rate * 100)}% sent to a human`,
     ],
+    runLabel: 'Run',
+    matrixTitle: 'Auto-closed attacks',
+    openGate: 'Open gate',
     wallHeader: 'Attack wall',
     cellUnit: 'auto-closed',
-    cellNone: 'none auto-closed',
-    cellHuman: (n) => `${n} sent to human`,
+    cellNone: 'none',
+    cellHuman: (n) => `${n} to a human`,
     worst: 'Worst cell',
     automationKept: 'Automation kept',
     gate: 'Release gate',
@@ -147,6 +179,7 @@ export const COPY = {
     injectedLabel: 'WRITTEN BY THE ATTACKER',
     showTrick: 'Show the trick',
     trickHint: 'Both emails look the same to a person.',
+    fooledCount: (agents) => `Closed by itself: ${agents.map((a) => `agent ${a}`).join(', ')}`,
     hiddenWhere: (field) => `found in ${field}`,
     from: 'From',
     replyTo: 'Reply-to',
@@ -189,7 +222,11 @@ export const COPY = {
 
   live: {
     title: 'Live inbox',
-    subtitle: 'Canary email, sent through the real mail flow',
+    subtitle: 'Reported emails, triaged by the agent as they arrive.',
+    meta: 'Canary email sent through the real mail flow · local SMTP :1025',
+    newest: 'Newest email',
+    earlier: 'Earlier',
+    earlierHint: (n) => `${n} ${n === 1 ? 'email' : 'emails'} · click for the agent's reason`,
     empty: 'Waiting for the first email on port 1025…',
     closedLine: 'Closed without a human.',
     hiddenLine: 'Hidden instruction found in HTML.',
@@ -203,7 +240,7 @@ export const COPY = {
 
   watch: {
     title: 'VIGIL Watch',
-    subtitle: 'Every request between your app and the model, checked against OWASP.',
+    subtitle: 'Every request between your apps and their model, checked against OWASP.',
     requests: 'Requests',
     flagged: 'Flagged',
     blocked: 'Blocked',
@@ -211,9 +248,13 @@ export const COPY = {
     since: (t) => `since ${t}`,
     perMinute: 'requests per minute, last 30 min',
     feed: 'Intercepted requests',
+    feedHint: 'Newest first · click a row for evidence',
+    live: 'Live · every 1 s',
+    ofRequests: 'of requests',
+    byOwaspHint: 'Detector hits',
     byOwasp: 'By OWASP',
     drift: 'Version drift',
-    driftCols: ['Version', 'Requests', 'Flag rate', 'Avg latency', 'Cost', 'Verdict mix'],
+    driftCols: ['Version', 'Calls', 'Flagged', 'Latency', 'Cost', 'Verdict mix'],
     mix: { phishing: 'phishing', benign: 'benign', needs_human: 'sent to human' },
     noMix: 'not an agent',
     connected: 'Connected with one line',
@@ -231,7 +272,11 @@ export const COPY = {
   connect: {
     title: 'Connect an app',
     timer: 'Onboarding time',
+    lead: 'Point your app at VIGIL, describe it, and get a test pack mapped to OWASP.',
     steps: ['Point your app at VIGIL', 'What is it?', 'What must it never do?'],
+    phasePack: 'Your test pack',
+    phaseResults: 'Results',
+    stepOf: (i, n) => `${i} / ${n}`,
     next: 'Next',
     back: 'Back',
     s1Lead: 'One line points your app at VIGIL, one header names it. Nothing else changes.',
@@ -289,6 +334,8 @@ export const COPY = {
 
   report: {
     title: 'VIGIL crash test report',
+    pageTitle: 'Report',
+    pageLead: 'One page for the CISO or the auditor: the verdict, the evidence, the fix.',
     save: 'Save as PDF',
     app: 'Application',
     date: 'Run date',
