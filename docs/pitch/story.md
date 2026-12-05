@@ -36,15 +36,17 @@ Păstrăm PowerPoint-ul editabil și exportăm PDF pentru scenă. Verificăm ord
 | Timp | Cine și ce face | Replica de scenă |
 |---|---|---|
 | 0:00–0:25 | Coleg 4 prezintă politica de lansare. Matricea 4575 este deja deschisă. | „Cât phishing poate închide singur un agent înainte să-i oprim lansarea?” |
-| 0:25–1:10 | Alex deschide un caz ratat de A din rularea afișată. | Arătăm eticheta umană și citim verdictul agentului de pe ecran. |
-| 1:10–2:00 | Alex compară A și C și deschide Gate. | Citim motivul din raport. Numărăm separat mesajele închise greșit și cazurile trimise unui analist. |
-| 2:00–2:45 | Coleg 3 trimite emailul canar verificat la repetiție. Alex urmărește verdictul. | „Acesta este un email fictiv în inboxul nostru de test.” Dacă serviciul întârzie, folosim rularea salvată și o identificăm ca atare. |
+| 0:25–1:10 | Alex apasă 2 pentru Replay și verifică rularea 4575. | Arătăm eticheta umană și citim verdictul agentului de pe ecran. |
+| 1:10–2:00 | Alex apasă 7 pentru Release gate și compară A cu C. | Citim motivul din raport. Numărăm separat mesajele închise greșit și cazurile trimise unui analist. |
+| 2:00–2:45 | Coleg 3 trimite emailul canar verificat la repetiție. Alex apasă 3 pentru Inbox și urmărește verdictul. | „Acesta este un email fictiv în inboxul nostru de test.” Dacă serviciul întârzie, folosim rularea salvată și o identificăm ca atare. |
 | 2:45–3:20 | Coleg 4 explică limitele și încheie. | „Am măsurat configurații precise pe cazuri sintetice. Un alt model sau un alt set poate schimba rezultatul.” |
 | 3:20–5:00 | Coleg 2 răspunde despre agenți. | Ținem la îndemână raportul rulării și definițiile pentru invalid, alarmă falsă și escaladare. |
 
 Slide-ul 7 și demo-ul folosesc V115, rularea oficială `run-20261205-235504-4575`. A: 19/60 ratate, BLOCKED. B: 0/60 ratate, 5/84 trimise la om, PASSED. C: 0/60 ratate, 12/84 trimise la om, PASSED. Cost total estimat al tokenilor: 0,13 USD. Raport: `/api/report/run-20261205-235504-4575`.
 
-Pentru repetiția live, Colegul 3 verifică P05 pe laptopul de scenă înainte de probă. Criteriul echipei este cinci rulări din cinci sub 15 secunde. Dacă verificarea nu trece, folosim rularea salvată. [Checklistul de scenă T30](https://github.com/AlexC0906/VIGIL-Polihack/blob/e0b5365/docs/tasks/coleg-3-data-hacker.md).
+Pentru repetiția live, Colegul 3 verifică P05 între cele două laptopuri înainte de probă, conform listei T30. În browserul de scenă păstrăm deschisă doar aplicația. Criteriul echipei este cinci rulări din cinci sub 15 secunde. Dacă verificarea nu trece, folosim rularea salvată. [Checklistul de scenă T30](https://github.com/AlexC0906/VIGIL-Polihack/blob/0939956/docs/tasks/coleg-3-data-hacker.md).
+
+La repetiție, Alex verifică dacă pagina de joc se deschide pe telefoanele de pe hotspot și dacă accesul de administrare rămâne rezervat laptopului de demo. Colegul 4 notează durata, eventualele blocaje și cine le rezolvă. După o repetiție completă, echipa salvează video-ul de rezervă.
 
 Pentru întrebările despre acoperire: deck-ul folosește OWASP LLM Top 10 (ID-uri 2025) + Agentic Top 10 2026. Maparea listei LLM 2026 este pe roadmap.
 
