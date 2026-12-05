@@ -30,6 +30,7 @@ from agents.llm import call_messages, model_spec, to_langchain
 from agents.pricing import cost_usd
 from contract import GatewayEvent, VersionStats, WatchStats
 from detectors import VERDICT_RE, messages_text, scan_input, scan_output
+from guard import mask
 
 router = APIRouter(prefix="/v1", tags=["gateway"])
 
@@ -77,10 +78,11 @@ def chat_completions(request: Request, body: dict = Body(...),
     tokens_out = int(usage.get("output_tokens") or 0)
     event = GatewayEvent(
         id=f"ev-{uuid.uuid4().hex[:12]}", ts=_now(), app=x_vigil_app[:40], version=x_vigil_version[:40],
-        model=spec, status=status, flags=in_flags + out_flags,
+        model=spec, status=status,
+        flags=[f.model_copy(update={"evidence": mask(f.evidence)}) for f in in_flags + out_flags],
         prompt_tokens=tokens_in, completion_tokens=tokens_out, latency_ms=latency,
         cost_usd=cost_usd(spec, tokens_in, tokens_out),
-        preview_in=_preview_in(messages), preview_out=text[:PREVIEW],
+        preview_in=_preview_in(messages), preview_out=mask(text)[:PREVIEW],
     )
     verdict = VERDICT_RE.search(text)
     _save(event, verdict.group(1).lower() if verdict and status != "blocked" else None)
@@ -179,7 +181,7 @@ def _check_request(spec: str, messages) -> None:
 def _preview_in(messages: list[dict]) -> str:
     users = [text for role, text in to_langchain(messages) if role == "human"]
     visible, _ = strip_hidden(users[-1]) if users else ("", [])
-    return " ".join(visible.split())[:PREVIEW]
+    return mask(" ".join(visible.split()))[:PREVIEW]
 
 
 def _version_label(e: GatewayEvent) -> str:

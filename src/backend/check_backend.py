@@ -7,9 +7,10 @@
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
 
 
 def call(method, path, body=None):
@@ -18,6 +19,17 @@ def call(method, path, body=None):
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode())
+
+
+def status_of(path, raw):
+    """HTTP status of a raw POST (errors included)."""
+    req = urllib.request.Request(BASE + path, data=raw, method="POST",
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.status
+    except urllib.error.HTTPError as e:
+        return e.code
 
 
 def main():
@@ -76,6 +88,15 @@ def main():
     print("pack run:", pack_run["id"], f"{len(pack_run['results'])}/{len(pack['tests'])} results,",
           sum(not r["passed"] for r in pack_run["results"]), "failed,",
           sum(r["needs_review"] for r in pack_run["results"]), "need review")
+    # T49: masking, max body, rate limit (no model calls; invalid bodies, so no play answers are saved)
+    import guard
+    masked = guard.mask("RO49 AAAA 1B31 0075 9384 0000 / 1960523125789 / ana.pop@acme-cluj.test")
+    assert "1B31" not in masked and "196052" not in masked and "ana.pop" not in masked, masked
+    big = status_of("/api/play/answer", b"x" * (300 * 1024))
+    assert big == 413, big
+    codes = [status_of("/api/play/answer", b"{}") for _ in range(70)]
+    assert 429 in codes, codes
+    print(f"guard: masked {masked!r}; 300 KB -> {big}; play flood -> {codes.count(429)} x 429")
     print("report:", f"{BASE}/api/report/{run_id}")
     print("ALL OK")
 

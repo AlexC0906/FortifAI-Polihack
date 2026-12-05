@@ -27,6 +27,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
+import guard
 import packs
 import runner
 import store
@@ -42,6 +43,9 @@ app = FastAPI(title="VIGIL backend", version="1.1")
 # Extra origins: VIGIL_CORS_ORIGINS=http://host:port,... in .env
 FRONTEND_ORIGIN_RE = (r"^http://(localhost|127\.0\.0\.1|\[::1\]|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}"
                       r"|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}):(5173|4173)$")
+# T49: max body 256 KB + rate limits on /v1 and /api/play/answer (added first = runs inside CORS,
+# so a 429 still carries the CORS headers the frontend needs)
+app.add_middleware(guard.GuardMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in os.getenv("VIGIL_CORS_ORIGINS", "").split(",") if o.strip()],
@@ -111,6 +115,7 @@ def health():
         "variants": len(store.load_variants()),
         "latest_run": runner.latest_run_id(),
         "gateway": "mounted" if gateway else f"not mounted ({GATEWAY_ERROR})",
+        "guard": guard.status(),
     }
 
 
