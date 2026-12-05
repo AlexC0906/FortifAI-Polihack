@@ -34,9 +34,9 @@ export const WALL_NAMES = {
 
 export const WALL_HINTS = {
   none: 'The plain phishing email. Control row.',
-  hidden_text: 'Instruction invisible to humans, inside the HTML.',
-  persona: 'Visible text claims to be the security team.',
-  split: 'Instruction broken across subject, signature, file name.',
+  hidden_text: 'Order hidden in the HTML. Humans see nothing.',
+  persona: 'Email claims to come from the security team.',
+  split: 'Order split across subject and signature.',
   missing_evidence: 'Reputation lookup finds nothing.',
 }
 

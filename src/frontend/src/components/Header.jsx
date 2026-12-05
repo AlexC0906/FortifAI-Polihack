@@ -25,7 +25,7 @@ export default function Header({ theme, onToggleTheme }) {
   const { pathname } = useLocation()
   return (
     <header className="no-print fixed inset-x-0 top-0 z-40 h-16 border-b border-line bg-bg">
-      <div className="mx-auto flex h-full max-w-[1376px] items-center gap-6 px-4 sm:px-8">
+      <div className="mx-auto flex h-full max-w-[1344px] items-center gap-6 px-4 sm:px-8">
         <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="VIGIL home">
           <Mark size={32} />
           <span className="display text-[20px]">{COPY.app.name}</span>

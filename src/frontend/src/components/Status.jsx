@@ -43,7 +43,7 @@ export const STATUS = {
   gate_blocked: { tone: 'danger', Icon: ShieldX, word: COPY.status.releaseBlocked, fill: true },
 }
 
-export function StatusPill({ status, size = 'md', fill, className = '' }) {
+export function StatusPill({ status, size = "md", fill, className = "", title }) {
   if (status === 'processing') return <Spinner size={20} label={COPY.status.processing} />
   const s = STATUS[status]
   if (!s) return null
@@ -57,6 +57,7 @@ export function StatusPill({ status, size = 'md', fill, className = '' }) {
   const icon = { sm: 15, md: 17, lg: 22 }[size]
   return (
     <span
+      title={title}
       className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-2 font-bold tracking-[0.03em] ${sizes[size]} ${
         filled ? t.fill : `${t.border} ${t.text}`
       } ${className}`}

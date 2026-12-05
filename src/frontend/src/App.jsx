@@ -68,7 +68,7 @@ export default function App() {
   return (
     <>
       <Header theme={theme} onToggleTheme={toggleTheme} />
-      <main className="print-flat mx-auto max-w-[1376px] px-4 pb-16 pt-[88px] sm:px-8">
+      <main className="print-flat mx-auto max-w-[1344px] px-4 pb-16 pt-[84px] sm:px-8">
         <Routes>
           <Route path="/" element={<CrashTest />} />
           <Route path="/case/:runId/:variantId" element={<CaseReplay />} />
