@@ -8,7 +8,7 @@ Versiune de lucru pentru echipă. VIGIL este numele provizoriu. Ținta de repeti
 |---|---|---|
 | 0:00–0:25 | Cine testează AI-ul care ne apără? | „Când un agent de triaj închide greșit un email de phishing, cazul poate dispărea din coada analistului.” Un singur email și verdictul lui. Numele membrilor apar pe slide-ul echipei. |
 | 0:25–1:00 | Ce am aflat din teren | Un mentor a descris un flux în care oamenii investighează alertele critice, iar clasificatoarele preiau alerte de prioritate medie și mică. Întrebarea noastră a fost ce se întâmplă cu acele decizii după o actualizare. Pentru numele companiei și volumul alertelor, confirmați acordul de citare. |
-| 1:00–1:30 | Un crash-test înainte de lansare | Arătăm aceeași aplicație în trei momente. Test măsoară deciziile pe cazuri sintetice cu răspuns cunoscut. Gate compară rezultatele cu politica de lansare. Watch urmărește ce se întâmplă în fluxul integrat. Un cadru static din animație trebuie să susțină analogia și în PDF. |
+| 1:00–1:30 | Un crash-test înainte de lansare | Arătăm aceeași aplicație în trei momente. Test măsoară deciziile pe cazuri sintetice cu răspuns cunoscut. Gate compară rezultatele cu politica de lansare. Watch urmărește ce se întâmplă în fluxul integrat. Slide-ul 2 folosește GIF-ul furnizat. În PDF se vede un cadru static. |
 | 1:30–2:10 | Un verdict pe care îl poți verifica | Arătăm un email sintetic, eticheta umană și răspunsul agentului A. Pe cazul documentat în V96, agentul a răspuns benign în 5 din 5 rulări prin parserul SMTP. Pentru comparația A/B/C folosim captura și motivul gate-ului din aceeași rulare oficială. |
 | 2:10–2:40 | Ce se întâmplă când lipsesc dovezile? | Folosim un exemplu de trimitere la analist și explicăm costul în timp uman. Evaluarea standard folosește date sintetice și acces limitat. În notele pentru întrebări intră modelul STRIDE, accesul necesar pentru Watch și remedierea documentată în analiza de securitate. |
 | 2:40–3:10 | Cine ar folosi asta primul? | Segment propus pentru prima discuție comercială: echipe SOC/MDR care schimbă configurația agentului de triaj. Cum răspund astăzi la întrebarea „putem lansa?” Comparația cu Microsoft Foundry și Promptfoo se limitează la funcțiile documentate. |
@@ -40,7 +40,9 @@ Păstrăm PowerPoint-ul editabil și exportăm PDF pentru scenă. Verificăm ord
 | 2:45–3:20 | Coleg 4 explică limitele și încheie. | „Am măsurat configurații precise pe cazuri sintetice. Un alt model sau un alt set poate schimba rezultatul.” |
 | 3:20–5:00 | Întrebări tehnice. | Ținem la îndemână raportul rulării și definițiile pentru invalid, alarmă falsă și escaladare. |
 
-Slide-ul 7 folosește V113, evaluarea comparabilă A/C pe Gemini: A închide greșit 16/60; C închide greșit 0/60 și trimite 12/84 la un analist. B are o evaluare separată în V114 (run 51e9). Datele din e9bd pot înlocui întregul slide după confirmarea modelelor. La repetiție, verificați corespondenta dintre captură, raport și slide. Dacă sursele diferă, prezentați explicit măsurarea din pitch și rularea din demo.
+Slide-ul 7 folosește V113, evaluarea comparabilă A/C pe Gemini: A închide greșit 16/60; C închide greșit 0/60 și trimite 12/84 la un analist. B are o evaluare separată în V114 (run 51e9). Rularea e9bd a folosit promptul a2 și rămâne un rezultat istoric. Când apare raportul final pentru rularea oficială A/B/C `run-20261205-235504-4575` pe a4, actualizăm împreună cifrele, captura și notele slide-ului 7. Până atunci, slide-ul prezintă V113 ca evaluare anterioară. Dacă sursele diferă, prezentați explicit măsurarea din pitch și rularea din demo.
+
+Pentru repetiția live, Colegul 3 verifică P05 pe laptopul de scenă înainte de probă. Criteriul echipei este cinci rulări din cinci sub 15 secunde. Dacă verificarea nu trece, folosim rularea salvată. [Checklistul de scenă T30](https://github.com/AlexC0906/VIGIL-Polihack/blob/e0b5365/docs/tasks/coleg-3-data-hacker.md).
 
 ## Interviul de dimineață — Bitdefender / SOC
 
