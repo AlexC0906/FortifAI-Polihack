@@ -1,7 +1,7 @@
 # Now — Polihack
 
 > Rewritten (not appended) at every sync and at the end of every work session. Max 40 lines.
-> Last update: 2026-12-05 16:30 by Claude for Alex (replan after mentor feedback)
+> Last update: 2026-12-05 18:50 by Claude for Coleg 3 (security review + session end); rest from 16:30 replan
 
 ## Phase
 3 Build. VIGIL scope narrowed (D-007) and trust model + roles for 5 set (D-008). Brief rewritten.
@@ -15,6 +15,7 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - business.md written: ICPs, offer, trust model, GTM, Patrocle (7.8 now → 8.6 with top moves).
 - AEGIS-era docs moved to `docs/archive/` (`2026-12-04-*`).
 - Coleg 3: 24 cases + 84 variants (with OWASP ids) + intel.json in main; SMTP live tested; `detectors.py` (T42) + 14 tests, 0 false LLM01 on legit; unseen attacks 10/22 first run → 18/22 after generic fixes (V95). `python check_data.py` checks it all. Labels await 2 human checks; play verdicts await agent A + API key.
+- Security review (`.audit/2026-12-05-security-review.md`): detectors were quadratic (200 KB input froze them for minutes = gateway DoS) → now <1 s, 16 tests; `smtp_inbox.py` accepts only this laptop by default (`--allow <hacker IP>` on stage), max 10 emails/min, bodies capped at 20 000 chars.
 
 ## In progress (who → what → task ID)
 - Coleg 1 → backend: API on mocks, runner, metrics, gate (T27)
@@ -27,6 +28,7 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - 5 real names for team.md.
 - Pitch time on 2026-12-06.
 - Gemini free-tier rate limits: cache every run; live demo uses a small subset.
+- Backend admin routes (`/api/runs`, `/api/stage/*`, `/api/live/*`) are open to anyone on the event wifi: lock to the demo laptop + narrow CORS before M4 (T47, Coleg 1).
 - Trap 1 email: P04-hidden_text (routine IBAN change, humans trust the AI more) instead of P03, if agent A falls for it in the truth test; replay in Trap 2 should be the same email (Coleg 3 proposes, Coleg 4 + Alex decide).
 
 ## Next 3 moves

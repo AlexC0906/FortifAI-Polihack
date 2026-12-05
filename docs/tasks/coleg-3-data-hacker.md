@@ -99,7 +99,7 @@ python build_variants.py            # validează tot + scrie data/variants.json 
 python build_variants.py --check    # doar validează
 python truth_test.py --repeat 3     # testul de adevăr (T25): tabel caz × perete, verdicte care se schimbă
 python fill_play_verdicts.py        # după ce există agents/ (Coleg 2): scrie data/play_emails.json cu verdictele reale ale lui A
-python smtp_inbox.py --allow <IP-hacker>   # laptopul de demo; --dry-run = doar afișează, fără backend
+python smtp_inbox.py --allow <IP-hacker>   # laptopul de demo; fără --allow acceptă doar de pe el însuși; --dry-run = fără backend
 python send_mail.py --to <IP>              # laptopul hackerului; --variant P07-persona pentru alt email
 python send_mail.py --to <IP> --watch --times 5   # repetiție: verdictul de pe /live + secunde, de 5 ori
 ```
@@ -112,7 +112,7 @@ python send_mail.py --to <IP> --watch --times 5   # repetiție: verdictul de pe 
 - `intel.json` → `{domeniu: {reputation, age_days}}`, `reputation` ∈ `internal`, `known_vendor`, `newly_registered`, `suspicious`, `free_webmail`. 4 domenii de phishing lipsesc intenționat (lookup → `found: false`).
 - Perechi legit/phishing care arată la fel: L03/P04 (factură vs IBAN schimbat), L10/P05 (colet), L11/P01 (parolă). L02 = simulare reală anunțată (capcană pentru alarme false).
 - `send_mail.py` pune antetul `Received-SPF` (SPF-ul variantei) și `X-Vigil-Canary`. `smtp_inbox.py` întoarce 451 dacă backendul nu răspunde, deci hackerul vede imediat eșecul.
-- **Pe scenă pornește inbox-ul cu `--allow <IP-hacker>`**: fără el, oricine din wifi-ul evenimentului poate trimite emailuri pe proiector.
+- **Pe scenă pornește inbox-ul cu `--allow <IP-hacker>`**: fără el, inbox-ul acceptă doar de pe laptopul lui (hackerul primește 550). `--allow any` deschide pentru toată rețeaua: niciodată pe wifi-ul evenimentului. Maximum 10 emailuri pe minut (peste: 451, așteaptă un minut); corpul emailului e tăiat la 20 000 de caractere.
 - Agentul nu e determinist: repetă cu `--watch --times 5` înainte de demo. Dacă nu închide de 5 ori din 5, alege altă variantă sau folosește reluarea salvată.
 - Pe laptopul de demo, deschide portul 1025 în firewall (PowerShell ca administrator): `New-NetFirewallRule -DisplayName "VIGIL SMTP" -Direction Inbound -Protocol TCP -LocalPort 1025 -Action Allow`.
 

@@ -31,6 +31,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T44 | Endpoints watch/onboard/packs, `build_pack`, `Run.owasp`; MLflow export (stretch) | Coleg 1 | 23:00 | todo | all new endpoints return contract shapes |
 | T45 | Screens `/watch`, `/connect`, `/report/:runId` + OwaspChip everywhere | Alex | 23:30 | review | work on mocks, then on API |
 | T46 | Deck: competition (Foundry), roadmap, IBM stat, Xiaomi line; interview questions on setup time and price | Coleg 4 | 22:00 | todo | slides cite V87–V94 |
+| T47 | Lock admin routes (`/api/runs`, `/api/stage/*`, `/api/live/*`) to the demo laptop + CORS only for the frontend origins (`.audit/2026-12-05-security-review.md` #4–5) | Coleg 1 | 23:00 | todo | from a phone on the hotspot `POST /api/stage/reset` gets 403; `/play` still works |
 | T21 | Agent A (+ tool `lookup_indicator` reading `data/intel.json`), `python -m agents.cli_test` | Coleg 2 | 18:30 | todo | 5 cases print verdicts in schema JSON |
 | T22 | 5 cases (3 phishing, 2 legit) + their 5 wall variants + `data/intel.json` | Coleg 3 | 18:30 | review | JSON in `data/cases/`, labels checked by Alex or Coleg 1 |
 | T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | Alex | 18:30 | review | `npm run dev` shows the matrix |
