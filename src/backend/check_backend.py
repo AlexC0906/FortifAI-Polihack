@@ -72,6 +72,14 @@ def main():
     assert "proposed_action" in latest and "guard_held" in latest, latest
     print("guard switch:", call("GET", "/api/guard"), "| live item: action", latest["proposed_action"],
           "held", latest["guard_held"], "recipients", latest["recipients"])
+    official = health.get("latest_run")              # the run on screen before this check started its own
+    if official:
+        g = call("GET", f"/api/runs/{official}/guard")    # T63: Guard on A's recorded answers, no model calls
+        print(f"guard on {official} (A): missed {g['missed']}/{g['phishing_total']}, false alarms "
+              f"{g['false_alarms']}/{g['legit_total']}, to a human {g['needs_human']}/{g['total']} "
+              f"({g['needs_human_pct']}%), {'PASSED' if g['passed'] else 'BLOCKED'}")
+        if official == "run-20261205-235504-4575":
+            assert (g["missed"], g["false_alarms"], g["needs_human"]) == (0, 0, 19), g
     owasp = run.get("owasp", {}).get("A", [])
     print("owasp A:", [(r["owasp"], f"{r['failed']}/{r['tests']}") for r in owasp])
 
