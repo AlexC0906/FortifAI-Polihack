@@ -86,6 +86,50 @@ Sub-line for the slide: "Their 98% is graded against their own analysts on a nor
 
 **Priority for the hackathon story:** ICP 1 first, ICP 3 second (the mentor's smaller companies), ICP 2 third.
 
+## 4b. Named target accounts (none contacted yet)
+
+**Tier A — design partners to approach this week (they build or run AI that decides, and sell it to smaller companies)**
+
+| Company | Why them (evidence) | What they would test with VIGIL | Way in |
+|---|---|---|---|
+| **Safetech Innovations** (Bucharest, BVB) | >500 clients, own SOC; uses in-house AI tools in service delivery; building **CYBER-IN-A-BOX, an AI security toolkit for SMEs** (V73) | its AI triage/toolkit before it ships to SMEs; a white-label "independently crash-tested" report for those SMEs | mentors, DefCamp, investor relations contact on BVB |
+| **Bitdefender** (MDR + GravityZone, RO) | CLAIRE agentic triage across customer environments (V17); AI Guardian for agent actions (V74); MDR for MSPs and small businesses | outside-in crash test of a triage flow; independent numbers next to AI Guardian | the Bitdefender mentor at PoliHack |
+| **Druid AI** + resellers (IT HIT) | 350+ clients; RO assistants at Alpha Bank Romania, BCR Leasing, Transilvania Leasing, KRUK (V76); has an internal QA agent, not an independent one | pre-launch test of client assistants (chatbot target), white-label for resellers | partner programme, Bucharest |
+| **Bit Sentinel**, **SCUT (Orange Business)** | RO SOC/MDR providers (evidence §5) | CI gate on any AI they add to triage | DefCamp, LinkedIn |
+
+**Tier B — Cluj builders who ship AI to smaller companies (mentor's segment)**
+
+| Company | Why | What they buy |
+|---|---|---|
+| RebelDot, Linnify, AscentCore, Tapptitude, X2 Labs (V72) | build AI products for clients | per-project pre-launch test + report at hand-over |
+| CUBE alliance (Cyber Global, Evozon, Atracore…) (V71) | sells data & AI plus cybersecurity & compliance | VIGIL inside their compliance offer |
+| Synorix (Cluj, agent governance) (V71) | governs agents, does not crash-test them | partner: they govern, we test |
+
+**Tier C — large deployers (later, longer sales)**
+
+| Company | AI in production | Target |
+|---|---|---|
+| Banca Transilvania (HQ Cluj) | Chat BT, >700k users (V66); BT Go assistant for 600k companies (V67) | chatbot |
+| Libra Internet Bank | "Lia" via OpenAI insulted a customer (V64) | chatbot regression gate |
+| eMAG | iZi agent, >900k users, ~200M lei AI budget (V77) | chatbot / shopping agent |
+| Raiffeisen, BCR, ING, CEC | AI in customer relations and fraud (V85) | chatbot + SOC |
+
+**World (proof the buyer type exists):** MSSPs that already let an AI SOC agent close alerts — CBTS (30–50% autonomous), ECS (70% of Tier-1), a European MSSP at 90–95% accuracy (V78); Atos runs a "virtual SOC analyst" (V79). Each changes models and prompts and must show clients it still works.
+
+## 4c. Buyer profile — who signs, and why
+
+**Primary: the MSSP/MDR that sells "AI-powered" security to smaller companies**
+- Size: 50–500 people, 24/7 SOC, many SMB and mid-market clients, often NIS2-regulated clients.
+- Situation: adds an AI agent to triage (own build or Dropzone/CLAIRE-type), lets it close part of the alerts (V78).
+- Pain: one model or prompt change can silently make it miss more (V32); SMB clients can't check the AI themselves; NIS2 clients must assess effectiveness (V49).
+- Who signs: Head of SOC or CTO. Champion: SOC automation engineer. Blocker: their client's CISO, worried about data → answered by D-008 (no data leaves).
+- Buys: CI gate per agent version + canaries + white-label report for their clients.
+- Says yes when: it runs on their staging, nothing leaves their network, costs less than one analyst-month, and the report helps them sell.
+
+**Secondary: the builder who ships AI to a smaller company** (Druid partners, Cluj dev shops) — buys a fixed-price pre-launch test and a report at hand-over; the end client (the smaller company) benefits but rarely pays directly.
+
+**The smaller company itself** (mentor's point): wants AI security without mistakes but has no SOC and little budget (Romania: 5.2% of firms use AI, V68). We reach it through its MSSP or builder, not one by one. Never test a company's public chatbot without written permission.
+
 ## 5. Offer (exact, hypotheses)
 
 | Product | What the customer gets | Price (hypothesis) | Anchor |
@@ -147,3 +191,28 @@ Why lower than the 9.2 in the team brief: that score assumed interviews done and
 | Von Restorff | von Restorff 1933 | In the crash-test matrix, one red cell gets the accent colour and is the one we click into | do people look at it first in a 5-second test? |
 
 **Ethics check (publicity test, Thaler & Sunstein)**: Trap 1 says "voluntary simulation, anonymous answers" before it starts, and the reveal says what we built and what was real. We would be fine explaining every nudge to the jury. Keep it that way.
+
+## 9. Competition and how we differ
+
+**The landscape in one line:** AI security testing is being bought by the big platforms (Promptfoo → OpenAI, Lakera → Check Point, Protect AI → Palo Alto, SPLX → Zscaler; V80–V82, competitors table), while independents still raise big rounds (Mindgard, HiddenLayer, Noma; V83). Nobody we found sells a crash test with **SOC ground truth** for triage agents.
+
+| Category | Named players | What they do | Where they stop | VIGIL's difference |
+|---|---|---|---|---|
+| Generic AI red teaming | Promptfoo (OpenAI), Check Point AI Red Teaming (Lakera), Prisma AIRS (Protect AI), Zscaler (SPLX), Mindgard, HiddenLayer, Giskard, Noma | attack any LLM app: injection, jailbreak, tool misuse, data leaks | no "is this email phishing?" ground truth; no miss / false-alarm / unsafe-auto-close metrics; mostly owned by platform or model vendors; Giskard covers chat agents only (V84) | labelled SOC cases + decision metrics + release gate; independent of any platform |
+| Runtime guards | Bitdefender AI Guardian (V74), Check Point AI Agent Security, Noma, HiddenLayer runtime | block bad actions while the agent runs | don't measure if the agent's *decisions* are right | complementary: we measure, they block |
+| AI SOC vendors' own evals | CrowdStrike (>98% vs own MDR, V19), Dropzone, Prophet, ReliaQuest (V20) | grade their agent on their data | self-graded, normal days only, no adversarial cases published | outside referee, bad-day cases, same test after every update |
+| Benchmarks / research | CyberSOCEval, Simbian, SOCBench, ALERT-BENCH (V25, V70) | compare models on SOC tasks | models not configured agents; one-off | your prompt + model + tools, continuously |
+| BAS / email validation | Cymulate, Picus, AttackIQ | send payloads, check the gateway blocks them | don't judge the AI's decision on a reported email | we judge the decision and the auto-close |
+| Phishing simulation | KnowBe4, Hoxhunt, Cofense | test employees | weak evidence it works (V43–V45); legal limits (V54) | we test the machine, not people |
+| Platform QA | Druid QA Agent (V76) | QA inside one conversational platform | not independent, one platform | vendor-neutral, works on any endpoint |
+| Labs | AV-Comparatives, SE Labs, MITRE | independent product tests | no AI SOC agent test found (V24) | the missing lab for AI agents |
+| Local adjacent | AISafe Labs (V86), Synorix (V71), pentest firms | web pentest; agent governance; manual tests | not AI-decision testing | partners, not rivals |
+
+**Our edge in one sentence:** the only independent crash test that tells an MSSP, before and after every change, which real attacks its AI agent will close by itself — without touching the MSSP's or its clients' data.
+
+**What is new (and what isn't):**
+- New (none found in this search): labelled SOC ground truth + decision metrics + release gate + live canaries + zero-data runner, in one product.
+- Not new: prompt-injection testing itself (big vendors do it); say so in Q&A.
+- Moat over time: the case library, results history across model versions, and trust from being independent. A strong team can copy the MVP fast (honest risk).
+
+**Answer to "why not Promptfoo / Check Point?":** "Use them to check your agent can't be jailbroken. They don't know whether an email is phishing, so they can't tell you how many real attacks your agent closes by itself. We can, and we're not owned by a model or firewall vendor."
