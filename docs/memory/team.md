@@ -7,10 +7,10 @@ Each person has one **heavy** role (most of their time) and one **light** role. 
 
 | Person | Heavy role | Light role | Final call on | Strengths | Availability |
 |---|---|---|---|---|---|
-| Alex (lead) | Frontend: all 6 screens (`docs/tasks/alex-frontend.md`) | then helps where blocked; product decisions | Product, design | ? | full event |
-| Coleg 1 (name ?) | Backend: API, runner, cache, metrics, gate, play/stage/live (`coleg-1-backend.md`) | integration | Tech lead, `contract.py` | ? | full event |
+| Alex (lead) | Frontend: all 6 screens (`docs/tasks/alex-frontend.md`) | then helps where blocked; product decisions | Product, design, tech lead, `contract.py` (D-017) | ? | full event |
+| Coleg 1 (name ?) | left the team 2026-12-06 ~00:30; his backend is in main and owned by Coleg 3 (D-017) | — | — | — | — |
 | Coleg 2 (name ?) | Agent A/B/C + lookup tool + hardening (`coleg-2-agent.md`) | chatbot target (stretch) | agent prompts | ? | full event |
-| Coleg 3 (name ?) | Test data: 24 cases, walls, play emails, SMTP live email; the "hacker" (`coleg-3-data-hacker.md`) | label checks | case labels | ? | full event |
+| Coleg 3 (name ?) | Test data: 24 cases, walls, play emails, SMTP live email; the "hacker" (`coleg-3-data-hacker.md`) + backend since D-017 (`coleg-1-backend.md`) | label checks | case labels | ? | full event |
 | Coleg 4 (name ?) | Pitch + validation: interviews, deck, demo direction, rehearsals, backup video (`coleg-4-pitch-validation.md`) | evidence checks | claims on slides | ? | full event |
 
 Roles: D-009 (supersedes D-008 point 6).

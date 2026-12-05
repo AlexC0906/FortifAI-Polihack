@@ -14,6 +14,13 @@
 
 -->
 
+### D-017 · 2026-12-06 · Coleg 1 left the team; his remaining work is split among the four of us
+- Decision: Coleg 1 left on 2026-12-06 around 00:30. His code is in main (PR #13: T27, T44, T47; T49 finished 2a443f5). Split: **Coleg 3** owns the backend (app, runner, metrics, store, guard): bugs, `check_backend.py` before every rehearsal, backend on the demo laptop on stage, and T37 after the event. **Alex**: final call on tech lead + `contract.py`, and the phone check of T47 inside T34. **Coleg 2**: reviews `app.py` inside T56 and does T54 step 4 (`pack_to_run.py`) only if it helps the demo. **Coleg 4**: demo-script roles and the team slide without Coleg 1, and second human on the label check (with Alex).
+- Why: four people, demo-first; each area keeps exactly one owner; the person who already runs the live email and the official run (Coleg 3) runs the server it depends on.
+- Alternatives we rejected: dropping backend checks before the demo (the demo is 50% of the score); one person taking everything (bottleneck at the rehearsals).
+- Owner: Alex (approved in chat by Coleg 3's human, 2026-12-06)
+- Status: active
+
 ### D-016 · 2026-12-05 · Console v2: status card + equal tiles on a 12-column grid; Connect explains the gateway
 - Decision: (1) Every console page opens with a status card (the answer to the page's question, a glyph, labelled facts, one action), then 4 equal tiles, then cards on a 12-column grid (24 px gutters, 10 px card radius, titles inside cards, no dividers). Labelled facts replace `a · b · c` meta strings. (2) Replay key 2 and "Open the replay" go to P04-persona, the case real agent A falls for (V96, V107). (3) The frontend mock run mirrors V107 for A and C (A 16/60: persona 8, hidden 5, split 3; C 0/60, 12/84 to a human); B stays illustrative and the screen keeps the MOCK DATA badge. (4) Connect step 1 explains the integration in depth: VIGIL is an OpenAI-compatible gateway; the app changes only base_url (or just `OPENAI_BASE_URL`, no code), the provider key stays in the gateway, headers are labels (app, version, optional canary); a flow diagram, 4 methods (no code, Python, Node.js, curl), a live connection check and the gateway's protections from D-013 (per-app token shown as planned).
 - Why: Alex found D-012 still templated and unclear on integration ("how does OpenAI with a header call my service?"); the jury scores demo and security principles, so the screens must match what the backend really does.

@@ -1,10 +1,10 @@
 # Now — Polihack
 
 > Rewritten (not appended) at every sync and at the end of every work session. Max 40 lines.
-> Last update: 2026-12-06 00:20 by Claude for Coleg 2 (agents, gateway, packs, C a4); 23:00 by Claude for Coleg 3; rest from 16:30 replan
+> Last update: 2026-12-06 00:45 by Claude for Coleg 3 (Coleg 1 left, D-017); 00:20 for Coleg 2; rest from 16:30 replan
 
 ## Phase
-3 Build. VIGIL scope narrowed (D-007) and trust model + roles for 5 set (D-008). Brief rewritten.
+3 Build, four people since 2026-12-06 ~00:30: Coleg 1 left, his work split in D-017. VIGIL scope D-007, trust model D-008.
 
 ## Sprint goal
 S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
@@ -18,22 +18,21 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - Coleg 3: 24 cases + 84 variants + intel.json; detectors (T42) 18 tests, unseen 10/22 → 18/22 (V95); security review + T49 (gateway: masked IBAN/CNP/e-mail, 60 req/min outside clients) + T50 (pinned deps, pip-audit/npm audit clean, `scan_secrets.py`) done. `python check_data.py` checks it all. Labels await 2 human checks.
 
 ## In progress (who → what → task ID)
-- Coleg 1 → backend merged into main 00:40 (T27, T44 without MLflow, T47 admin lock + CORS, T49 guards); `check_backend.py` ALL OK. Frontend now talks to the live API by default (`VITE_USE_MOCK=1` for mocks); all 9 screens load on the official run with 0 console errors. `/api/runs/latest` = newest run by name, or pinned with `VIGIL_DEMO_RUN`
-- Coleg 2 → `/security-review` of gateway + packs (T56); holdout run A/C after the official run; rest of T54 (adv pack) after the event
-- Coleg 3 → live rehearsal once the backend is in main (T30, T32), labels review with 2 humans
-- Coleg 4 → mentor interviews, deck v0 (T26, T31)
-- Alex → names/keys (T19), frontend skeleton + matrix, `/play` `/stage`, replay (T23, T24, T29)
+- Coleg 3 → owns the backend since D-017 (T57): `check_backend.py` ALL OK on main 2a443f5 (latest run = 4575, rerun replays the cached V115 answers at cost 0, one mask rule); live email on stage (T30, other-laptop test left); labels with Alex + Coleg 4. Backend (T27, T44, T47, T49) merged 00:40 by Alex; frontend on the live API, `VITE_USE_MOCK=1` for mocks; `/api/runs/latest` newest by name or `VIGIL_DEMO_RUN`
+- Coleg 2 → `/security-review` of gateway + packs + `app.py` (T56); T54 step 4 only if it helps the demo
+- Coleg 4 → demo-script roles + team slide for four (T58), slide 7 on V115, interviews (T26), deck (T31)
+- Alex → tech lead + `contract.py` (D-017); phone check of T47 inside T34; screens on real data
 
 ## Blockers / decisions needed
-- 5 real names for team.md.
+- 4 real names for team.md.
 - Pitch time on 2026-12-06.
 - Gemini key on billing since ~23:30: daily limit gone; per-minute limit remains (keep MAX_PARALLEL low). 30 s timeout on every model call is in main (8e3387e).
-- Backend admin routes (`/api/runs`, `/api/stage/*`, `/api/live/*`) are open to anyone on the event wifi: lock to the demo laptop + narrow CORS before M4 (T47, Coleg 1); same PR: `RateLimit(per_minute=30).check(request)` from `ratelimit.py` on `/api/play/answer` (T49)
+- Admin routes are locked to the demo laptop (T47, in main); still to prove from a hotspot phone (T34).
 
 ## Next 3 moves
-1. Backend skeleton serves the mocks by 17:30 (contract is `src/backend/contract.py`, T20 done).
-2. Backend (T27) into main → live rehearsal `send_mail.py --watch --times 5` (T30) + cached full run (T32).
-3. Bitdefender mentor interview before 20:00 (T26).
+1. Rehearsal 1 on main: `check_backend.py` → `send_mail.py --check` → full demo flow (T57, T35).
+2. T30 from a second laptop (firewall TCP 1025 + `smtp_inbox.py --allow <IP>`).
+3. Labels confirmed by Alex + Coleg 4; slide 7 on V115 (Coleg 4).
 
 ## Risk to the deadline
 Medium: agent may not fall live → truth test early, cached run; chatbot target only after M4.
