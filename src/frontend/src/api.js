@@ -1,8 +1,9 @@
 // The ONLY place that knows where data comes from (alex-frontend.md §1).
-// USE_MOCK = true  -> /mock/*.json (copies of src/shared/mock/)
-// USE_MOCK = false -> the FastAPI backend on :8000 (shapes in src/backend/contract.py)
+// Default: the FastAPI backend on :8000 (shapes in src/backend/contract.py).
+// Mock data (/mock/*.json, copies of src/shared/mock/): start Vite with VITE_USE_MOCK=1
+//   e.g.  VITE_USE_MOCK=1 npm run dev   (PowerShell: $env:VITE_USE_MOCK=1; npm run dev)
 
-export const USE_MOCK = true
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === '1'
 
 export const API_BASE = `http://${window.location.hostname}:8000`
 

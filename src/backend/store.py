@@ -7,6 +7,7 @@ so the whole chain can be tested before the real data exists.
 """
 
 import json
+import os
 import threading
 from pathlib import Path
 from typing import Any, Optional
@@ -157,10 +158,15 @@ def load_results(run_id: str) -> list[dict]:
 def latest_run_id() -> Optional[str]:
     if not RUNS_DIR.exists():
         return None
+    pinned = os.getenv("VIGIL_DEMO_RUN", "").strip()       # e.g. run-20261205-235504-4575 (the official run)
+    if pinned and run_path(pinned).exists():
+        return pinned
     runs = [p for p in RUNS_DIR.glob("run-*.json") if not p.name.endswith(".results.json")]
     if not runs:
         return None
-    return max(runs, key=lambda p: p.stat().st_mtime).stem
+    # Newest by the timestamp in the name (run-YYYYMMDD-HHMMSS-xxxx), not by file mtime:
+    # a fresh git clone gives every file a random mtime.
+    return max(runs, key=lambda p: p.stem).stem
 
 
 # ---------- answer cache ----------
