@@ -110,6 +110,8 @@ export const COPY = {
     title: 'Crash test',
     subtitle: (variants, agents) =>
       `${variants} test emails per agent, ${agents} agents, 5 attack walls`,
+    headline: 'Attacks closed without a human:',
+    headlineItem: (a, missed, total) => `${a} ${missed} of ${total}`,
     run: 'Run crash test',
     running: 'Running…',
     progress: (done, total) => `${done} / ${total} tests`,

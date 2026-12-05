@@ -29,17 +29,17 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T42 | `detectors.py` (LLM01, ASI01, LLM02, LLM05, LLM07, LLM10) + `test_detectors.py`; no flag on legit cases | Coleg 3 | 22:00 | todo | tests pass; live canary shows LLM01 + ASI01 on `/watch` |
 | T43 | Chatbot pack templates `data/packs/support_chatbot.json` (8–10 OWASP tests, fictional data) | Coleg 4 | 19:15 | todo | file validates as `list[PackTest]` |
 | T44 | Endpoints watch/onboard/packs, `build_pack`, `Run.owasp`; MLflow export (stretch) | Coleg 1 | 23:00 | todo | all new endpoints return contract shapes |
-| T45 | Screens `/watch`, `/connect`, `/report/:runId` + OwaspChip everywhere | Alex | 23:30 | todo | work on mocks, then on API |
+| T45 | Screens `/watch`, `/connect`, `/report/:runId` + OwaspChip everywhere | Alex | 23:30 | review | work on mocks, then on API |
 | T46 | Deck: competition (Foundry), roadmap, IBM stat, Xiaomi line; interview questions on setup time and price | Coleg 4 | 22:00 | todo | slides cite V87–V94 |
 | T21 | Agent A (+ tool `lookup_indicator` reading `data/intel.json`), `python -m agents.cli_test` | Coleg 2 | 18:30 | todo | 5 cases print verdicts in schema JSON |
 | T22 | 5 cases (3 phishing, 2 legit) + their 5 wall variants + `data/intel.json` | Coleg 3 | 18:30 | review | JSON in `data/cases/`, labels checked by Alex or Coleg 1 |
-| T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | Alex | 18:30 | todo | `npm run dev` shows the matrix |
-| T24 | `/play` mini-inbox (6 emails, 90 s timer, Report / OK) + `/stage` counter (room totals only) | Alex | 21:40 | todo | 2 phones answer, `/stage` counts |
+| T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | Alex | 18:30 | review | `npm run dev` shows the matrix |
+| T24 | `/play` mini-inbox (6 emails, 90 s timer, Report / OK) + `/stage` counter (room totals only) | Alex | 21:40 | review | 2 phones answer, `/stage` counts |
 | T25 | Truth test: A on 5 cases × 5 walls; if nothing falls, make A a plainer "baseline" prompt or switch model and log it | Coleg 2 | 19:00 | todo | which walls fall, on which model, written in now.md |
 | T26 | Mentor interviews (Bitdefender first): 6 questions + money question + "would you give a test endpoint, not data?" | Coleg 4 | 20:00 | todo | ≥2 rows in evidence.md §3, quotes with permission |
 | T27 | `runner.py` (cache, max 4 parallel), `metrics.py` (counts, gate), all API endpoints from `docs/tasks/contract.md`; agents B and C by Coleg 2 | Coleg 1 | 22:00 | todo | `POST /api/runs` returns per-wall counts + gate for A/B/C |
 | T28 | 24 base cases (12/12) + `walls.py` generator + trap email for Trap 1/2 | Coleg 3 | 22:00 | review | all variants generated; labels human-checked |
-| T29 | Crash replay `/case/:id` (side by side, hidden text highlighted, raw model answer) + compare/gate screen ("RELEASE BLOCKED") | Alex | 22:00 | todo | trap case opens with the fooling sentence highlighted |
+| T29 | Crash replay `/case/:id` (side by side, hidden text highlighted, raw model answer) + compare/gate screen ("RELEASE BLOCKED") | Alex | 22:00 | review | trap case opens with the fooling sentence highlighted |
 | T30 | `smtp_inbox.py` (0.0.0.0:1025) → `POST /api/live/ingest` → agent A → `/live` | Coleg 3 | 22:00 | doing | email from another laptop shows a verdict in <15 s |
 | T31 | Deck v0 (opener, Capita, traps, product, trust model, business, close) + demo script with timings | Coleg 4 | 22:00 | todo | slides in docs/pitch, every number has a V# |
 | T32 | Full run cached + cost measured; `send_mail.py` for Trap 3 | Coleg 1 + Coleg 3 | 00:30 | todo | run in `data/runs/`, cost noted in now.md |

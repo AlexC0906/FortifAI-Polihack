@@ -66,8 +66,21 @@ export default function CrashTest() {
         <div>
           <h1 className="heading text-[40px]">{C.title}</h1>
           {run && (
-            <p className="text-[20px] text-muted">
-              {C.subtitle(variantsPerAgent, run.agents.length)}
+            <p className="text-[22px] font-semibold" title={C.subtitle(variantsPerAgent, run.agents.length)}>
+              {C.headline}{' '}
+              {run.agents.map((a, i) => {
+                const m = run.metrics[a]
+                if (!m) return null
+                const over = m.missed > run.policy.max_missed
+                return (
+                  <span key={a}>
+                    {i > 0 && <span className="text-muted"> · </span>}
+                    <span className={over ? 'text-danger' : 'text-success'}>
+                      {C.headlineItem(a, m.missed, m.phishing_total)}
+                    </span>
+                  </span>
+                )
+              })}
             </p>
           )}
         </div>
