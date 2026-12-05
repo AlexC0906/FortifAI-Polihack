@@ -8,6 +8,8 @@
 > - Coleg 4 → [`coleg-4-pitch-validation.md`](coleg-4-pitch-validation.md)
 > - Formatul comun al datelor: [`contract.md`](contract.md) + `src/backend/contract.py` + exemple în `src/shared/mock/`
 
+> **19:45:** citiți și [`security-by-design.md`](security-by-design.md) — principiile pe care le arătăm juriului și taskurile T47, T49–T51.
+
 ## 0. ⚡ UPDATE 18:00 — feedbackul mentorului (D-011). Citește asta întâi.
 
 **Ce se schimbă:** VIGIL nu mai e doar crash testul pentru agentul de phishing. Devine **„Xiaomi-ul testelor de securitate AI”**: cât mai mult pentru cât mai puțin, pus în fluxul echipei cu o singură linie. Trei piese, toate mapate pe **OWASP Top 10 for LLM Applications (2025)** și **OWASP Top 10 for Agentic Applications (2026)**:
