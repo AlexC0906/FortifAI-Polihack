@@ -36,44 +36,61 @@ def model_spec(env_name: str) -> str:
 
 TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0"))
 
-# Providers that speak the OpenAI API: "prefix": (base URL env + default, key env)
+# Providers that speak the OpenAI API:
+# "prefix": (base URL env, default URL, key env, fixed temperature or None)
 OPENAI_COMPATIBLE = {
-    "moonshot": ("MOONSHOT_BASE_URL", "https://api.moonshot.ai/v1", "MOONSHOT_API_KEY"),
+    "moonshot": ("MOONSHOT_BASE_URL", "https://api.moonshot.ai/v1", "MOONSHOT_API_KEY", 1.0),  # Kimi K3 accepts only 1
 }
 
 
+# Models that rejected our temperature once: from then on we call them without it.
+_NO_TEMPERATURE: set[str] = set()
+
+
 @lru_cache(maxsize=None)
-def _chat_model(spec: str):
+def _chat_model(spec: str, with_temperature: bool = True):
     provider, _, model = spec.partition(":")
+    extra = {}
     if provider in OPENAI_COMPATIBLE:
-        url_env, default_url, key_env = OPENAI_COMPATIBLE[provider]
-        return init_chat_model(f"openai:{model}", temperature=TEMPERATURE,
-                               base_url=os.getenv(url_env, default_url), api_key=os.getenv(key_env))
-    return init_chat_model(spec, temperature=TEMPERATURE)
+        url_env, default_url, key_env, fixed_temperature = OPENAI_COMPATIBLE[provider]
+        extra = {"base_url": os.getenv(url_env, default_url), "api_key": os.getenv(key_env)}
+        spec = f"openai:{model}"
+        temperature = TEMPERATURE if fixed_temperature is None else fixed_temperature
+    else:
+        temperature = TEMPERATURE
+    if with_temperature:
+        extra["temperature"] = temperature
+    return init_chat_model(spec, **extra)
 
 
 def call_model(spec: str, system: str, user: str) -> tuple[str, dict]:
     """Return (raw text, token usage). Retries RETRIES times with a pause, then raises."""
     if not spec:
         raise RuntimeError("model not set: put MODEL_A / MODEL_B in src/backend/.env as provider:model")
-    last_error = None
-    for attempt in range(RETRIES + 1):
+    last_error, tries = None, 0
+    while tries <= RETRIES:
+        tries += 1
         try:
-            reply = _chat_model(spec).invoke([("system", system), ("human", user)])
+            model = _chat_model(spec, spec not in _NO_TEMPERATURE)
+            reply = model.invoke([("system", system), ("human", user)])
             return _text_of(reply.content), dict(reply.usage_metadata or {})
         except Exception as e:  # network, rate limit, provider error
             last_error = e
+            if "temperature" in str(e).lower() and spec not in _NO_TEMPERATURE:
+                _NO_TEMPERATURE.add(spec)   # model refuses temperature: retry at once without it
+                tries -= 1
+                continue
             if _permanent(e):
                 break
-            if attempt < RETRIES:
-                time.sleep(PAUSE_SECONDS * (attempt + 1))
-    raise RuntimeError(f"model call failed after {RETRIES + 1} tries: {last_error}")
+            if tries <= RETRIES:
+                time.sleep(PAUSE_SECONDS * tries)
+    raise RuntimeError(f"model call failed after {tries} tries: {last_error}")
 
 
 def _permanent(error: Exception) -> bool:
     """Wrong model name or bad key: retrying won't help."""
     text = str(error).lower()
-    return any(s in text for s in ("not_found", "404", "401", "403", "api key", "api_key", "permission"))
+    return any(s in text for s in ("not_found", "404", "400", "401", "403", "api key", "api_key", "permission"))
 
 
 def _text_of(content) -> str:
