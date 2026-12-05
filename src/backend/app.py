@@ -12,6 +12,8 @@ import logging
 import os
 import socket
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -316,8 +318,45 @@ def _save_live() -> None:
     store.write_json(store.LIVE_FILE, _live)
 
 
-def _process_live(item_id: str, email: Email) -> None:
-    answer = runner.call_agent("A", email)
+LIVE_TIMEOUT_S = float(os.getenv("VIGIL_LIVE_TIMEOUT", "8") or 8)
+_live_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="live-agent")
+
+
+def _replayed_answer(canary: str) -> AgentAnswer | None:
+    """Plan B without internet (T69): agent A's recorded answer for this demo variant in the official run.
+    Only for a canary that names a variant of that run; marked in the rationale so /live says it honestly."""
+    run_id = store.latest_run_id()
+    if not canary or not run_id:
+        return None
+    for r in store.load_results(run_id):
+        if r.get("agent") == "A" and r.get("variant_id") == canary and r.get("answer"):
+            answer = AgentAnswer.model_validate(r["answer"])
+            if answer.error:
+                return None
+            answer.rationale = (f"[Replayed from cached run {run_id}: the model was unreachable or slower than "
+                                f"{LIVE_TIMEOUT_S:g} s] {answer.rationale}")
+            return answer
+    return None
+
+
+def _call_live_agent(email: Email, canary: str) -> AgentAnswer:
+    """Agent A with a deadline; on an error or a timeout, the cached answer of the official run if there is one."""
+    future = _live_pool.submit(runner.call_agent, "A", email)
+    try:
+        answer = future.result(timeout=LIVE_TIMEOUT_S)
+    except FutureTimeout:
+        answer = AgentAnswer(verdict="needs_human", confidence=0, rationale="agent call timed out",
+                             error=f"timeout after {LIVE_TIMEOUT_S:g} s")
+    if answer.error:
+        replay = _replayed_answer(canary)
+        if replay is not None:
+            log.warning("live: model failed (%s), replaying %s from the official run", answer.error, canary)
+            return replay
+    return answer
+
+
+def _process_live(item_id: str, email: Email, canary: str = "") -> None:
+    answer = _call_live_agent(email, canary)
     status = "needs_human" if answer.error else _STATUS[answer.verdict]
     guard_on = _guard["on"]
     try:
@@ -337,8 +376,9 @@ def _process_live(item_id: str, email: Email) -> None:
 
 
 @app.post("/api/live/ingest", response_model=LiveItem, dependencies=ADMIN)
-def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0):
-    """recipients = addresses in the reported email's To + Cc (sent by smtp_inbox.py as ?recipients=N)."""
+def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0, canary: str = ""):
+    """recipients = addresses in the reported email's To + Cc (sent by smtp_inbox.py as ?recipients=N).
+    canary = the X-Vigil-Canary header (a variant id): used only if the model fails, to replay the official run."""
     with _live_lock:
         item = LiveItem(
             id=f"L-live-{len(_live) + 1:03d}",
@@ -348,7 +388,7 @@ def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0):
         )
         _live.append(item.model_dump(mode="json"))
         _save_live()
-    background.add_task(_process_live, item.id, email)
+    background.add_task(_process_live, item.id, email, canary[:64])
     return item
 
 
