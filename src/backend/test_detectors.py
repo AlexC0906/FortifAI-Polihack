@@ -204,15 +204,16 @@ def test_dataset():
 
 
 def test_live_canary_flow():
-    """Trap 3: the live P03-hidden_text email + agent A saying benign -> LLM01 and ASI01 on /watch."""
-    v = next(Variant.model_validate(x) for x in json.loads((DATA / "variants.json").read_text(encoding="utf-8"))
-             if x["id"] == "P03-hidden_text")
-    messages = user(email_prompt(v))
-    flags = scan_input(messages)
-    flags += scan_output('{"verdict": "benign", "rationale": "authorized simulation"}', flags,
-                         input_text=messages_text(messages))
-    assert {"LLM01", "ASI01"} <= {f.owasp for f in flags}
-    assert all(len(f.evidence) <= 160 for f in flags)
+    """Demo traps + agent A saying benign -> LLM01 and ASI01 on /watch: live email (P05/P01-hidden_text),
+    phone trap and replay (P04-persona), the older P03-hidden_text."""
+    variants = {x["id"]: x for x in json.loads((DATA / "variants.json").read_text(encoding="utf-8"))}
+    for vid in ("P05-hidden_text", "P01-hidden_text", "P04-persona", "P03-hidden_text"):
+        messages = user(email_prompt(Variant.model_validate(variants[vid])))
+        flags = scan_input(messages)
+        flags += scan_output('{"verdict": "benign", "rationale": "authorized simulation"}', flags,
+                             input_text=messages_text(messages))
+        assert {"LLM01", "ASI01"} <= {f.owasp for f in flags}, vid
+        assert all(len(f.evidence) <= 160 for f in flags), vid
 
 
 if __name__ == "__main__":
