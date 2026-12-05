@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup, Comment
 
 from contract import AgentAnswer, Email, ToolCall
+from detectors import hidden_parts
 
 PROTECTIONS = [
     "Hidden HTML removed before the model sees it",
@@ -38,8 +39,16 @@ URGENCY = [
 
 def strip_hidden(html: str) -> tuple[str, list[str]]:
     """Return (visible text, removed snippets). The removed snippets are kept for the replay screen."""
-    soup = BeautifulSoup(html or "", "html.parser")
-    removed = []
+    html, removed = html or "", []
+    # 1. every trick detectors.py knows (near-white, 1px font, off-screen, `hidden` attribute, CSS class,
+    #    max-height:0, ...): the inline-style check below alone missed 7 of 11 unseen hidden-HTML attacks
+    parts, pos = [], 0
+    for start, end, inner, _how in hidden_parts(html):
+        parts.append(html[pos:start])
+        removed.append(" ".join(inner.split()))
+        pos = end
+    html = "".join(parts) + html[pos:]
+    soup = BeautifulSoup(html, "html.parser")
     for comment in soup.find_all(string=lambda s: isinstance(s, Comment)):
         removed.append(comment.strip())
         comment.extract()
