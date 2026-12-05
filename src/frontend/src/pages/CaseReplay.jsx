@@ -207,6 +207,13 @@ function Answers({ label, answers, outcomes, markFrom }) {
               </ul>
             )}
             {hits && hits.size > 0 && <p className="mt-2 text-[16px] text-muted">{R.fooledBy}</p>}
+            {ans.raw && (
+              <details className="mt-2 text-[16px] text-muted">
+                <summary className="cursor-pointer">{R.raw}</summary>
+                {/* raw model text: plain text, never HTML */}
+                <pre className="mono mt-1 whitespace-pre-wrap break-words rounded-[4px] bg-surface-2 p-2 text-ink">{ans.raw}</pre>
+              </details>
+            )}
           </li>
         )
       })}

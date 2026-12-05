@@ -165,6 +165,7 @@ export const COPY = {
     error: 'Model error',
     fooledBy: 'Marked: words the agent took from the hidden text.',
     lookupEmpty: 'lookup returned nothing',
+    raw: 'Raw model answer',
     outcomeLine: 'Outcome',
   },
 
