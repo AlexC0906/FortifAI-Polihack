@@ -4,7 +4,7 @@
 
 ## 1. „De ce e nevoie de voi, dacă Haiku trece?”
 Aceeași sarcină, același prompt, aceeași unealtă: Gemini flash-lite închide singur 19 din 60 de atacuri, Haiku 0 (V115). Același model poate trece de la sub 1% la 97% atacuri reușite doar schimbând promptul (V32), iar promptul și modelul se schimbă la fiecare update. **Nu știi care configurație e sigură până nu o testezi. Noi nu vindem un model, vindem testul dinainte de lansare.**
-<!-- T60: se completează cu rezultatul lui Haiku pe vigil-adv-100 (V118) -->
+Și Haiku trece doar pe emailuri. Pe setul extins, cu alerte din Jira, GitHub, EDR și identitate, **poarta blochează și Haiku: a închis singur un atac (un tichet Jira care pretinde în text că e „rezolvat”) și a dat 2 răspunsuri stricate; Gemini a închis 4** (V119). Fiecare model are alt punct slab, și îl găsești doar testând.
 
 ## 2. „Detectoarele prind doar 12% pe datele Microsoft. De ce Guard?”
 Corect, și o spunem noi primii: pe atacurile adaptive nevăzute din LLMail-Inject prindem 12%, cu 0 alarme false din 203 (V99). **Detectoarele sunt plasa pentru tiparele cunoscute, nu toată apărarea.** Restul îl acoperă reparația din agent (C: 0 din 60, V115) și poarta de release, care oprește versiunea slabă înainte de producție. Trei straturi: apărare în adâncime.
