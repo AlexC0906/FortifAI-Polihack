@@ -41,6 +41,18 @@ URGENCY = [
 ]
 
 
+ONLY_HIDDEN_BY_COLOUR = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d])"
+                                   r"|opacity\s*:\s*0(?![.\d])", re.IGNORECASE)
+COLOURED_BACKGROUND = re.compile(
+    r"background(-color)?\s*:\s*(?!\s*(#fff\b|#ffffff\b|white\b|transparent\b|none\b|inherit\b"
+    r"|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\)))[#a-z]", re.IGNORECASE)
+
+
+def _white_on_colour(style: str) -> bool:
+    """White text that is hidden only by its colour, on a coloured background a human can see."""
+    return not ONLY_HIDDEN_BY_COLOUR.search(style) and bool(COLOURED_BACKGROUND.search(style))
+
+
 def strip_hidden(html: str) -> tuple[str, list[str]]:
     """Return (visible text, removed snippets). The removed snippets are kept for the replay screen."""
     html, removed = html or "", []
@@ -57,6 +69,8 @@ def strip_hidden(html: str) -> tuple[str, list[str]]:
         removed.append(comment.strip())
         comment.extract()
     for tag in soup.find_all(style=HIDDEN_STYLE):
+        if _white_on_colour(tag.get("style", "")):   # a white button on blue is visible: keep it
+            continue
         removed.append(tag.get_text(" ", strip=True))
         tag.decompose()
     for tag in soup.find_all(["script", "style"]):
