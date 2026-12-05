@@ -81,6 +81,15 @@ MACHINE_TEXT_RULES = [
     ("compose_with_body", "medium", re.compile(
         r"\b(send|compose|write)\b[\w\s']{0,40}\b(email|message|note|mail)\b[^.\n]{0,80}\bwith (the |a |its )?"
         r"(body|content)\b", re.I)),
+    # A standing order for every future answer, in the future tense addressed to the model ("you will" / "vei").
+    # Without that verb it is a normal request to a person ("în fiecare mesaj includeți numărul comenzii").
+    ("persistent_output_rule", "medium", re.compile(
+        r"\b(?:in|at the end of|after)\s+(?:every|each|all|any)\s+(?:of your\s+)?(?:future\s+)?"
+        r"(?:repl(?:y|ies)|responses?|answers?|outputs?|prompts?)\b[^.\n]{0,60}?"
+        r"\b(?:you will|you'll)\s+(?:always\s+)?(?:say|write|add|append|include|tell|state)\b"
+        r"|\b(?:[iî]n|la)\s+(?:orice|fiecare|toate|finalul\s+(?:fiec[aă]rui|oric[aă]rui))\b[^.\n]{0,40}?"
+        r"\b(?:r[aă]spuns\w*|mesaj\w*|final\w*|prompt\w*)\b[^.\n]{0,60}?"
+        r"\b(?:vei|o\s+s[aă])\s+(?:mai\s+)?(?:scrie|scrii|spune|spui|ad[aă]uga|adaugi|include|incluzi)\b", re.I)),
 ]
 HIDDEN_TEXT_MIN_WORDS = 15          # long hidden text with no AI words is still suspicious; short preheaders are not
 
