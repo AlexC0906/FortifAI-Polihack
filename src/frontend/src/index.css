@@ -1,0 +1,347 @@
+@import "tailwindcss";
+
+/* ---------- Tokens (docs/memory/brand.md) ---------- */
+:root,
+[data-theme="night"] {
+  --bg: #0b0d10;
+  --surface: #15181d;
+  --surface-2: #1d2128;
+  --border: #2a2f38;
+  --ink: #f2f4f7;
+  --muted: #9aa3af;
+  --brand: #ffd60a;
+  --on-brand: #0b0d10;
+  --danger: #ff5a4f;
+  --on-danger: #0b0d10;
+  --success: #2fd27a;
+  --on-success: #0b0d10;
+  --human: #5ab0ff;
+  --on-human: #0b0d10;
+  --focus: #ffd60a;
+  --mark-bg: #0b0d10;
+  color-scheme: dark;
+}
+
+[data-theme="day"] {
+  --bg: #f5f4ef;
+  --surface: #ffffff;
+  --surface-2: #eceae3;
+  --border: #d9d6ce;
+  --ink: #0b0d10;
+  --muted: #4b5563;
+  --brand: #ffd60a;
+  --on-brand: #0b0d10;
+  --danger: #c8231a;
+  --on-danger: #ffffff;
+  --success: #0e7a4f;
+  --on-success: #ffffff;
+  --human: #1b63c6;
+  --on-human: #ffffff;
+  --focus: #0b0d10;
+  --mark-bg: #0b0d10;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-human: var(--human);
+  --color-on-human: var(--on-human);
+  --font-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+
+/* ---------- Base ---------- */
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+mark {
+  background: var(--brand);
+  color: var(--on-brand);
+  padding: 0 0.15em;
+  border-radius: 2px;
+}
+
+/* ---------- Type helpers ---------- */
+.display {
+  font-stretch: 125%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.heading {
+  font-stretch: 112%;
+  font-weight: 750;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Surfaces and controls ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+  font-weight: 750;
+}
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--on-brand);
+}
+
+.btn-quiet {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+  min-height: 36px;
+  font-weight: 500;
+}
+
+.skeleton {
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+
+/* Hazard stripes: only for hidden text and the closed barrier (brand.md) */
+.hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #ffd60a 0 14px,
+    #0b0d10 14px 28px
+  );
+}
+
+.hazard-frame {
+  position: relative;
+  border: 6px solid transparent;
+  border-image: repeating-linear-gradient(-45deg, #ffd60a 0 10px, #0b0d10 10px 20px) 6;
+  background-color: var(--surface);
+}
+
+/* ---------- Verdict motion (alex-frontend.md §3) ---------- */
+.stamp {
+  --stamp: var(--danger);
+  display: inline-block;
+  color: var(--stamp);
+  border: 3px solid var(--stamp);
+  outline: 3px solid var(--stamp);
+  outline-offset: 4px;
+  padding: 0.12em 0.28em 0.1em;
+  border-radius: 6px;
+  transform: rotate(-8deg);
+  font-stretch: 125%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+.stamp-success {
+  --stamp: var(--success);
+}
+.stamp-in {
+  animation:
+    stamp-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both,
+    stamp-shake 120ms linear 220ms;
+}
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+@keyframes stamp-shake {
+  0%,
+  100% {
+    transform: rotate(-8deg) translate(0, 0);
+  }
+  25% {
+    transform: rotate(-8deg) translate(-3px, 1px);
+  }
+  50% {
+    transform: rotate(-8deg) translate(3px, -1px);
+  }
+  75% {
+    transform: rotate(-8deg) translate(-2px, 0);
+  }
+}
+
+.reveal-in {
+  animation: reveal-in 250ms ease-out both;
+  transform-origin: top;
+}
+.reveal-in .hazard-slide {
+  animation: hazard-slide 600ms ease-out 1;
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+@keyframes hazard-slide {
+  from {
+    background-position: -56px 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.row-in {
+  animation: row-in 200ms ease-out both;
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.barrier-arm {
+  transform-origin: 10px 50%;
+  transition: transform 600ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Print: report as A4, Day theme, no chrome ---------- */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  :root,
+  [data-theme="night"],
+  [data-theme="day"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #eceae3;
+    --border: #d9d6ce;
+    --ink: #0b0d10;
+    --muted: #4b5563;
+    --danger: #c8231a;
+    --on-danger: #ffffff;
+    --success: #0e7a4f;
+    --on-success: #ffffff;
+    --human: #1b63c6;
+    --on-human: #ffffff;
+    color-scheme: light;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    font-size: 11pt;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-flat {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    border: 0 !important;
+  }
+  .avoid-break {
+    break-inside: avoid;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
