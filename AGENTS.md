@@ -44,6 +44,7 @@ docs/       everything that isn't code
   design/     assets/ (logo, images) and screens/ (mockups, exports). Rules live in memory/brand.md
   pitch/      story.md, business.md, deck, backup demo video
   social/     posts.md and media/
+  tasks/      who builds what: one task file per teammate + the data contract (VIGIL, D-009)
   archive/    old things we might want later, out of sight
 .claude/    team skills and settings (see §6)
 ```

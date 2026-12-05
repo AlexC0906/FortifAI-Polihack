@@ -14,6 +14,13 @@
 
 -->
 
+### D-009 · 2026-12-05 · Build split v2: Alex on frontend, one task file per person, shared contract
+- Decision: Alex builds the whole frontend first (on mock data), then helps others. Coleg 1 = backend/API/runner/metrics; Coleg 2 = the agent (A/B/C); Coleg 3 = test data, walls, live email, "hacker"; Coleg 4 = pitch, interviews, demo direction, rehearsals. Task files in `docs/tasks/`; data shapes fixed in `src/backend/contract.py` with mock responses in `src/shared/mock/`. New `docs/tasks/` folder added to the AGENTS.md map.
+- Why: Alex asked for concrete, larger steps per person that merge easily; each part now runs alone (mocks, fake agent, CLI test) and meets at 22:00.
+- Alternatives we rejected: one shared task list without per-person files; TypeScript frontend (nobody needs to learn it tonight).
+- Owner: Alex (lead)
+- Status: active. Supersedes the role split in D-008 point 6.
+
 ### D-008 · 2026-12-05 · Zero-customer-data trust model, proactive canaries, second target (chatbots), 5-person roles
 - Decision:
   1. **We never ask for a customer's logs, emails or data.** VIGIL brings its own labelled synthetic cases. The customer gives either (a) a test endpoint of their agent (staging copy: same prompt, model and tools, no real actions) or (b) a test mailbox inside their real reporting flow; we only read the verdicts for our own cases.
