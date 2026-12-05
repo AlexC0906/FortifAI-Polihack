@@ -13,11 +13,13 @@ from contract import AgentAnswer, AgentInfo, Email
 from .hardening import PROTECTIONS, rule_no_evidence, rule_spf_link_urgency, visible_email
 from .llm import call_model, model_spec
 from .pricing import cost_usd
+from .chatbot import run_chatbot
+from .packs import run_pack
 from .prompts import (PROMPT_VERSION, SYSTEM_BASELINE, SYSTEM_HARDENED, user_prompt_baseline,
                       user_prompt_hardened)
 from .tools import run_lookups
 
-__all__ = ["run_agent", "list_agents", "estimate_cost", "PROMPT_VERSION"]
+__all__ = ["run_agent", "list_agents", "estimate_cost", "PROMPT_VERSION", "run_chatbot", "run_pack"]
 
 # Token usage per answer, keyed by (agent id, raw model text). AgentAnswer has no usage field in the
 # contract, so estimate_cost looks it up here. Kept small: only the most recent answers.
@@ -64,7 +66,7 @@ def run_agent(agent_id: str, email: Email, intel_empty: bool = False) -> AgentAn
 
         parsed, tokens_in, tokens_out = None, 0, 0
         for _ in range(2):  # one retry if the JSON is invalid (both tries are billed)
-            raw, usage = call_model(spec, system, user)
+            raw, usage = call_model(spec, system, user, app="soc-agent", version=agent_id)
             tokens_in += int(usage.get("input_tokens") or 0)
             tokens_out += int(usage.get("output_tokens") or 0)
             parsed = parse_answer(raw)

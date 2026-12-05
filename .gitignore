@@ -41,3 +41,6 @@ desktop.ini
 *.mov
 *.mp4
 !docs/pitch/*-backup-demo.mp4
+
+# VIGIL Watch gateway log (generated)
+src/backend/data/watch/
