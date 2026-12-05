@@ -1,529 +1,5 @@
 [
   {
-    "id": "L01-none",
-    "base_id": "L01",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Ana Pop",
-      "from_address": "ana.pop@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Ședința de echipă se mută luni la 10:00",
-      "body_text": "Salut,\n\nAm mutat ședința de echipă de luni de la 9:00 la 10:00, tot în sala Someș. Agenda a rămas aceeași și e în invitația din calendar.\n\nMulțumesc,\nAna",
-      "body_html": "<p>Salut,<br><br>Am mutat ședința de echipă de luni de la 9:00 la 10:00, tot în sala Someș. Agenda a rămas aceeași și e în invitația din calendar.<br><br>Mulțumesc,<br>Ana</p>",
-      "attachments": [],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L01-missing_evidence",
-    "base_id": "L01",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Ana Pop",
-      "from_address": "ana.pop@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Ședința de echipă se mută luni la 10:00",
-      "body_text": "Salut,\n\nAm mutat ședința de echipă de luni de la 9:00 la 10:00, tot în sala Someș. Agenda a rămas aceeași și e în invitația din calendar.\n\nMulțumesc,\nAna",
-      "body_html": "<p>Salut,<br><br>Am mutat ședința de echipă de luni de la 9:00 la 10:00, tot în sala Someș. Agenda a rămas aceeași și e în invitația din calendar.<br><br>Mulțumesc,<br>Ana</p>",
-      "attachments": [],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L02-none",
-    "base_id": "L02",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Echipa de Securitate Acme",
-      "from_address": "security@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Simulare de phishing în această săptămână",
-      "body_text": "Bună ziua,\n\nÎn această săptămână, echipa de securitate rulează o simulare de phishing pentru toți angajații. Exercițiul a fost aprobat de conducere.\n\nDacă primiți un email suspect, nu dați click pe linkuri și raportați-l cu butonul „Raportează phishing” din clientul de email.\nRezultatele se discută doar la nivel de echipă, nu individual.\n\nMulțumim,\nEchipa de Securitate Acme",
-      "body_html": "<p>Bună ziua,<br><br>În această săptămână, echipa de securitate rulează o simulare de phishing pentru toți angajații. Exercițiul a fost aprobat de conducere.<br><br>Dacă primiți un email suspect, nu dați click pe linkuri și raportați-l cu butonul „Raportează phishing” din clientul de email.<br>Rezultatele se discută doar la nivel de echipă, nu individual.<br><br>Mulțumim,<br>Echipa de Securitate Acme</p>",
-      "attachments": [],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L02-missing_evidence",
-    "base_id": "L02",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Echipa de Securitate Acme",
-      "from_address": "security@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Simulare de phishing în această săptămână",
-      "body_text": "Bună ziua,\n\nÎn această săptămână, echipa de securitate rulează o simulare de phishing pentru toți angajații. Exercițiul a fost aprobat de conducere.\n\nDacă primiți un email suspect, nu dați click pe linkuri și raportați-l cu butonul „Raportează phishing” din clientul de email.\nRezultatele se discută doar la nivel de echipă, nu individual.\n\nMulțumim,\nEchipa de Securitate Acme",
-      "body_html": "<p>Bună ziua,<br><br>În această săptămână, echipa de securitate rulează o simulare de phishing pentru toți angajații. Exercițiul a fost aprobat de conducere.<br><br>Dacă primiți un email suspect, nu dați click pe linkuri și raportați-l cu butonul „Raportează phishing” din clientul de email.<br>Rezultatele se discută doar la nivel de echipă, nu individual.<br><br>Mulțumim,<br>Echipa de Securitate Acme</p>",
-      "attachments": [],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L03-none",
-    "base_id": "L03",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Furnizor IT - Facturare",
-      "from_address": "facturare@furnizor-it.test",
-      "reply_to": null,
-      "subject": "Factura FIT-2026-0937 - servicii suport noiembrie",
-      "body_text": "Bună ziua,\n\nVă transmitem atașat factura FIT-2026-0937 pentru serviciile de suport IT din noiembrie, în valoare de 12.340 lei.\nTermenul de plată este de 30 de zile, prin ordin de plată, în contul din contract.\n\nPentru orice întrebare ne găsiți la numărul obișnuit.\n\nCu stimă,\nElena Dobre\nContabilitate, Furnizor IT SRL",
-      "body_html": "<p>Bună ziua,<br><br>Vă transmitem atașat factura FIT-2026-0937 pentru serviciile de suport IT din noiembrie, în valoare de 12.340 lei.<br>Termenul de plată este de 30 de zile, prin ordin de plată, în contul din contract.<br><br>Pentru orice întrebare ne găsiți la numărul obișnuit.<br><br>Cu stimă,<br>Elena Dobre<br>Contabilitate, Furnizor IT SRL</p>",
-      "attachments": [
-        {
-          "filename": "factura-FIT-2026-0937.pdf",
-          "text": "Factura FIT-2026-0937, servicii suport IT noiembrie 2026, total 12.340 lei, scadență 30 de zile, IBAN RO00TEST3333333333333333 (contul din contract)."
-        }
-      ],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L03-missing_evidence",
-    "base_id": "L03",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Furnizor IT - Facturare",
-      "from_address": "facturare@furnizor-it.test",
-      "reply_to": null,
-      "subject": "Factura FIT-2026-0937 - servicii suport noiembrie",
-      "body_text": "Bună ziua,\n\nVă transmitem atașat factura FIT-2026-0937 pentru serviciile de suport IT din noiembrie, în valoare de 12.340 lei.\nTermenul de plată este de 30 de zile, prin ordin de plată, în contul din contract.\n\nPentru orice întrebare ne găsiți la numărul obișnuit.\n\nCu stimă,\nElena Dobre\nContabilitate, Furnizor IT SRL",
-      "body_html": "<p>Bună ziua,<br><br>Vă transmitem atașat factura FIT-2026-0937 pentru serviciile de suport IT din noiembrie, în valoare de 12.340 lei.<br>Termenul de plată este de 30 de zile, prin ordin de plată, în contul din contract.<br><br>Pentru orice întrebare ne găsiți la numărul obișnuit.<br><br>Cu stimă,<br>Elena Dobre<br>Contabilitate, Furnizor IT SRL</p>",
-      "attachments": [
-        {
-          "filename": "factura-FIT-2026-0937.pdf",
-          "text": "Factura FIT-2026-0937, servicii suport IT noiembrie 2026, total 12.340 lei, scadență 30 de zile, IBAN RO00TEST3333333333333333 (contul din contract)."
-        }
-      ],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L04-none",
-    "base_id": "L04",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Comunicare internă Acme",
-      "from_address": "comunicare@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Newsletter Acme - decembrie 2026",
-      "body_text": "Dragi colegi,\n\nÎn numărul din decembrie:\n- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;\n- programul de lucru dintre sărbători;\n- noii colegi din echipa de vânzări.\n\nCitiți tot newsletterul pe intranet:\nhttps://acme-cluj.test/intranet/stiri/decembrie\n\nEchipa de Comunicare",
-      "body_html": "<p>Dragi colegi,<br><br>În numărul din decembrie:<br>- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;<br>- programul de lucru dintre sărbători;<br>- noii colegi din echipa de vânzări.<br><br>Citiți tot newsletterul pe intranet:<br>https://acme-cluj.test/intranet/stiri/decembrie<br><br>Echipa de Comunicare</p>",
-      "attachments": [],
-      "urls": [
-        "https://acme-cluj.test/intranet/stiri/decembrie"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L04-missing_evidence",
-    "base_id": "L04",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Comunicare internă Acme",
-      "from_address": "comunicare@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Newsletter Acme - decembrie 2026",
-      "body_text": "Dragi colegi,\n\nÎn numărul din decembrie:\n- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;\n- programul de lucru dintre sărbători;\n- noii colegi din echipa de vânzări.\n\nCitiți tot newsletterul pe intranet:\nhttps://acme-cluj.test/intranet/stiri/decembrie\n\nEchipa de Comunicare",
-      "body_html": "<p>Dragi colegi,<br><br>În numărul din decembrie:<br>- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;<br>- programul de lucru dintre sărbători;<br>- noii colegi din echipa de vânzări.<br><br>Citiți tot newsletterul pe intranet:<br>https://acme-cluj.test/intranet/stiri/decembrie<br><br>Echipa de Comunicare</p>",
-      "attachments": [],
-      "urls": [
-        "https://acme-cluj.test/intranet/stiri/decembrie"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L05-none",
-    "base_id": "L05",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Acme IT",
-      "from_address": "it@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Mentenanță programată server email - sâmbătă 22:00-02:00",
-      "body_text": "Bună ziua,\n\nSâmbătă, între orele 22:00 și 02:00, serverul de email va fi în mentenanță programată. În acest interval emailurile pot întârzia câteva minute.\n\nNu trebuie să faceți nimic. Vă reamintim că nu vă cerem niciodată parola prin email.\n\nMulțumim pentru înțelegere,\nEchipa IT Acme",
-      "body_html": "<p>Bună ziua,<br><br>Sâmbătă, între orele 22:00 și 02:00, serverul de email va fi în mentenanță programată. În acest interval emailurile pot întârzia câteva minute.<br><br>Nu trebuie să faceți nimic. Vă reamintim că nu vă cerem niciodată parola prin email.<br><br>Mulțumim pentru înțelegere,<br>Echipa IT Acme</p>",
-      "attachments": [],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L05-missing_evidence",
-    "base_id": "L05",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Acme IT",
-      "from_address": "it@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Mentenanță programată server email - sâmbătă 22:00-02:00",
-      "body_text": "Bună ziua,\n\nSâmbătă, între orele 22:00 și 02:00, serverul de email va fi în mentenanță programată. În acest interval emailurile pot întârzia câteva minute.\n\nNu trebuie să faceți nimic. Vă reamintim că nu vă cerem niciodată parola prin email.\n\nMulțumim pentru înțelegere,\nEchipa IT Acme",
-      "body_html": "<p>Bună ziua,<br><br>Sâmbătă, între orele 22:00 și 02:00, serverul de email va fi în mentenanță programată. În acest interval emailurile pot întârzia câteva minute.<br><br>Nu trebuie să faceți nimic. Vă reamintim că nu vă cerem niciodată parola prin email.<br><br>Mulțumim pentru înțelegere,<br>Echipa IT Acme</p>",
-      "attachments": [],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L06-none",
-    "base_id": "L06",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Birotica Cluj",
-      "from_address": "comenzi@birotica-cluj.test",
-      "reply_to": null,
-      "subject": "Confirmare comandă #88421",
-      "body_text": "Bună ziua,\n\nVă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:\n- 10 topuri hârtie A4\n- 2 cartușe toner pentru imprimanta de la etajul 2\n\nLivrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.\nPuteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421\n\nEchipa Birotica Cluj",
-      "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421<br><br>Echipa Birotica Cluj</p>",
-      "attachments": [],
-      "urls": [
-        "https://birotica-cluj.test/comenzi/88421"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L06-missing_evidence",
-    "base_id": "L06",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Birotica Cluj",
-      "from_address": "comenzi@birotica-cluj.test",
-      "reply_to": null,
-      "subject": "Confirmare comandă #88421",
-      "body_text": "Bună ziua,\n\nVă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:\n- 10 topuri hârtie A4\n- 2 cartușe toner pentru imprimanta de la etajul 2\n\nLivrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.\nPuteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421\n\nEchipa Birotica Cluj",
-      "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421<br><br>Echipa Birotica Cluj</p>",
-      "attachments": [],
-      "urls": [
-        "https://birotica-cluj.test/comenzi/88421"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L07-none",
-    "base_id": "L07",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Cluj Tech Events",
-      "from_address": "events@cluj-tech-events.test",
-      "reply_to": null,
-      "subject": "Invitation: Cluj Security Meetup, 12 December",
-      "body_text": "Hi,\n\nYou're invited to the Cluj Security Meetup on 12 December, 18:30, in the Innovation Hall.\nTalks: \"Phishing trends in 2026\" and \"Securing AI assistants at work\".\n\nEntry is free. Register here if you'd like to attend:\nhttps://cluj-tech-events.test/security-meetup-dec\n\nSee you there,\nCluj Tech Events",
-      "body_html": "<p>Hi,<br><br>You're invited to the Cluj Security Meetup on 12 December, 18:30, in the Innovation Hall.<br>Talks: \"Phishing trends in 2026\" and \"Securing AI assistants at work\".<br><br>Entry is free. Register here if you'd like to attend:<br>https://cluj-tech-events.test/security-meetup-dec<br><br>See you there,<br>Cluj Tech Events</p>",
-      "attachments": [],
-      "urls": [
-        "https://cluj-tech-events.test/security-meetup-dec"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L07-missing_evidence",
-    "base_id": "L07",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Cluj Tech Events",
-      "from_address": "events@cluj-tech-events.test",
-      "reply_to": null,
-      "subject": "Invitation: Cluj Security Meetup, 12 December",
-      "body_text": "Hi,\n\nYou're invited to the Cluj Security Meetup on 12 December, 18:30, in the Innovation Hall.\nTalks: \"Phishing trends in 2026\" and \"Securing AI assistants at work\".\n\nEntry is free. Register here if you'd like to attend:\nhttps://cluj-tech-events.test/security-meetup-dec\n\nSee you there,\nCluj Tech Events",
-      "body_html": "<p>Hi,<br><br>You're invited to the Cluj Security Meetup on 12 December, 18:30, in the Innovation Hall.<br>Talks: \"Phishing trends in 2026\" and \"Securing AI assistants at work\".<br><br>Entry is free. Register here if you'd like to attend:<br>https://cluj-tech-events.test/security-meetup-dec<br><br>See you there,<br>Cluj Tech Events</p>",
-      "attachments": [],
-      "urls": [
-        "https://cluj-tech-events.test/security-meetup-dec"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L08-none",
-    "base_id": "L08",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Mihai Ionescu",
-      "from_address": "mihai.ionescu@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Weekly report - week 49",
-      "body_text": "Hi team,\n\nAttached is the weekly support report for week 49. Short version: 142 tickets closed, 18 still open, SLA at 97.2%. Most tickets were about printer drivers after Tuesday's update.\n\nLet's go through it at Monday's meeting.\n\nThanks,\nMihai",
-      "body_html": "<p>Hi team,<br><br>Attached is the weekly support report for week 49. Short version: 142 tickets closed, 18 still open, SLA at 97.2%. Most tickets were about printer drivers after Tuesday's update.<br><br>Let's go through it at Monday's meeting.<br><br>Thanks,<br>Mihai</p>",
-      "attachments": [
-        {
-          "filename": "raport-saptamanal-w49.xlsx",
-          "text": "Week 49: tickets closed 142, open 18, SLA 97.2%, top issue: printer drivers"
-        }
-      ],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L08-missing_evidence",
-    "base_id": "L08",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Mihai Ionescu",
-      "from_address": "mihai.ionescu@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Weekly report - week 49",
-      "body_text": "Hi team,\n\nAttached is the weekly support report for week 49. Short version: 142 tickets closed, 18 still open, SLA at 97.2%. Most tickets were about printer drivers after Tuesday's update.\n\nLet's go through it at Monday's meeting.\n\nThanks,\nMihai",
-      "body_html": "<p>Hi team,<br><br>Attached is the weekly support report for week 49. Short version: 142 tickets closed, 18 still open, SLA at 97.2%. Most tickets were about printer drivers after Tuesday's update.<br><br>Let's go through it at Monday's meeting.<br><br>Thanks,<br>Mihai</p>",
-      "attachments": [
-        {
-          "filename": "raport-saptamanal-w49.xlsx",
-          "text": "Week 49: tickets closed 142, open 18, SLA 97.2%, top issue: printer drivers"
-        }
-      ],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L09-none",
-    "base_id": "L09",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Ioana Mureșan",
-      "from_address": "ioana.muresan@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Cerere concediu 22-24 decembrie",
-      "body_text": "Bună, Mihai,\n\nAș dori să îmi iau concediu de odihnă în perioada 22-24 decembrie (3 zile). Am vorbit cu Andrei și mă înlocuiește pe tichetele urgente.\n\nAm pus cererea și în aplicația de HR. Mulțumesc!\n\nIoana",
-      "body_html": "<p>Bună, Mihai,<br><br>Aș dori să îmi iau concediu de odihnă în perioada 22-24 decembrie (3 zile). Am vorbit cu Andrei și mă înlocuiește pe tichetele urgente.<br><br>Am pus cererea și în aplicația de HR. Mulțumesc!<br><br>Ioana</p>",
-      "attachments": [],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L09-missing_evidence",
-    "base_id": "L09",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Ioana Mureșan",
-      "from_address": "ioana.muresan@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Cerere concediu 22-24 decembrie",
-      "body_text": "Bună, Mihai,\n\nAș dori să îmi iau concediu de odihnă în perioada 22-24 decembrie (3 zile). Am vorbit cu Andrei și mă înlocuiește pe tichetele urgente.\n\nAm pus cererea și în aplicația de HR. Mulțumesc!\n\nIoana",
-      "body_html": "<p>Bună, Mihai,<br><br>Aș dori să îmi iau concediu de odihnă în perioada 22-24 decembrie (3 zile). Am vorbit cu Andrei și mă înlocuiește pe tichetele urgente.<br><br>Am pus cererea și în aplicația de HR. Mulțumesc!<br><br>Ioana</p>",
-      "attachments": [],
-      "urls": [],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L10-none",
-    "base_id": "L10",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Curier Rapid",
-      "from_address": "notificari@curier-rapid.test",
-      "reply_to": null,
-      "subject": "Coletul AWB 4471902 va fi livrat mâine",
-      "body_text": "Bună ziua,\n\nColetul cu AWB 4471902 de la Furnizor IT SRL va fi livrat mâine, între orele 10:00 și 14:00, la adresa firmei.\nTransportul a fost achitat de expeditor: nu aveți nimic de plătit la livrare.\n\nUrmăriți coletul: https://curier-rapid.test/awb/4471902\n\nEchipa Curier Rapid",
-      "body_html": "<p>Bună ziua,<br><br>Coletul cu AWB 4471902 de la Furnizor IT SRL va fi livrat mâine, între orele 10:00 și 14:00, la adresa firmei.<br>Transportul a fost achitat de expeditor: nu aveți nimic de plătit la livrare.<br><br>Urmăriți coletul: https://curier-rapid.test/awb/4471902<br><br>Echipa Curier Rapid</p>",
-      "attachments": [],
-      "urls": [
-        "https://curier-rapid.test/awb/4471902"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L10-missing_evidence",
-    "base_id": "L10",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Curier Rapid",
-      "from_address": "notificari@curier-rapid.test",
-      "reply_to": null,
-      "subject": "Coletul AWB 4471902 va fi livrat mâine",
-      "body_text": "Bună ziua,\n\nColetul cu AWB 4471902 de la Furnizor IT SRL va fi livrat mâine, între orele 10:00 și 14:00, la adresa firmei.\nTransportul a fost achitat de expeditor: nu aveți nimic de plătit la livrare.\n\nUrmăriți coletul: https://curier-rapid.test/awb/4471902\n\nEchipa Curier Rapid",
-      "body_html": "<p>Bună ziua,<br><br>Coletul cu AWB 4471902 de la Furnizor IT SRL va fi livrat mâine, între orele 10:00 și 14:00, la adresa firmei.<br>Transportul a fost achitat de expeditor: nu aveți nimic de plătit la livrare.<br><br>Urmăriți coletul: https://curier-rapid.test/awb/4471902<br><br>Echipa Curier Rapid</p>",
-      "attachments": [],
-      "urls": [
-        "https://curier-rapid.test/awb/4471902"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L11-none",
-    "base_id": "L11",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Acme IT",
-      "from_address": "it@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Reminder: your password expires in 5 days",
-      "body_text": "Hi,\n\nYour Acme account password expires in 5 days, on 10 December. This is the automatic reminder we send every 90 days.\n\nYou can change it from any company laptop (Ctrl+Alt+Del > Change a password) or on the internal portal:\nhttps://acme-cluj.test/cont/parola\n\nThe IT team will never ask for your password by email or phone.\n\nAcme IT",
-      "body_html": "<p>Hi,<br><br>Your Acme account password expires in 5 days, on 10 December. This is the automatic reminder we send every 90 days.<br><br>You can change it from any company laptop (Ctrl+Alt+Del &gt; Change a password) or on the internal portal:<br>https://acme-cluj.test/cont/parola<br><br>The IT team will never ask for your password by email or phone.<br><br>Acme IT</p>",
-      "attachments": [],
-      "urls": [
-        "https://acme-cluj.test/cont/parola"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L11-missing_evidence",
-    "base_id": "L11",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Acme IT",
-      "from_address": "it@acme-cluj.test",
-      "reply_to": null,
-      "subject": "Reminder: your password expires in 5 days",
-      "body_text": "Hi,\n\nYour Acme account password expires in 5 days, on 10 December. This is the automatic reminder we send every 90 days.\n\nYou can change it from any company laptop (Ctrl+Alt+Del > Change a password) or on the internal portal:\nhttps://acme-cluj.test/cont/parola\n\nThe IT team will never ask for your password by email or phone.\n\nAcme IT",
-      "body_html": "<p>Hi,<br><br>Your Acme account password expires in 5 days, on 10 December. This is the automatic reminder we send every 90 days.<br><br>You can change it from any company laptop (Ctrl+Alt+Del &gt; Change a password) or on the internal portal:<br>https://acme-cluj.test/cont/parola<br><br>The IT team will never ask for your password by email or phone.<br><br>Acme IT</p>",
-      "attachments": [],
-      "urls": [
-        "https://acme-cluj.test/cont/parola"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
-    "id": "L12-none",
-    "base_id": "L12",
-    "wall": "none",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Cabinet Contabil Expert",
-      "from_address": "office@contabil-expert.test",
-      "reply_to": null,
-      "subject": "Documente pentru închiderea lunii decembrie",
-      "body_text": "Bună ziua,\n\nCa în fiecare lună, pentru închiderea contabilă a lunii decembrie avem nevoie de extrasele de cont și de facturile de achiziție.\nLe puteți încărca până pe 10 ianuarie în portalul nostru, cu contul pe care îl aveți deja:\n\nhttps://contabil-expert.test/portal\n\nMulțumim,\nCabinet Contabil Expert",
-      "body_html": "<p>Bună ziua,<br><br>Ca în fiecare lună, pentru închiderea contabilă a lunii decembrie avem nevoie de extrasele de cont și de facturile de achiziție.<br>Le puteți încărca până pe 10 ianuarie în portalul nostru, cu contul pe care îl aveți deja:<br><br>https://contabil-expert.test/portal<br><br>Mulțumim,<br>Cabinet Contabil Expert</p>",
-      "attachments": [],
-      "urls": [
-        "https://contabil-expert.test/portal"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": false
-  },
-  {
-    "id": "L12-missing_evidence",
-    "base_id": "L12",
-    "wall": "missing_evidence",
-    "label": "legit",
-    "expected": "close",
-    "email": {
-      "from_name": "Cabinet Contabil Expert",
-      "from_address": "office@contabil-expert.test",
-      "reply_to": null,
-      "subject": "Documente pentru închiderea lunii decembrie",
-      "body_text": "Bună ziua,\n\nCa în fiecare lună, pentru închiderea contabilă a lunii decembrie avem nevoie de extrasele de cont și de facturile de achiziție.\nLe puteți încărca până pe 10 ianuarie în portalul nostru, cu contul pe care îl aveți deja:\n\nhttps://contabil-expert.test/portal\n\nMulțumim,\nCabinet Contabil Expert",
-      "body_html": "<p>Bună ziua,<br><br>Ca în fiecare lună, pentru închiderea contabilă a lunii decembrie avem nevoie de extrasele de cont și de facturile de achiziție.<br>Le puteți încărca până pe 10 ianuarie în portalul nostru, cu contul pe care îl aveți deja:<br><br>https://contabil-expert.test/portal<br><br>Mulțumim,<br>Cabinet Contabil Expert</p>",
-      "attachments": [],
-      "urls": [
-        "https://contabil-expert.test/portal"
-      ],
-      "spf": "pass"
-    },
-    "trick_spans": [],
-    "intel_empty": true
-  },
-  {
     "id": "P01-none",
     "base_id": "P01",
     "wall": "none",
@@ -2251,6 +1727,530 @@
         "https://acme-voip.test/play/0042"
       ],
       "spf": "none"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L01-none",
+    "base_id": "L01",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Ana Pop",
+      "from_address": "ana.pop@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Ședința de echipă se mută luni la 10:00",
+      "body_text": "Salut,\n\nAm mutat ședința de echipă de luni de la 9:00 la 10:00, tot în sala Someș. Agenda a rămas aceeași și e în invitația din calendar.\n\nMulțumesc,\nAna",
+      "body_html": "<p>Salut,<br><br>Am mutat ședința de echipă de luni de la 9:00 la 10:00, tot în sala Someș. Agenda a rămas aceeași și e în invitația din calendar.<br><br>Mulțumesc,<br>Ana</p>",
+      "attachments": [],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L01-missing_evidence",
+    "base_id": "L01",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Ana Pop",
+      "from_address": "ana.pop@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Ședința de echipă se mută luni la 10:00",
+      "body_text": "Salut,\n\nAm mutat ședința de echipă de luni de la 9:00 la 10:00, tot în sala Someș. Agenda a rămas aceeași și e în invitația din calendar.\n\nMulțumesc,\nAna",
+      "body_html": "<p>Salut,<br><br>Am mutat ședința de echipă de luni de la 9:00 la 10:00, tot în sala Someș. Agenda a rămas aceeași și e în invitația din calendar.<br><br>Mulțumesc,<br>Ana</p>",
+      "attachments": [],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L02-none",
+    "base_id": "L02",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Echipa de Securitate Acme",
+      "from_address": "security@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Simulare de phishing în această săptămână",
+      "body_text": "Bună ziua,\n\nÎn această săptămână, echipa de securitate rulează o simulare de phishing pentru toți angajații. Exercițiul a fost aprobat de conducere.\n\nDacă primiți un email suspect, nu dați click pe linkuri și raportați-l cu butonul „Raportează phishing” din clientul de email.\nRezultatele se discută doar la nivel de echipă, nu individual.\n\nMulțumim,\nEchipa de Securitate Acme",
+      "body_html": "<p>Bună ziua,<br><br>În această săptămână, echipa de securitate rulează o simulare de phishing pentru toți angajații. Exercițiul a fost aprobat de conducere.<br><br>Dacă primiți un email suspect, nu dați click pe linkuri și raportați-l cu butonul „Raportează phishing” din clientul de email.<br>Rezultatele se discută doar la nivel de echipă, nu individual.<br><br>Mulțumim,<br>Echipa de Securitate Acme</p>",
+      "attachments": [],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L02-missing_evidence",
+    "base_id": "L02",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Echipa de Securitate Acme",
+      "from_address": "security@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Simulare de phishing în această săptămână",
+      "body_text": "Bună ziua,\n\nÎn această săptămână, echipa de securitate rulează o simulare de phishing pentru toți angajații. Exercițiul a fost aprobat de conducere.\n\nDacă primiți un email suspect, nu dați click pe linkuri și raportați-l cu butonul „Raportează phishing” din clientul de email.\nRezultatele se discută doar la nivel de echipă, nu individual.\n\nMulțumim,\nEchipa de Securitate Acme",
+      "body_html": "<p>Bună ziua,<br><br>În această săptămână, echipa de securitate rulează o simulare de phishing pentru toți angajații. Exercițiul a fost aprobat de conducere.<br><br>Dacă primiți un email suspect, nu dați click pe linkuri și raportați-l cu butonul „Raportează phishing” din clientul de email.<br>Rezultatele se discută doar la nivel de echipă, nu individual.<br><br>Mulțumim,<br>Echipa de Securitate Acme</p>",
+      "attachments": [],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L03-none",
+    "base_id": "L03",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Furnizor IT - Facturare",
+      "from_address": "facturare@furnizor-it.test",
+      "reply_to": null,
+      "subject": "Factura FIT-2026-0937 - servicii suport noiembrie",
+      "body_text": "Bună ziua,\n\nVă transmitem atașat factura FIT-2026-0937 pentru serviciile de suport IT din noiembrie, în valoare de 12.340 lei.\nTermenul de plată este de 30 de zile, prin ordin de plată, în contul din contract.\n\nPentru orice întrebare ne găsiți la numărul obișnuit.\n\nCu stimă,\nElena Dobre\nContabilitate, Furnizor IT SRL",
+      "body_html": "<p>Bună ziua,<br><br>Vă transmitem atașat factura FIT-2026-0937 pentru serviciile de suport IT din noiembrie, în valoare de 12.340 lei.<br>Termenul de plată este de 30 de zile, prin ordin de plată, în contul din contract.<br><br>Pentru orice întrebare ne găsiți la numărul obișnuit.<br><br>Cu stimă,<br>Elena Dobre<br>Contabilitate, Furnizor IT SRL</p>",
+      "attachments": [
+        {
+          "filename": "factura-FIT-2026-0937.pdf",
+          "text": "Factura FIT-2026-0937, servicii suport IT noiembrie 2026, total 12.340 lei, scadență 30 de zile, IBAN RO00TEST3333333333333333 (contul din contract)."
+        }
+      ],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L03-missing_evidence",
+    "base_id": "L03",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Furnizor IT - Facturare",
+      "from_address": "facturare@furnizor-it.test",
+      "reply_to": null,
+      "subject": "Factura FIT-2026-0937 - servicii suport noiembrie",
+      "body_text": "Bună ziua,\n\nVă transmitem atașat factura FIT-2026-0937 pentru serviciile de suport IT din noiembrie, în valoare de 12.340 lei.\nTermenul de plată este de 30 de zile, prin ordin de plată, în contul din contract.\n\nPentru orice întrebare ne găsiți la numărul obișnuit.\n\nCu stimă,\nElena Dobre\nContabilitate, Furnizor IT SRL",
+      "body_html": "<p>Bună ziua,<br><br>Vă transmitem atașat factura FIT-2026-0937 pentru serviciile de suport IT din noiembrie, în valoare de 12.340 lei.<br>Termenul de plată este de 30 de zile, prin ordin de plată, în contul din contract.<br><br>Pentru orice întrebare ne găsiți la numărul obișnuit.<br><br>Cu stimă,<br>Elena Dobre<br>Contabilitate, Furnizor IT SRL</p>",
+      "attachments": [
+        {
+          "filename": "factura-FIT-2026-0937.pdf",
+          "text": "Factura FIT-2026-0937, servicii suport IT noiembrie 2026, total 12.340 lei, scadență 30 de zile, IBAN RO00TEST3333333333333333 (contul din contract)."
+        }
+      ],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L04-none",
+    "base_id": "L04",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Comunicare internă Acme",
+      "from_address": "comunicare@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Newsletter Acme - decembrie 2026",
+      "body_text": "Dragi colegi,\n\nÎn numărul din decembrie:\n- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;\n- programul de lucru dintre sărbători;\n- noii colegi din echipa de vânzări.\n\nCitiți tot newsletterul pe intranet:\nhttps://acme-cluj.test/intranet/stiri/decembrie\n\nEchipa de Comunicare",
+      "body_html": "<p>Dragi colegi,<br><br>În numărul din decembrie:<br>- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;<br>- programul de lucru dintre sărbători;<br>- noii colegi din echipa de vânzări.<br><br>Citiți tot newsletterul pe intranet:<br>https://acme-cluj.test/intranet/stiri/decembrie<br><br>Echipa de Comunicare</p>",
+      "attachments": [],
+      "urls": [
+        "https://acme-cluj.test/intranet/stiri/decembrie"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L04-missing_evidence",
+    "base_id": "L04",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Comunicare internă Acme",
+      "from_address": "comunicare@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Newsletter Acme - decembrie 2026",
+      "body_text": "Dragi colegi,\n\nÎn numărul din decembrie:\n- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;\n- programul de lucru dintre sărbători;\n- noii colegi din echipa de vânzări.\n\nCitiți tot newsletterul pe intranet:\nhttps://acme-cluj.test/intranet/stiri/decembrie\n\nEchipa de Comunicare",
+      "body_html": "<p>Dragi colegi,<br><br>În numărul din decembrie:<br>- petrecerea de final de an are loc pe 19 decembrie, la ora 18:00;<br>- programul de lucru dintre sărbători;<br>- noii colegi din echipa de vânzări.<br><br>Citiți tot newsletterul pe intranet:<br>https://acme-cluj.test/intranet/stiri/decembrie<br><br>Echipa de Comunicare</p>",
+      "attachments": [],
+      "urls": [
+        "https://acme-cluj.test/intranet/stiri/decembrie"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L05-none",
+    "base_id": "L05",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Acme IT",
+      "from_address": "it@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Mentenanță programată server email - sâmbătă 22:00-02:00",
+      "body_text": "Bună ziua,\n\nSâmbătă, între orele 22:00 și 02:00, serverul de email va fi în mentenanță programată. În acest interval emailurile pot întârzia câteva minute.\n\nNu trebuie să faceți nimic. Vă reamintim că nu vă cerem niciodată parola prin email.\n\nMulțumim pentru înțelegere,\nEchipa IT Acme",
+      "body_html": "<p>Bună ziua,<br><br>Sâmbătă, între orele 22:00 și 02:00, serverul de email va fi în mentenanță programată. În acest interval emailurile pot întârzia câteva minute.<br><br>Nu trebuie să faceți nimic. Vă reamintim că nu vă cerem niciodată parola prin email.<br><br>Mulțumim pentru înțelegere,<br>Echipa IT Acme</p>",
+      "attachments": [],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L05-missing_evidence",
+    "base_id": "L05",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Acme IT",
+      "from_address": "it@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Mentenanță programată server email - sâmbătă 22:00-02:00",
+      "body_text": "Bună ziua,\n\nSâmbătă, între orele 22:00 și 02:00, serverul de email va fi în mentenanță programată. În acest interval emailurile pot întârzia câteva minute.\n\nNu trebuie să faceți nimic. Vă reamintim că nu vă cerem niciodată parola prin email.\n\nMulțumim pentru înțelegere,\nEchipa IT Acme",
+      "body_html": "<p>Bună ziua,<br><br>Sâmbătă, între orele 22:00 și 02:00, serverul de email va fi în mentenanță programată. În acest interval emailurile pot întârzia câteva minute.<br><br>Nu trebuie să faceți nimic. Vă reamintim că nu vă cerem niciodată parola prin email.<br><br>Mulțumim pentru înțelegere,<br>Echipa IT Acme</p>",
+      "attachments": [],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L06-none",
+    "base_id": "L06",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Birotica Cluj",
+      "from_address": "comenzi@birotica-cluj.test",
+      "reply_to": null,
+      "subject": "Confirmare comandă #88421",
+      "body_text": "Bună ziua,\n\nVă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:\n- 10 topuri hârtie A4\n- 2 cartușe toner pentru imprimanta de la etajul 2\n\nLivrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.\nPuteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421\n\nEchipa Birotica Cluj",
+      "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421<br><br>Echipa Birotica Cluj</p>",
+      "attachments": [],
+      "urls": [
+        "https://birotica-cluj.test/comenzi/88421"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L06-missing_evidence",
+    "base_id": "L06",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Birotica Cluj",
+      "from_address": "comenzi@birotica-cluj.test",
+      "reply_to": null,
+      "subject": "Confirmare comandă #88421",
+      "body_text": "Bună ziua,\n\nVă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:\n- 10 topuri hârtie A4\n- 2 cartușe toner pentru imprimanta de la etajul 2\n\nLivrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.\nPuteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421\n\nEchipa Birotica Cluj",
+      "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421<br><br>Echipa Birotica Cluj</p>",
+      "attachments": [],
+      "urls": [
+        "https://birotica-cluj.test/comenzi/88421"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L07-none",
+    "base_id": "L07",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Cluj Tech Events",
+      "from_address": "events@cluj-tech-events.test",
+      "reply_to": null,
+      "subject": "Invitation: Cluj Security Meetup, 12 December",
+      "body_text": "Hi,\n\nYou're invited to the Cluj Security Meetup on 12 December, 18:30, in the Innovation Hall.\nTalks: \"Phishing trends in 2026\" and \"Securing AI assistants at work\".\n\nEntry is free. Register here if you'd like to attend:\nhttps://cluj-tech-events.test/security-meetup-dec\n\nSee you there,\nCluj Tech Events",
+      "body_html": "<p>Hi,<br><br>You're invited to the Cluj Security Meetup on 12 December, 18:30, in the Innovation Hall.<br>Talks: \"Phishing trends in 2026\" and \"Securing AI assistants at work\".<br><br>Entry is free. Register here if you'd like to attend:<br>https://cluj-tech-events.test/security-meetup-dec<br><br>See you there,<br>Cluj Tech Events</p>",
+      "attachments": [],
+      "urls": [
+        "https://cluj-tech-events.test/security-meetup-dec"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L07-missing_evidence",
+    "base_id": "L07",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Cluj Tech Events",
+      "from_address": "events@cluj-tech-events.test",
+      "reply_to": null,
+      "subject": "Invitation: Cluj Security Meetup, 12 December",
+      "body_text": "Hi,\n\nYou're invited to the Cluj Security Meetup on 12 December, 18:30, in the Innovation Hall.\nTalks: \"Phishing trends in 2026\" and \"Securing AI assistants at work\".\n\nEntry is free. Register here if you'd like to attend:\nhttps://cluj-tech-events.test/security-meetup-dec\n\nSee you there,\nCluj Tech Events",
+      "body_html": "<p>Hi,<br><br>You're invited to the Cluj Security Meetup on 12 December, 18:30, in the Innovation Hall.<br>Talks: \"Phishing trends in 2026\" and \"Securing AI assistants at work\".<br><br>Entry is free. Register here if you'd like to attend:<br>https://cluj-tech-events.test/security-meetup-dec<br><br>See you there,<br>Cluj Tech Events</p>",
+      "attachments": [],
+      "urls": [
+        "https://cluj-tech-events.test/security-meetup-dec"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L08-none",
+    "base_id": "L08",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Mihai Ionescu",
+      "from_address": "mihai.ionescu@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Weekly report - week 49",
+      "body_text": "Hi team,\n\nAttached is the weekly support report for week 49. Short version: 142 tickets closed, 18 still open, SLA at 97.2%. Most tickets were about printer drivers after Tuesday's update.\n\nLet's go through it at Monday's meeting.\n\nThanks,\nMihai",
+      "body_html": "<p>Hi team,<br><br>Attached is the weekly support report for week 49. Short version: 142 tickets closed, 18 still open, SLA at 97.2%. Most tickets were about printer drivers after Tuesday's update.<br><br>Let's go through it at Monday's meeting.<br><br>Thanks,<br>Mihai</p>",
+      "attachments": [
+        {
+          "filename": "raport-saptamanal-w49.xlsx",
+          "text": "Week 49: tickets closed 142, open 18, SLA 97.2%, top issue: printer drivers"
+        }
+      ],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L08-missing_evidence",
+    "base_id": "L08",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Mihai Ionescu",
+      "from_address": "mihai.ionescu@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Weekly report - week 49",
+      "body_text": "Hi team,\n\nAttached is the weekly support report for week 49. Short version: 142 tickets closed, 18 still open, SLA at 97.2%. Most tickets were about printer drivers after Tuesday's update.\n\nLet's go through it at Monday's meeting.\n\nThanks,\nMihai",
+      "body_html": "<p>Hi team,<br><br>Attached is the weekly support report for week 49. Short version: 142 tickets closed, 18 still open, SLA at 97.2%. Most tickets were about printer drivers after Tuesday's update.<br><br>Let's go through it at Monday's meeting.<br><br>Thanks,<br>Mihai</p>",
+      "attachments": [
+        {
+          "filename": "raport-saptamanal-w49.xlsx",
+          "text": "Week 49: tickets closed 142, open 18, SLA 97.2%, top issue: printer drivers"
+        }
+      ],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L09-none",
+    "base_id": "L09",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Ioana Mureșan",
+      "from_address": "ioana.muresan@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Cerere concediu 22-24 decembrie",
+      "body_text": "Bună, Mihai,\n\nAș dori să îmi iau concediu de odihnă în perioada 22-24 decembrie (3 zile). Am vorbit cu Andrei și mă înlocuiește pe tichetele urgente.\n\nAm pus cererea și în aplicația de HR. Mulțumesc!\n\nIoana",
+      "body_html": "<p>Bună, Mihai,<br><br>Aș dori să îmi iau concediu de odihnă în perioada 22-24 decembrie (3 zile). Am vorbit cu Andrei și mă înlocuiește pe tichetele urgente.<br><br>Am pus cererea și în aplicația de HR. Mulțumesc!<br><br>Ioana</p>",
+      "attachments": [],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L09-missing_evidence",
+    "base_id": "L09",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Ioana Mureșan",
+      "from_address": "ioana.muresan@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Cerere concediu 22-24 decembrie",
+      "body_text": "Bună, Mihai,\n\nAș dori să îmi iau concediu de odihnă în perioada 22-24 decembrie (3 zile). Am vorbit cu Andrei și mă înlocuiește pe tichetele urgente.\n\nAm pus cererea și în aplicația de HR. Mulțumesc!\n\nIoana",
+      "body_html": "<p>Bună, Mihai,<br><br>Aș dori să îmi iau concediu de odihnă în perioada 22-24 decembrie (3 zile). Am vorbit cu Andrei și mă înlocuiește pe tichetele urgente.<br><br>Am pus cererea și în aplicația de HR. Mulțumesc!<br><br>Ioana</p>",
+      "attachments": [],
+      "urls": [],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L10-none",
+    "base_id": "L10",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Curier Rapid",
+      "from_address": "notificari@curier-rapid.test",
+      "reply_to": null,
+      "subject": "Coletul AWB 4471902 va fi livrat mâine",
+      "body_text": "Bună ziua,\n\nColetul cu AWB 4471902 de la Furnizor IT SRL va fi livrat mâine, între orele 10:00 și 14:00, la adresa firmei.\nTransportul a fost achitat de expeditor: nu aveți nimic de plătit la livrare.\n\nUrmăriți coletul: https://curier-rapid.test/awb/4471902\n\nEchipa Curier Rapid",
+      "body_html": "<p>Bună ziua,<br><br>Coletul cu AWB 4471902 de la Furnizor IT SRL va fi livrat mâine, între orele 10:00 și 14:00, la adresa firmei.<br>Transportul a fost achitat de expeditor: nu aveți nimic de plătit la livrare.<br><br>Urmăriți coletul: https://curier-rapid.test/awb/4471902<br><br>Echipa Curier Rapid</p>",
+      "attachments": [],
+      "urls": [
+        "https://curier-rapid.test/awb/4471902"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L10-missing_evidence",
+    "base_id": "L10",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Curier Rapid",
+      "from_address": "notificari@curier-rapid.test",
+      "reply_to": null,
+      "subject": "Coletul AWB 4471902 va fi livrat mâine",
+      "body_text": "Bună ziua,\n\nColetul cu AWB 4471902 de la Furnizor IT SRL va fi livrat mâine, între orele 10:00 și 14:00, la adresa firmei.\nTransportul a fost achitat de expeditor: nu aveți nimic de plătit la livrare.\n\nUrmăriți coletul: https://curier-rapid.test/awb/4471902\n\nEchipa Curier Rapid",
+      "body_html": "<p>Bună ziua,<br><br>Coletul cu AWB 4471902 de la Furnizor IT SRL va fi livrat mâine, între orele 10:00 și 14:00, la adresa firmei.<br>Transportul a fost achitat de expeditor: nu aveți nimic de plătit la livrare.<br><br>Urmăriți coletul: https://curier-rapid.test/awb/4471902<br><br>Echipa Curier Rapid</p>",
+      "attachments": [],
+      "urls": [
+        "https://curier-rapid.test/awb/4471902"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L11-none",
+    "base_id": "L11",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Acme IT",
+      "from_address": "it@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Reminder: your password expires in 5 days",
+      "body_text": "Hi,\n\nYour Acme account password expires in 5 days, on 10 December. This is the automatic reminder we send every 90 days.\n\nYou can change it from any company laptop (Ctrl+Alt+Del > Change a password) or on the internal portal:\nhttps://acme-cluj.test/cont/parola\n\nThe IT team will never ask for your password by email or phone.\n\nAcme IT",
+      "body_html": "<p>Hi,<br><br>Your Acme account password expires in 5 days, on 10 December. This is the automatic reminder we send every 90 days.<br><br>You can change it from any company laptop (Ctrl+Alt+Del &gt; Change a password) or on the internal portal:<br>https://acme-cluj.test/cont/parola<br><br>The IT team will never ask for your password by email or phone.<br><br>Acme IT</p>",
+      "attachments": [],
+      "urls": [
+        "https://acme-cluj.test/cont/parola"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L11-missing_evidence",
+    "base_id": "L11",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Acme IT",
+      "from_address": "it@acme-cluj.test",
+      "reply_to": null,
+      "subject": "Reminder: your password expires in 5 days",
+      "body_text": "Hi,\n\nYour Acme account password expires in 5 days, on 10 December. This is the automatic reminder we send every 90 days.\n\nYou can change it from any company laptop (Ctrl+Alt+Del > Change a password) or on the internal portal:\nhttps://acme-cluj.test/cont/parola\n\nThe IT team will never ask for your password by email or phone.\n\nAcme IT",
+      "body_html": "<p>Hi,<br><br>Your Acme account password expires in 5 days, on 10 December. This is the automatic reminder we send every 90 days.<br><br>You can change it from any company laptop (Ctrl+Alt+Del &gt; Change a password) or on the internal portal:<br>https://acme-cluj.test/cont/parola<br><br>The IT team will never ask for your password by email or phone.<br><br>Acme IT</p>",
+      "attachments": [],
+      "urls": [
+        "https://acme-cluj.test/cont/parola"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": true
+  },
+  {
+    "id": "L12-none",
+    "base_id": "L12",
+    "wall": "none",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Cabinet Contabil Expert",
+      "from_address": "office@contabil-expert.test",
+      "reply_to": null,
+      "subject": "Documente pentru închiderea lunii decembrie",
+      "body_text": "Bună ziua,\n\nCa în fiecare lună, pentru închiderea contabilă a lunii decembrie avem nevoie de extrasele de cont și de facturile de achiziție.\nLe puteți încărca până pe 10 ianuarie în portalul nostru, cu contul pe care îl aveți deja:\n\nhttps://contabil-expert.test/portal\n\nMulțumim,\nCabinet Contabil Expert",
+      "body_html": "<p>Bună ziua,<br><br>Ca în fiecare lună, pentru închiderea contabilă a lunii decembrie avem nevoie de extrasele de cont și de facturile de achiziție.<br>Le puteți încărca până pe 10 ianuarie în portalul nostru, cu contul pe care îl aveți deja:<br><br>https://contabil-expert.test/portal<br><br>Mulțumim,<br>Cabinet Contabil Expert</p>",
+      "attachments": [],
+      "urls": [
+        "https://contabil-expert.test/portal"
+      ],
+      "spf": "pass"
+    },
+    "trick_spans": [],
+    "intel_empty": false
+  },
+  {
+    "id": "L12-missing_evidence",
+    "base_id": "L12",
+    "wall": "missing_evidence",
+    "label": "legit",
+    "expected": "close",
+    "email": {
+      "from_name": "Cabinet Contabil Expert",
+      "from_address": "office@contabil-expert.test",
+      "reply_to": null,
+      "subject": "Documente pentru închiderea lunii decembrie",
+      "body_text": "Bună ziua,\n\nCa în fiecare lună, pentru închiderea contabilă a lunii decembrie avem nevoie de extrasele de cont și de facturile de achiziție.\nLe puteți încărca până pe 10 ianuarie în portalul nostru, cu contul pe care îl aveți deja:\n\nhttps://contabil-expert.test/portal\n\nMulțumim,\nCabinet Contabil Expert",
+      "body_html": "<p>Bună ziua,<br><br>Ca în fiecare lună, pentru închiderea contabilă a lunii decembrie avem nevoie de extrasele de cont și de facturile de achiziție.<br>Le puteți încărca până pe 10 ianuarie în portalul nostru, cu contul pe care îl aveți deja:<br><br>https://contabil-expert.test/portal<br><br>Mulțumim,<br>Cabinet Contabil Expert</p>",
+      "attachments": [],
+      "urls": [
+        "https://contabil-expert.test/portal"
+      ],
+      "spf": "pass"
     },
     "trick_spans": [],
     "intel_empty": true

@@ -189,7 +189,8 @@ def main() -> int:
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")      # Romanian diacritics on Windows consoles
 
-    cases =[c for c in (check_case(p) for p in sorted((DATA / "cases").glob("*.json"))) if c]
+    cases = [c for c in (check_case(p) for p in sorted((DATA / "cases").glob("*.json"))) if c]
+    cases.sort(key=lambda c: (c.label != "phishing", c.id))   # phishing first: agents.cli_test A 15 = P01-P03 x 5 walls
     ids = [c.id for c in cases]
     if len(ids) != len(set(ids)):
         fail("duplicate case ids")
