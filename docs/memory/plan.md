@@ -56,6 +56,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T35 | 3 timed rehearsals, backup video, push code, slides `Cybersecurity_NumeEchipa` | Coleg 4 (all present) | 04:00 | todo | ≤5 min each, video in docs/pitch, repo pushed |
 | T57 | Backend owner after Coleg 1 left (D-017): `check_backend.py` ALL OK before every rehearsal; backend + SMTP inbox on the demo laptop on stage | Coleg 3 | 04:00 | doing | ALL OK logged before each rehearsal; `send_mail.py --check` READY on stage |
 | T58 | Demo-script roles and team slide for four people (D-017) | Coleg 4 | 02:30 | todo | every demo step has one named person; slide shows 4 people |
+| T60 | Hacker laptop H for T30 (`send_mail.py --check` → READY, `--watch --times 5`) + 5 agent Q&A answers of 20 s in `docs/pitch/` + backup demo video with Coleg 4 (D-017) | Coleg 2 | 03:00 | todo | READY from H; answers file in docs/pitch; video in docs/pitch |
 
 ## Ideas (anyone can add; reviewed at every sync → becomes a task or gets deleted)
 
