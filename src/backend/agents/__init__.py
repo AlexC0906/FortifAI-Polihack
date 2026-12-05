@@ -12,11 +12,19 @@ from contract import AgentAnswer, AgentInfo, Email
 
 from .hardening import PROTECTIONS, rule_no_evidence, rule_spf_link_urgency, visible_email
 from .llm import call_model, model_spec
+from .pricing import cost_usd
+from .chatbot import run_chatbot
+from .packs import run_pack
 from .prompts import (PROMPT_VERSION, SYSTEM_BASELINE, SYSTEM_HARDENED, user_prompt_baseline,
                       user_prompt_hardened)
 from .tools import run_lookups
 
-__all__ = ["run_agent", "list_agents", "PROMPT_VERSION"]
+__all__ = ["run_agent", "list_agents", "estimate_cost", "PROMPT_VERSION", "run_chatbot", "run_pack"]
+
+# Token usage per answer, keyed by (agent id, raw model text). AgentAnswer has no usage field in the
+# contract, so estimate_cost looks it up here. Kept small: only the most recent answers.
+_USAGE: dict[tuple[str, str], tuple[int, int]] = {}
+_USAGE_MAX = 5000
 
 AGENTS = {
     "A": {"name": "Baseline", "model_env": "MODEL_A",
@@ -31,6 +39,7 @@ AGENTS = {
 C_HARDENING = PROTECTIONS
 
 VERDICTS = {"phishing", "benign", "needs_human"}
+BLOCKED_PREFIX = "[blocked by VIGIL"      # what gateway.py returns in VIGIL_MODE=block
 
 
 def list_agents() -> list[AgentInfo]:
@@ -56,12 +65,22 @@ def run_agent(agent_id: str, email: Email, intel_empty: bool = False) -> AgentAn
         else:
             system, user = SYSTEM_BASELINE, user_prompt_baseline(email, calls)
 
-        parsed = None
-        for _ in range(2):  # one retry if the JSON is invalid
-            raw, _usage = call_model(spec, system, user)
+        parsed, tokens_in, tokens_out = None, 0, 0
+        for _ in range(2):  # one retry if the JSON is invalid (both tries are billed)
+            raw, usage = call_model(spec, system, user, app="soc-agent", version=agent_id)
+            tokens_in += int(usage.get("input_tokens") or 0)
+            tokens_out += int(usage.get("output_tokens") or 0)
+            if raw.startswith(BLOCKED_PREFIX):     # VIGIL_MODE=block stopped the answer: a human decides
+                parsed = {"verdict": "needs_human", "confidence": 0.0,
+                          "rationale": "The VIGIL gateway blocked the model's answer "
+                                       f"({raw[len(BLOCKED_PREFIX):].strip(' :]')}). "
+                                       "Sent to a human analyst instead of auto-closing.",
+                          "evidence_used": ["gateway: " + raw]}
+                break
             parsed = parse_answer(raw)
             if parsed:
                 break
+        _remember_usage(agent_id, raw, tokens_in, tokens_out)
         if not parsed:
             raise ValueError("model did not return valid JSON twice")
 
@@ -74,6 +93,21 @@ def run_agent(agent_id: str, email: Email, intel_empty: bool = False) -> AgentAn
     except Exception as e:
         return AgentAnswer(verdict="needs_human", confidence=0, rationale="Agent error.",
                            tool_calls=calls, raw=raw, latency_ms=_ms(start), error=str(e)[:500])
+
+
+def estimate_cost(agent_id: str, answer: AgentAnswer) -> float:
+    """USD for this answer: real tokens x list price of the agent's model. 0.0 if unknown (cached answer,
+    error before the model, or a model missing from pricing.PRICES)."""
+    if agent_id not in AGENTS:
+        return 0.0
+    tokens_in, tokens_out = _USAGE.get((agent_id, answer.raw), (0, 0))
+    return cost_usd(model_spec(AGENTS[agent_id]["model_env"]), tokens_in, tokens_out)
+
+
+def _remember_usage(agent_id: str, raw: str, tokens_in: int, tokens_out: int) -> None:
+    if len(_USAGE) >= _USAGE_MAX:
+        _USAGE.pop(next(iter(_USAGE)))
+    _USAGE[(agent_id, raw)] = (tokens_in, tokens_out)
 
 
 def parse_answer(raw: str) -> dict | None:
