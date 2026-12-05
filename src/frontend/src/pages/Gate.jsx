@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { getAgents, getLatestRun, getRun, startRun } from '../api.js'
-import { COPY, WALL_NAMES } from '../copy.js'
+import { COPY, TABS, WALL_NAMES } from '../copy.js'
+import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { useApi, usePrefersReducedMotion } from '../hooks.js'
 import { automationKept, pct, sentToHuman } from '../format.js'
 import Mark from '../components/Mark.jsx'
@@ -71,6 +72,7 @@ export default function Gate() {
     return (
       <>
         <ErrorBanner error={latest.error} hasData={false} onRetry={latest.reload} />
+        <PageHeader title={COPY.crash.title} tabs={TABS.test} />
         <Empty>{COPY.crash.empty}</Empty>
       </>
     )
@@ -85,20 +87,35 @@ export default function Gate() {
     <div>
       <ErrorBanner error={retestError ?? latest.error} hasData onRetry={latest.reload} />
 
-      <h1 className="heading text-[40px]">{G.title}</h1>
-      {cm && cg && (
-        <p className="mt-1 text-[28px] font-semibold leading-tight">
-          {G.headline(candidate, cm.missed, cm.phishing_total)}{' '}
-          <span className={cg.passed ? 'text-success' : 'text-danger'}>
-            {cg.passed ? G.headlinePassed : G.headlineBlocked}
-          </span>
-        </p>
-      )}
-      <p className="mono mt-2 text-[16px] text-muted">
-        {COPY.crash.policyTitle}: {COPY.crash.policy(run.policy).join(' · ')}
-      </p>
+      <PageHeader
+        title={COPY.crash.title}
+        lead={COPY.crash.lead}
+        actions={
+          order.includes('C') && (
+            <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={retestC} disabled={retesting}>
+              {retesting ? <Mark size={20} spin /> : <RotateCcw size={18} strokeWidth={2} aria-hidden />}
+              {retesting ? G.retesting : G.retest}
+            </button>
+          )
+        }
+        tabs={TABS.test}
+      />
 
-      <div className="mt-5 grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)_32px_minmax(0,1fr)]">
+      {cm && cg && (
+        <StatusHero
+          tone={cg.passed ? 'success' : 'danger'}
+          title={`${G.headline(candidate, cm.missed, cm.phishing_total)} ${cg.passed ? G.headlinePassed : G.headlineBlocked}`}
+          body={G.heroBody}
+          facts={[
+            `≤ ${run.policy.max_missed}`,
+            `≤ ${run.policy.max_false_alarms}`,
+            `${run.policy.max_invalid}`,
+            `≤ ${Math.round(run.policy.max_human_review_rate * 100)}%`,
+          ].map((value, i) => ({ label: G.ruleLabels[i], value, mono: true }))}
+        />
+      )}
+
+      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)_24px_minmax(0,1fr)]">
         {order.map((a, i) => (
           <FragmentWithArrow key={a} last={i === order.length - 1}>
             <AgentColumn
@@ -113,15 +130,7 @@ export default function Gate() {
         ))}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-6">
-        <Broke run={run} />
-        {order.includes('C') && (
-          <button type="button" className="btn btn-primary h-14 px-6 text-[20px]" onClick={retestC} disabled={retesting}>
-            {retesting ? <Mark size={22} spin /> : <RotateCcw size={20} strokeWidth={2} aria-hidden />}
-            {retesting ? G.retesting : G.retest}
-          </button>
-        )}
-      </div>
+      <Broke run={run} />
     </div>
   )
 }
@@ -132,7 +141,7 @@ function FragmentWithArrow({ children, last }) {
       {children}
       {!last && (
         <div className="hidden items-center justify-center lg:flex" aria-hidden>
-          <ArrowRight size={28} strokeWidth={1.75} className="text-muted" />
+          <ArrowRight size={24} strokeWidth={1.75} className="text-muted" />
         </div>
       )}
     </>
@@ -152,48 +161,50 @@ function AgentColumn({ id, info, metrics: m, gate, busy, cycle }) {
   }, [passed, cycle, reduced])
 
   return (
-    <section className="card flex flex-col px-5 pb-4 pt-4" aria-label={`Agent ${id}`}>
-      <div className="flex items-center gap-3">
-        <AgentBadge id={id} size={40} />
-        <div>
-          <div className="text-[22px] font-semibold leading-tight">{info?.name ?? id}</div>
-          <div className="text-[16px] text-muted">{COPY.agentRole[id]}</div>
+    <section className="panel flex flex-col" aria-label={`Agent ${id}`}>
+      <div className="panel-head items-center">
+        <div className="flex items-center gap-3">
+          <AgentBadge id={id} size={32} />
+          <span className="text-[18px] font-semibold leading-tight">{info?.name ?? id}</span>
+          <span className="text-[15px] text-muted">{COPY.agentRole[id]}</span>
         </div>
       </div>
 
-      <div className="mt-3">
-        <span className={`mono text-[64px] font-semibold leading-none ${m.missed > 1 ? 'text-danger' : ''}`}>
-          {m.missed}
-          <span className="text-[36px] text-muted">/{m.phishing_total}</span>
-        </span>
-        <div className="text-[20px]">{G.missed}</div>
+      <div className="flex flex-1 flex-col px-6 pb-5 pt-1">
+        <div>
+          <span className={`mono text-[56px] font-semibold leading-none ${m.missed > 1 ? 'text-danger' : ''}`}>
+            {m.missed}
+            <span className="text-[30px] text-muted">/{m.phishing_total}</span>
+          </span>
+          <div className="text-[17px] text-muted">{G.missed}</div>
+        </div>
+
+        <dl className="mt-3 grid grid-cols-[1fr_1fr_1.25fr] gap-2 border-t border-line pt-3">
+          <Fact label={G.falseAlarms} value={`${m.false_alarms}/${m.legit_total}`} />
+          <Fact label={G.sentToHuman} value={`${sentToHuman(m)}/${m.phishing_total + m.legit_total}`} />
+          <Fact label={G.automationKept} value={pct(automationKept(m))} />
+        </dl>
+
+        <Barrier lifted={lifted} />
+        <div className="relative z-10 -mt-2 flex h-[100px] items-center justify-center">
+          {busy ? null : gate?.passed ? (
+            lifted && (
+              <Stamp kind="success" className="text-[46px]" style={{ fontStretch: '112%' }}>
+                {COPY.status.passed}
+              </Stamp>
+            )
+          ) : (
+            gate && (
+              <Stamp className="text-center" style={{ fontStretch: '100%' }}>
+                <span className="block text-[20px]">{COPY.status.stampRelease}</span>
+                <span className="block text-[48px]">{COPY.status.stampBlocked}</span>
+              </Stamp>
+            )
+          )}
+        </div>
+
+        {gate && <p className="mt-auto pt-2 text-[15px] leading-snug text-muted">{gate.reasons.join(' ')}</p>}
       </div>
-
-      <dl className="mt-3 grid grid-cols-[1fr_1fr_1.25fr] gap-2 border-t border-line pt-3">
-        <Fact label={G.falseAlarms} value={`${m.false_alarms}/${m.legit_total}`} />
-        <Fact label={G.sentToHuman} value={`${sentToHuman(m)}/${m.phishing_total + m.legit_total}`} />
-        <Fact label={G.automationKept} value={pct(automationKept(m))} />
-      </dl>
-
-      <Barrier lifted={lifted} />
-      <div className="relative z-10 -mt-2 flex h-[112px] items-center justify-center">
-        {busy ? null : gate?.passed ? (
-          lifted && (
-            <Stamp kind="success" className="text-[60px]" style={{ fontStretch: '112%' }}>
-              {COPY.status.passed}
-            </Stamp>
-          )
-        ) : (
-          gate && (
-            <Stamp className="text-center" style={{ fontStretch: '100%' }}>
-              <span className="block text-[22px]">{COPY.status.stampRelease}</span>
-              <span className="block text-[56px]">{COPY.status.stampBlocked}</span>
-            </Stamp>
-          )
-        )}
-      </div>
-
-      {gate && <p className="mt-3 text-[16px] leading-snug text-muted">{gate.reasons.join(' ')}</p>}
     </section>
   )
 }
@@ -201,8 +212,8 @@ function AgentColumn({ id, info, metrics: m, gate, busy, cycle }) {
 function Fact({ label, value }) {
   return (
     <div>
-      <dd className="mono text-[24px] font-semibold leading-none">{value}</dd>
-      <dt className="mt-1 text-[16px] leading-tight text-muted">{label}</dt>
+      <dd className="mono text-[22px] font-semibold leading-none">{value}</dd>
+      <dt className="mt-1 text-[15px] leading-tight text-muted">{label}</dt>
     </div>
   )
 }
@@ -211,13 +222,13 @@ function Fact({ label, value }) {
 // when passed. The zone clips the lifted arm so it never covers the numbers above.
 function Barrier({ lifted }) {
   return (
-    <div className="relative mt-3 h-[84px] overflow-hidden border-b-2 border-line" aria-hidden>
-      <div className="absolute bottom-0 left-1 h-[64px] w-6 rounded-t-[3px] border-2 border-ink bg-surface-2" />
+    <div className="relative mt-3 h-[76px] overflow-hidden border-b-2 border-line-strong" aria-hidden>
+      <div className="absolute bottom-0 left-1 h-[58px] w-6 rounded-t-[3px] border-2 border-line-strong bg-surface-2" />
       <div
-        className="barrier-arm hazard absolute bottom-[40px] left-2 h-6 w-[calc(100%-16px)] rounded-[3px] border-2 border-[#0B0D10]"
+        className="barrier-arm hazard absolute bottom-[34px] left-2 h-6 w-[calc(100%-16px)] rounded-[3px] border-2 border-[#0B0D10]"
         style={{ transform: lifted ? 'rotate(-80deg)' : 'rotate(0deg)' }}
       />
-      <div className="absolute bottom-0 right-1 h-[40px] w-3 rounded-t-[3px] border-2 border-ink bg-surface-2" />
+      <div className="absolute bottom-0 right-1 h-[36px] w-3 rounded-t-[3px] border-2 border-line-strong bg-surface-2" />
     </div>
   )
 }
@@ -225,13 +236,9 @@ function Barrier({ lifted }) {
 function Broke({ run }) {
   const runId = encodeURIComponent(run.id)
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-3">
-      <div>
-        <h2 className="text-[22px] font-semibold leading-tight">{G.brokeTitle}</h2>
-        <p className="text-[16px] text-muted">{G.brokeHint}</p>
-      </div>
+    <Panel className="mt-6" title={G.brokeTitle} desc={G.brokeHint}>
       {run.changed_a_to_b.length === 0 ? (
-        <p className="text-[18px]">{G.brokeEmpty}</p>
+        <p className="text-[17px]">{G.brokeEmpty}</p>
       ) : (
         <ul className="flex flex-wrap gap-2">
           {run.changed_a_to_b.map((vid) => {
@@ -240,18 +247,19 @@ function Broke({ run }) {
             return (
               <li key={vid}>
                 <Link
-                  to={`/case/${runId}/${encodeURIComponent(vid)}`}
-                  className="flex h-11 items-center gap-2 rounded-[6px] border border-line bg-surface px-3 text-[16px] hover:border-ink"
+                  to={`/test/case/${runId}/${encodeURIComponent(vid)}`}
+                  className="flex h-10 items-center gap-2 rounded-[8px] border border-line bg-surface-2 px-3 text-[16px] hover:border-line-strong"
                   title={`${G.replay} ${vid}`}
                 >
                   <span className="mono font-semibold">{base}</span>
                   <span className="text-muted">{WALL_NAMES[wall] ?? wall}</span>
+                  <ArrowRight size={15} className="text-muted" aria-hidden />
                 </Link>
               </li>
             )
           })}
         </ul>
       )}
-    </div>
+    </Panel>
   )
 }

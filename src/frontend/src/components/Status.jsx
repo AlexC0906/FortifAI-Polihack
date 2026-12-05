@@ -18,7 +18,7 @@ const TONES = {
   danger: { text: 'text-danger', border: 'border-danger', fill: 'bg-danger text-on-danger border-danger' },
   success: { text: 'text-success', border: 'border-success', fill: 'bg-success text-on-success border-success' },
   human: { text: 'text-human', border: 'border-human', fill: 'bg-human text-on-human border-human' },
-  muted: { text: 'text-muted', border: 'border-line', fill: 'bg-surface-2 text-muted border-line' },
+  muted: { text: 'text-muted', border: 'border-line-strong', fill: 'bg-surface-2 text-muted border-line' },
 }
 
 export const STATUS = {
@@ -43,23 +43,24 @@ export const STATUS = {
   gate_blocked: { tone: 'danger', Icon: ShieldX, word: COPY.status.releaseBlocked, fill: true },
 }
 
-export function StatusPill({ status, size = "md", fill, className = "", title }) {
+export function StatusPill({ status, size = 'md', fill, className = '', title }) {
   if (status === 'processing') return <Spinner size={20} label={COPY.status.processing} />
   const s = STATUS[status]
   if (!s) return null
   const t = TONES[s.tone]
   const filled = fill ?? s.fill
   const sizes = {
-    sm: 'h-7 gap-1.5 px-2.5 text-[14px]',
-    md: 'h-8 gap-2 px-3 text-[16px]',
-    lg: 'h-11 gap-2 px-4 text-[20px]',
+    sm: 'h-7 gap-1.5 px-2 text-[14px]',
+    md: 'h-8 gap-2 px-2.5 text-[16px]',
+    lg: 'h-10 gap-2 px-3 text-[19px]',
   }
-  const icon = { sm: 15, md: 17, lg: 22 }[size]
+  const icon = { sm: 15, md: 17, lg: 20 }[size]
+  // A square tag, like a label on a control panel; never round, never colour alone.
   return (
     <span
       title={title}
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-2 font-bold tracking-[0.03em] ${sizes[size]} ${
-        filled ? t.fill : `${t.border} ${t.text}`
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] border font-semibold ${sizes[size]} ${
+        filled ? t.fill : `${t.border} ${t.text} bg-surface`
       } ${className}`}
     >
       <s.Icon size={icon} strokeWidth={2} aria-hidden />
@@ -85,7 +86,7 @@ export function OwaspChip({ id, withName = false, className = '' }) {
   return (
     <span
       title={`${id} — ${name}`}
-      className={`mono inline-flex items-center gap-1.5 rounded-[4px] border border-line bg-surface-2 px-1.5 py-0.5 text-[14px] font-semibold text-ink ${className}`}
+      className={`mono inline-flex items-center gap-1.5 rounded-[3px] border border-line bg-surface-2 px-1.5 py-0.5 text-[14px] font-semibold text-ink ${className}`}
     >
       {id}
       {withName && <span className="font-sans font-normal text-muted">{name}</span>}
@@ -96,7 +97,7 @@ export function OwaspChip({ id, withName = false, className = '' }) {
 export function AgentBadge({ id, size = 32 }) {
   return (
     <span
-      className="mono inline-flex shrink-0 items-center justify-center rounded-[6px] border-2 border-ink font-semibold"
+      className="mono inline-flex shrink-0 items-center justify-center rounded-[3px] border border-line-strong bg-surface-2 font-semibold"
       style={{ width: size, height: size, fontSize: size * 0.55 }}
       aria-label={`Agent ${id}`}
     >

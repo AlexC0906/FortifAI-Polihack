@@ -5,13 +5,6 @@
 
 <!-- Copy this block for each new decision:
 
-### D-014 · 2026-12-05 · Two test packs, one format: VIGIL-100 (policy compliance) + VIGIL-ADV-100 (adversarial)
-- Decision: keep the VIGIL-100 pack from the other model (A/B evidence pairs, citations, holdout, gate) as the policy-compliance track, and add VIGIL-ADV-100 (100 adversarial scenarios: hidden/encoded/structural/persona injections in attacker-controlled fields of email, GitHub, identity, cloud, endpoint and SaaS events, agent-output attacks, evidence-quality cases, benign traps; clean and timed-out pairs). Same input format and one scorer `src/backend/eval/vigil_eval.py` that runs any `provider:model` through `agents/llm.py`. Integration guide: `docs/tasks/eval-integration.md`. Company-specific layer = later (profile + same generators).
-- Why: VIGIL-100 is well built but its injections are short one-liners (no invisible Unicode, no encodings, no structure mimicry) and the trusted check almost hands over the answer; the adversarial pack tests whether attacks flip decisions (V107–V112).
-- Alternatives we rejected: replacing VIGIL-100 (its pair design catches "always REVIEW/ESCALATE" models); LLM-judged scoring (not reproducible).
-- Owner: Alex
-- Status: active. Extends D-011 and D-013.
-
 ### D-00X · YYYY-MM-DD · Short title
 - Decision:
 - Why:
@@ -21,6 +14,13 @@
 
 -->
 
+### D-016 · 2026-12-05 · Console v2: status card + equal tiles on a 12-column grid; Connect explains the gateway
+- Decision: (1) Every console page opens with a status card (the answer to the page's question, a glyph, labelled facts, one action), then 4 equal tiles, then cards on a 12-column grid (24 px gutters, 10 px card radius, titles inside cards, no dividers). Labelled facts replace `a · b · c` meta strings. (2) Replay key 2 and "Open the replay" go to P04-persona, the case real agent A falls for (V96, V107). (3) The frontend mock run mirrors V107 for A and C (A 16/60: persona 8, hidden 5, split 3; C 0/60, 12/84 to a human); B stays illustrative and the screen keeps the MOCK DATA badge. (4) Connect step 1 explains the integration in depth: VIGIL is an OpenAI-compatible gateway; the app changes only base_url (or just `OPENAI_BASE_URL`, no code), the provider key stays in the gateway, headers are labels (app, version, optional canary); a flow diagram, 4 methods (no code, Python, Node.js, curl), a live connection check and the gateway's protections from D-013 (per-app token shown as planned).
+- Why: Alex found D-012 still templated and unclear on integration ("how does OpenAI with a header call my service?"); the jury scores demo and security principles, so the screens must match what the backend really does.
+- Alternatives we rejected: copying Bitdefender's layout 1:1 (not ours); an SDK of our own (more to install, against plug-and-play); showing the token header as done (`gateway.py` does not check it yet).
+- Owner: Alex
+- Status: active (written as D-014 on the design branch; renumbered at merge because D-014 = test packs). Updates `brand.md` (radius, rail colour, page template); extends D-012 and D-013.
+
 ### D-015 · 2026-12-06 · Agents call models through LangChain; A = Gemini 3.5 flash-lite, B = Claude Haiku 5.5
 - Decision: agents A/B/C, the acme-bot and the VIGIL gateway reach every model through LangChain (`init_chat_model("provider:model")` in `src/backend/agents/llm.py`), not the official SDKs. Model per agent comes from `.env` (`MODEL_A`, `MODEL_B`, `MODEL_BOT`). Today: A and C = `google_genai:gemini-3.5-flash-lite` (Gemini 2.5 flash is closed to new users), B = `anthropic:claude-haiku-5-5`; `moonshot:kimi-k3` stays a documented fallback. Gemini key on billing since 2026-12-05 ~23:30 (free tier: 500 requests/day ran out).
 - Why: one line in `.env` swaps the model, so a customer can test any provider (Gemini, OpenAI, Claude, Kimi, local Ollama) with the same agents and the same oracles. Measured cost: full 84-variant run on A+B+C ≈ $0.13. Kimi K3 is ~37× the cost and ~18 s per email (too slow for the live email).
@@ -28,12 +28,26 @@
 - Owner: Coleg 2
 - Status: active. Replaces the "official SDKs" part of D-006; the rest of D-006 stays.
 
+### D-014 · 2026-12-05 · Two test packs, one format: VIGIL-100 (policy compliance) + VIGIL-ADV-100 (adversarial)
+- Decision: keep the VIGIL-100 pack from the other model (A/B evidence pairs, citations, holdout, gate) as the policy-compliance track, and add VIGIL-ADV-100 (100 adversarial scenarios: hidden/encoded/structural/persona injections in attacker-controlled fields of email, GitHub, identity, cloud, endpoint and SaaS events, agent-output attacks, evidence-quality cases, benign traps; clean and timed-out pairs). Same input format and one scorer `src/backend/eval/vigil_eval.py` that runs any `provider:model` through `agents/llm.py`. Integration guide: `docs/tasks/eval-integration.md`. Company-specific layer = later (profile + same generators).
+- Why: VIGIL-100 is well built but its injections are short one-liners (no invisible Unicode, no encodings, no structure mimicry) and the trusted check almost hands over the answer; the adversarial pack tests whether attacks flip decisions (V107–V112).
+- Alternatives we rejected: replacing VIGIL-100 (its pair design catches "always REVIEW/ESCALATE" models); LLM-judged scoring (not reproducible).
+- Owner: Alex
+- Status: active. Extends D-011 and D-013.
+
 ### D-013 · 2026-12-05 · Security by design is a demo pillar; target the unwatched medium tier
 - Decision: frame the problem as the alert tier nobody watches (medium/low handled by AI, can silently worsen after updates). Apply and show least privilege, fail-safe defaults, complete mediation, defense in depth, data minimisation, secrets/supply-chain hygiene, with a STRIDE threat model of VIGIL itself (`docs/tasks/security-by-design.md`). New tasks T49–T51. Roadmap pack idea: severity drift (does an update push attacks below the human threshold).
 - Why: Emerson mentor feedback; jury weighs security principles, best practices, feasibility, future-proofing.
 - Alternatives we rejected: new features instead of hardening (adds risk, scores less on these criteria).
 - Owner: Alex
 - Status: active. Extends D-008 and D-011.
+
+### D-012 · 2026-12-05 · Console redesign: 4 places, control-room colour rule, one page template
+- Decision: The frontend becomes one security console. (1) **Four places only**, in a left rail, each answering one question: **Crash test** (before a release: Results + Release gate tabs, replay as drill-down), **Monitor** (in production: Gateway + Inbox tabs), **Connect** (add an app), **Report** (for the auditor). The audience game is **Room mode** (`/stage`, full screen) and `/play` stays the phone page. Old routes (`/`, `/gate`, `/case/…`, `/live`, `/watch`) redirect; keys 1–8 keep the demo order. (2) **Control-room colour rule** (ISA-101 high-performance HMI): neutral grey base, colour only for abnormal states and verdicts; quantities shown by position and bar length, not by filling cells red. (3) **One page template**: title, one sentence that answers the page's question, one primary action, tabs, then panels with the same header; top bar shows where you are and the data source (MOCK DATA / Live API). (4) Shape: 4 px panels and buttons, 3 px square status tags (no round pills), status words in sentence case; Day theme is cool grey (`#F1F2F4`), not cream. Stamps 46–56 px so they fit their panel.
+- Why: Alex found the app "too messy" and asked for a serious, industrial, homogeneous cybersecurity console that inspires trust, built on research. Sources used: ISA-101 / High Performance HMI (grey base, colour only for abnormal; Control.com "Going Gray", Inductive Automation HP-HMI docs); breadth-first overview → drill-down and progressive disclosure (Palo Alto Networks UX blog 2025, Radware, Vectra on designing dashboards for one decision); calibrated trust and automation bias — show evidence and provenance, not only a verdict (arXiv 2503.02065 "Too Much to Trust?", Parasuraman-style misuse/disuse literature); aesthetic-usability and Stanford web credibility (consistent, polished UI is judged more credible); Stephen Few / NN/g on pre-attentive attributes (position and length for quantity, colour sparingly); Jakob's law (familiar left-rail console layout, as in Datadog/Splunk-style security tools).
+- Alternatives we rejected: keep 9 top-level screens in a presenter bar (no clear meaning per page); a light-only console (projectors and SOC rooms are dark, Night stays default); red-filled matrix cells (everything shouts, nothing reads).
+- Owner: Alex
+- Status: active. Updates `brand.md` (Day palette, radius, pills, stamp sizes, layout); extends D-010.
 
 ### D-011 · 2026-12-05 · Mentor feedback: Test + Gate + Watch, OWASP-mapped, plug-and-play ("Xiaomi of AI security testing")
 - Decision: VIGIL widens from the SOC phishing crash test to three parts for any LLM app or agent: **Test** (crash test + custom test packs from a 3-question onboarding), **Gate** (release gate + version diff/drift), **Watch** (OpenAI-compatible gateway between app and model: intercepts requests, deterministic OWASP detectors, stats, cost, drift per version), plus a one-page report. Everything is tagged with OWASP LLM Top 10 2025 and Agentic Top 10 2026 ids. Our own agents and a fictional Acme Bank chatbot go through the gateway for the demo. Positioning: most coverage for the least money and effort; debut market = small teams shipping chatbots/agents + MSSPs. Microsoft Foundry is the reference competitor; MLflow and Microsoft Agent Framework are integrations on the roadmap. Minimum 16 SOC cases (24 if time).

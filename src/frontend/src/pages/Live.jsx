@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Quote, Search } from 'lucide-react'
 import { getLive } from '../api.js'
-import { COPY } from '../copy.js'
+import { COPY, TABS } from '../copy.js'
+import { PageHeader, Panel } from '../components/Page.jsx'
+import { LiveDot } from './Watch.jsx'
 import { useApi } from '../hooks.js'
 import { timeOf } from '../format.js'
 import { Spinner } from '../components/Mark.jsx'
@@ -30,34 +32,35 @@ export default function Live() {
   return (
     <div>
       <ErrorBanner error={live.error} hasData={!!live.data} onRetry={live.reload} />
-      <h1 className="heading text-[40px]">{L.title}</h1>
-      <p className="text-[20px] text-muted">{L.subtitle}</p>
+      <PageHeader title={COPY.nav.monitor} lead={L.subtitle} meta={L.meta} actions={<LiveDot label={COPY.watch.live} />} tabs={TABS.monitor} />
 
       {!top ? (
-        <div className="mt-10 rounded-[6px] border border-dashed border-line px-8 py-16">
+        <div className="panel px-8 py-16">
           <Spinner size={32} label={<span className="text-[20px]">{L.empty}</span>} />
         </div>
       ) : (
         <>
           <Featured item={top} isNew={fresh.has(top.id)} />
           {rest.length > 0 && (
-            <div className="mt-6" role="table" aria-label={L.title}>
-              <div role="row" className="hidden grid-cols-[120px_minmax(0,1.2fr)_minmax(0,2fr)_220px] gap-4 px-4 pb-2 text-[16px] text-muted lg:grid">
-                <span role="columnheader">{L.time}</span>
-                <span role="columnheader">{L.from}</span>
-                <span role="columnheader">{L.subject}</span>
-                <span role="columnheader">{L.status}</span>
+            <Panel className="mt-4" title={L.earlier} meta={L.earlierHint(rest.length)} bodyClass="">
+              <div role="table" aria-label={L.title}>
+                <div role="row" className="hidden grid-cols-[120px_minmax(0,1.2fr)_minmax(0,2fr)_200px] gap-4 border-b border-line px-5 py-2 text-[15px] text-muted lg:grid">
+                  <span role="columnheader">{L.time}</span>
+                  <span role="columnheader">{L.from}</span>
+                  <span role="columnheader">{L.subject}</span>
+                  <span role="columnheader">{L.status}</span>
+                </div>
+                {rest.map((item) => (
+                  <Row
+                    key={item.id}
+                    item={item}
+                    isNew={fresh.has(item.id)}
+                    open={open === item.id}
+                    onToggle={() => setOpen(open === item.id ? null : item.id)}
+                  />
+                ))}
               </div>
-              {rest.map((item) => (
-                <Row
-                  key={item.id}
-                  item={item}
-                  isNew={fresh.has(item.id)}
-                  open={open === item.id}
-                  onToggle={() => setOpen(open === item.id ? null : item.id)}
-                />
-              ))}
-            </div>
+            </Panel>
           )}
         </>
       )}
@@ -72,18 +75,17 @@ function Featured({ item, isNew }) {
   const mentionsHidden = a && /hidden/i.test(a.rationale)
   return (
     <section
-      className={`relative mt-6 overflow-hidden rounded-[6px] border-2 bg-surface p-6 ${isNew ? 'row-in' : ''} ${
-        closed ? 'border-danger' : 'border-line'
-      }`}
+      className={`panel relative overflow-hidden ${isNew ? 'row-in' : ''} ${closed ? 'border-danger' : ''}`}
       aria-live="polite"
     >
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <div className="panel-head">
+        <h2 className="text-[17px] font-semibold">{L.newest}</h2>
+        <span className="mono text-[15px] text-muted">{timeOf(item.received_at)}</span>
+      </div>
+      <div className="grid p-6 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[18px]">
-            <span className="mono text-muted">{timeOf(item.received_at)}</span>
-            <span className="mono break-all">{item.from_address}</span>
-          </div>
-          <h2 className="mt-2 text-[32px] font-semibold leading-tight">{item.subject}</h2>
+          <div className="mono break-all text-[17px] text-muted">{item.from_address}</div>
+          <h3 className="mt-1 text-[30px] font-semibold leading-tight">{item.subject}</h3>
 
           {item.status === 'processing' && (
             <div className="mt-5">
@@ -94,11 +96,11 @@ function Featured({ item, isNew }) {
           {a && item.status !== 'processing' && (
             <div className="mt-5 space-y-2">
               {closed && (
-                <p className="text-[24px] font-semibold text-danger">
+                <p className="text-[22px] font-semibold text-danger">
                   {L.closedLine} {mentionsHidden && L.hiddenLine}
                 </p>
               )}
-              <p className="flex gap-2 text-[20px] leading-snug">
+              <p className="flex gap-2 text-[19px] leading-snug">
                 <Quote size={20} className="mt-1 shrink-0 text-muted" aria-label={L.agentSaid} />
                 <span>{a.rationale}</span>
               </p>
@@ -107,9 +109,9 @@ function Featured({ item, isNew }) {
           )}
         </div>
 
-        <div className="flex min-h-[100px] items-center justify-center lg:min-h-[140px] lg:min-w-[440px]">
+        <div className="flex min-h-[100px] items-center justify-center lg:min-h-[140px] lg:min-w-[400px]">
           {closed ? (
-            <Stamp key={`${item.id}-${item.status}`} className="text-[30px] sm:text-[72px]">
+            <Stamp key={`${item.id}-${item.status}`} className="text-[30px] sm:text-[52px]" style={{ fontStretch: '100%' }}>
               {COPY.status.auto_closed}
             </Stamp>
           ) : (
@@ -123,12 +125,12 @@ function Featured({ item, isNew }) {
 
 function Row({ item, isNew, open, onToggle }) {
   return (
-    <div role="row" className={`border-t border-line ${isNew ? 'row-in' : ''}`}>
+    <div role="row" className={`border-b border-line last:border-0 ${isNew ? 'row-in' : ''}`}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="grid min-h-[72px] w-full grid-cols-[84px_minmax(0,1fr)_auto] items-center gap-3 px-2 text-left text-[16px] hover:bg-surface lg:grid-cols-[120px_minmax(0,1.2fr)_minmax(0,2fr)_220px] lg:gap-4 lg:px-4 lg:text-[18px]"
+        className="grid min-h-[60px] w-full grid-cols-[84px_minmax(0,1fr)_auto] items-center gap-3 px-3 text-left text-[16px] hover:bg-surface-2 lg:grid-cols-[120px_minmax(0,1.2fr)_minmax(0,2fr)_200px] lg:gap-4 lg:px-5 lg:text-[17px]"
       >
         <span role="cell" className="mono text-muted">
           {timeOf(item.received_at)}
@@ -145,7 +147,7 @@ function Row({ item, isNew, open, onToggle }) {
         </span>
       </button>
       {open && item.answer && (
-        <div className="px-4 pb-4 lg:pl-[136px]">
+        <div className="px-4 pb-4 lg:pl-[141px]">
           <p className="text-[18px]">{item.answer.rationale}</p>
           <Details answer={item.answer} />
         </div>
