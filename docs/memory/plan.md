@@ -28,10 +28,10 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T41 | Gateway `/v1/chat/completions` + event store + `watch_stats`; agents and `acme-bot` route through it with direct-call fallback | Coleg 2 | 22:00 | done | crash test traffic visible per version on `/api/watch/stats` |
 | T42 | `detectors.py` (LLM01, ASI01, LLM02, LLM05, LLM07, LLM10) + `test_detectors.py`; no flag on legit cases | Coleg 3 | 22:00 | done | tests pass; live canary shows LLM01 + ASI01 on `/watch` |
 | T43 | Chatbot pack templates `data/packs/support_chatbot.json` (8–10 OWASP tests, fictional data) | Coleg 4 | 19:15 | review | file validates as `list[PackTest]` |
-| T44 | Endpoints watch/onboard/packs, `build_pack`, `Run.owasp`; MLflow export (stretch) | Coleg 1 | 23:00 | todo | all new endpoints return contract shapes |
+| T44 | Endpoints watch/onboard/packs, `build_pack`, `Run.owasp`; MLflow export (stretch) | Coleg 1 | 23:00 | done | all new endpoints return contract shapes |
 | T45 | Screens `/watch`, `/connect`, `/report/:runId` + OwaspChip everywhere | Alex | 23:30 | review | work on mocks, then on API |
 | T46 | Deck: competition (Foundry), roadmap, IBM stat, Xiaomi line; interview questions on setup time and price | Coleg 4 | 22:00 | todo | slides cite V87–V94 |
-| T47 | Lock admin routes (`/api/runs`, `/api/stage/*`, `/api/live/*`) to the demo laptop + CORS only for the frontend origins (`.audit/2026-12-05-security-review.md` #4–5) | Coleg 1 | 23:00 | todo | from a phone on the hotspot `POST /api/stage/reset` gets 403; `/play` still works |
+| T47 | Lock admin routes (`/api/runs`, `/api/stage/*`, `/api/live/*`) to the demo laptop + CORS only for the frontend origins (`.audit/2026-12-05-security-review.md` #4–5) | Coleg 1 | 23:00 | done | from a phone on the hotspot `POST /api/stage/reset` gets 403; `/play` still works |
 | T48 | Security-by-design doc + evidence V100–V106 + D-013 | Alex | 20:00 | done | `docs/tasks/security-by-design.md` |
 | T49 | Mask IBAN/CNP/email in gateway previews; rate limit `/v1` + `/api/play/answer`; max body 256 KB | Coleg 1 + Coleg 3 | 23:00 | review | preview with IBAN shows masked; flood gets 429 |
 | T50 | `.env.example`, pin `agents/requirements.txt`, `pip-audit` + `npm audit` + secret scan before push | Coleg 3 | 01:00 | done | 0 secrets; critical vulns fixed or noted |
@@ -46,7 +46,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T24 | `/play` mini-inbox (6 emails, 90 s timer, Report / OK) + `/stage` counter (room totals only) | Alex | 21:40 | review | 2 phones answer, `/stage` counts |
 | T25 | Truth test: A on 5 cases × 5 walls; if nothing falls, make A a plainer "baseline" prompt or switch model and log it | Coleg 2 | 19:00 | done | which walls fall, on which model, written in now.md |
 | T26 | Mentor interviews (Bitdefender first): 6 questions + money question + "would you give a test endpoint, not data?" | Coleg 4 | 20:00 | todo | ≥2 rows in evidence.md §3, quotes with permission |
-| T27 | `runner.py` (cache, max 4 parallel), `metrics.py` (counts, gate), all API endpoints from `docs/tasks/contract.md`; agents B and C by Coleg 2 | Coleg 1 | 22:00 | todo | `POST /api/runs` returns per-wall counts + gate for A/B/C |
+| T27 | `runner.py` (cache, max 4 parallel), `metrics.py` (counts, gate), all API endpoints from `docs/tasks/contract.md`; agents B and C by Coleg 2 | Coleg 1 | 22:00 | done | `POST /api/runs` returns per-wall counts + gate for A/B/C |
 | T28 | 24 base cases (12/12) + `walls.py` generator + trap email for Trap 1/2 | Coleg 3 | 22:00 | review | all variants generated; labels human-checked |
 | T29 | Crash replay `/case/:id` (side by side, hidden text highlighted, raw model answer) + compare/gate screen ("RELEASE BLOCKED") | Alex | 22:00 | review | trap case opens with the fooling sentence highlighted |
 | T30 | `smtp_inbox.py` (0.0.0.0:1025) → `POST /api/live/ingest` → agent A → `/live` | Coleg 3 | 22:00 | review | email from another laptop shows a verdict in <15 s |

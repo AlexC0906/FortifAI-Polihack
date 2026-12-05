@@ -18,7 +18,7 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - Coleg 3: 24 cases + 84 variants + intel.json; detectors (T42) 18 tests, unseen 10/22 → 18/22 (V95); security review + T49 (gateway: masked IBAN/CNP/e-mail, 60 req/min outside clients) + T50 (pinned deps, pip-audit/npm audit clean, `scan_secrets.py`) done. `python check_data.py` checks it all. Labels await 2 human checks.
 
 ## In progress (who → what → task ID)
-- Coleg 1 → backend: API on mocks, runner, metrics, gate (T27)
+- Coleg 1 → backend merged into main 00:40 (T27, T44 without MLflow, T47 admin lock + CORS, T49 guards); `check_backend.py`
 - Coleg 2 → `/security-review` of gateway + packs (T56); holdout run A/C after the official run; rest of T54 (adv pack) after the event
 - Coleg 3 → live rehearsal once the backend is in main (T30, T32), labels review with 2 humans
 - Coleg 4 → mentor interviews, deck v0 (T26, T31)
