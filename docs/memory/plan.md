@@ -36,6 +36,8 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T49 | Mask IBAN/CNP/email in gateway previews; rate limit `/v1` + `/api/play/answer`; max body 256 KB | Coleg 1 + Coleg 3 | 23:00 | review | preview with IBAN shows masked; flood gets 429 |
 | T50 | `.env.example`, pin `agents/requirements.txt`, `pip-audit` + `npm audit` + secret scan before push | Coleg 3 | 01:00 | done | 0 secrets; critical vulns fixed or noted |
 | T51 | Slide "Security by design": principles + STRIDE + medium-tier problem | Coleg 4 | 22:00 | todo | cites V100–V106 |
+| T53 | Test packs VIGIL-100 + VIGIL-ADV-100 + scorer `eval/vigil_eval.py` + integration guide | Alex | 23:30 | done | gold → PASS, always-ESCALATE/CLOSE/REVIEW → BLOCK on both packs |
+| T54 | Integrate packs: `triage_case` for A/B/C, `--agent` in `vigil_eval.py`, fix loop from `review.md`, `pack_to_run.py` for the screens | Coleg 2 (+ Coleg 1 for step 4) | 01:30 | todo | A vs C summaries on adv-dev; numbers in now.md |
 | T21 | Agent A (+ tool `lookup_indicator` reading `data/intel.json`), `python -m agents.cli_test` | Coleg 2 | 18:30 | todo | 5 cases print verdicts in schema JSON |
 | T22 | 5 cases (3 phishing, 2 legit) + their 5 wall variants + `data/intel.json` | Coleg 3 | 18:30 | review | JSON in `data/cases/`, labels checked by Alex or Coleg 1 |
 | T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | Alex | 18:30 | review | `npm run dev` shows the matrix |
