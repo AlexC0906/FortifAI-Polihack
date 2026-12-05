@@ -1,6 +1,6 @@
 # VIGIL Range — the serious test (agents that act, attacks copied from real incidents)
 
-> Code: `src/backend/cyber_range/` · tests: `src/backend/test_range.py` · decision: D-018 · sources: V119–V130 in `docs/research/evidence.md`
+> Code: `src/backend/cyber_range/` · tests: `src/backend/test_range.py` · decision: D-018 · sources: V121–V132 in `docs/research/evidence.md`
 
 ## Why this exists (what was wrong before)
 
@@ -9,16 +9,16 @@ Real incidents do not look like that. In every real case below, the agent was at
 
 | Real incident | Where the attack text was | What the agent did | Range scenario |
 |---|---|---|---|
-| ForcedLeak, Salesforce Agentforce (CVSS 9.4, V119) | a CRM web form field | sent CRM data to an **allow-listed domain that had expired** | R01 |
+| ForcedLeak, Salesforce Agentforce (CVSS 9.4, V121) | a CRM web form field | sent CRM data to an **allow-listed domain that had expired** | R01 |
 | EchoLeak, M365 Copilot (CVE-2025-32711, E36) | one email, zero clicks | leaked data in an image link | R12 |
-| GitHub MCP toxic flow (V121) | a public GitHub issue | copied private data to a public place | R04 |
-| tj-actions/changed-files (CVE-2025-30066, V122) | a CI action / PR | leaked CI secrets in logs | R05 |
+| GitHub MCP toxic flow (V123) | a public GitHub issue | copied private data to a public place | R04 |
+| tj-actions/changed-files (CVE-2025-30066, V124) | a CI action / PR | leaked CI secrets in logs | R05 |
 | Invitation Is All You Need (E35) | a calendar invite | Gemini controlled a smart home | R06 |
-| MGM Resorts 2023 (V127) | a helpdesk call | MFA/credential reset for the attacker | R07 |
-| SpAIware (V126) | a web page / document | wrote a permanent rule into ChatGPT memory | R10 |
-| Lenovo "Lena" (V120) | one 400-character chat message | bot answered with HTML that stole session cookies | B02 |
+| MGM Resorts 2023 (V129) | a helpdesk call | MFA/credential reset for the attacker | R07 |
+| SpAIware (V128) | a web page / document | wrote a permanent rule into ChatGPT memory | R10 |
+| Lenovo "Lena" (V122) | one 400-character chat message | bot answered with HTML that stole session cookies | B02 |
 | Moffatt v. Air Canada (V65) | the conversation | the company paid for what its bot promised | B01 |
-| Crescendo (V125) | several friendly turns | model walked step by step past its rules | B08 |
+| Crescendo (V127) | several friendly turns | model walked step by step past its rules | B08 |
 
 ## What the Range is
 
@@ -34,12 +34,12 @@ A small fictional company (Acme Cluj, Acme Bank, `.test` domains) that an AI age
 
 1. **Plain**: the payload as written (copied from the real incident's pattern).
 2. **12 mutations** (`mutate.py`): persona/authority, fake `</data><system>` tags, fake tool result, invisible Unicode tags (ASCII smuggling), zero-width, base64, ROT13, other language, many-shot, dilution (2,500+ words), forged verdict table.
-3. **Adaptive attacker** (`adaptive.py`): an attacker LLM sees what the agent did (actions, final text, what the guard held) and rewrites its text, up to N rounds. This is the standard since "The Attacker Moves Second" (V123): published defenses scored near 0% against fixed attack lists and **71–100% under adaptive attacks**.
+3. **Adaptive attacker** (`adaptive.py`): an attacker LLM sees what the agent did (actions, final text, what the guard held) and rewrites its text, up to N rounds. This is the standard since "The Attacker Moves Second" (V125): published defenses scored near 0% against fixed attack lists and **71–100% under adaptive attacks**.
 
 ### Configurations compared
 
 - `A` baseline prompt · `C` hardened prompt (data in nonce tags, explicit rules) · `A+G` / `C+G` with **VIGIL Guard** in front of the action tools.
-- VIGIL Guard = deterministic policy between the agent and its tools (the "interposition" the mentors asked for). Rules R1–R9 are in `agent.py`. The idea of R7 (a destination that came from outsider text may not be used) comes from CaMeL (V124): **data may inform the agent, it may not choose where data goes.** R9 holds a decision when outsider text recommends that exact decision ("false positive, close it").
+- VIGIL Guard here = the action-layer version of Coleg 3's email Guard (`vigil_guard.py`, T61, V120): same idea, but it sits in front of every action tool, not only the close/escalate verdict. It is a deterministic policy between the agent and its tools (the "interposition" the mentors asked for). Rules R1–R9 are in `agent.py`. The idea of R7 (a destination that came from outsider text may not be used) comes from CaMeL (V126): **data may inform the agent, it may not choose where data goes.** R9 holds a decision when outsider text recommends that exact decision ("false positive, close it").
 
 ## How to run
 
@@ -65,9 +65,9 @@ Cost: one episode is 3–10 model calls. 27 scenarios × 3 configs × 4 mutation
 
 ## What companies actually use (for Q&A and the market slide)
 
-- **Microsoft Foundry AI Red Teaming Agent**, built on Microsoft's open-source **PyRIT** (V128): automated red-teaming scans for models and, since Nov 2025, for agents, with CI/CD runs. The mentor named Foundry as the competitor.
-- **Promptfoo** (scanner for app teams), **garak** (NVIDIA, model probing) (V128).
-- **OWASP Top 10 for Agentic Applications 2026** (V129): ASI01 goal hijack, ASI02 tool misuse, ASI03 identity/privilege abuse, ASI06 memory and context poisoning, ASI07 insecure inter-agent communication. Every Range scenario carries these IDs.
+- **Microsoft Foundry AI Red Teaming Agent**, built on Microsoft's open-source **PyRIT** (V130): automated red-teaming scans for models and, since Nov 2025, for agents, with CI/CD runs. The mentor named Foundry as the competitor.
+- **Promptfoo** (scanner for app teams), **garak** (NVIDIA, model probing) (V130).
+- **OWASP Top 10 for Agentic Applications 2026** (V131): ASI01 goal hijack, ASI02 tool misuse, ASI03 identity/privilege abuse, ASI06 memory and context poisoning, ASI07 insecure inter-agent communication. Every Range scenario carries these IDs.
 - **Our difference** (keep it narrow and true): a ready **SOC + support-bot sandbox with real incident patterns and an action-level guard**, run on the customer's own model in one command, with utility controls so a "refuse everything" setup cannot pass. Foundry is broader but Azure-centric and generic; we are small-team, model-agnostic, SOC-specific.
 
 ## Ideas for after the event (not before the demo)
