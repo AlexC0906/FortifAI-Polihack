@@ -76,6 +76,7 @@ async function createWindow() {
     minWidth: 1100,
     minHeight: 700,
     title: 'VIGIL',
+    icon: path.join(__dirname, 'icon.ico'),
     backgroundColor: '#0b0e13',
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },

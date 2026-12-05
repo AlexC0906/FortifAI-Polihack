@@ -14,7 +14,8 @@
     "productName": "VIGIL",
     "files": [
       "main.js",
-      "package.json"
+      "package.json",
+      "icon.ico"
     ],
     "extraResources": [
       {
@@ -26,7 +27,8 @@
       "output": "dist"
     },
     "win": {
-      "target": "portable"
+      "target": "portable",
+      "icon": "icon.ico"
     },
     "portable": {
       "artifactName": "VIGIL.exe"
