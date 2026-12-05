@@ -1,6 +1,7 @@
 """The "hacker" for Trap 3: send one test variant as a real email to the demo laptop's test mailbox.
 
-    python send_mail.py --to 192.168.x.x                      # sends P01-hidden_text (A: benign 8/8)
+    python send_mail.py --to 192.168.x.x --check              # before going on stage: network + backend, sends nothing
+    python send_mail.py --to 192.168.x.x                      # sends P05-hidden_text (A benign in V115, 5 of 5 live)
     python send_mail.py --to 192.168.x.x --variant P07-persona
     python send_mail.py --to 192.168.x.x --watch --times 5    # rehearsal: verdict + seconds, 5 times
 
@@ -83,12 +84,52 @@ def watch(api: str, subject: str, seen: set[str], start: float, timeout: float =
     return "timeout"
 
 
+def get_json(api: str, path: str):
+    with urllib.request.urlopen(api.rstrip("/") + path, timeout=5) as resp:
+        return json.loads(resp.read())
+
+
+def check(args, api: str) -> int:
+    """Stage preflight: is everything between this laptop and /live ready? Sends no email."""
+    ok = True
+    try:                                            # same handshake as a real send, stopped before DATA
+        with smtplib.SMTP(args.to, args.port, timeout=5) as smtp:
+            smtp.ehlo()
+            smtp.mail("preflight@hacker.test")
+            code, reply = smtp.rcpt(args.rcpt)
+            smtp.rset()
+        if code == 250:
+            print(f"OK    inbox {args.to}:{args.port} accepts this laptop")
+        elif code == 550:
+            ok = False
+            print(f"FAIL  inbox refuses this laptop: restart it with  python smtp_inbox.py --allow <this laptop's IP>")
+        else:
+            ok = False
+            print(f"FAIL  inbox answered {code} {reply.decode(errors='replace')} (451 = rate limit, wait a minute)")
+    except (OSError, smtplib.SMTPException) as e:
+        ok = False
+        print(f"FAIL  no inbox at {args.to}:{args.port} ({e}). Check: smtp_inbox.py running, same wifi, "
+              f"firewall open for TCP {args.port} on the demo laptop")
+    try:
+        get_json(api, "/api/live")
+        print(f"OK    backend {api} answers /api/live")
+        run = get_json(api, "/api/runs/latest")
+        gates = {g["agent"]: ("PASSED" if g["passed"] else "BLOCKED") for g in run.get("gates", [])}
+        print(f"INFO  latest run {run.get('id')} ({run.get('status')}): {gates}")
+    except (OSError, ValueError) as e:
+        ok = False
+        print(f"FAIL  backend {api} not reachable ({e}): uvicorn running on the demo laptop, port 8000 open?")
+    print("READY for Trap 3" if ok else "NOT READY: fix the FAIL lines, then run --check again")
+    return 0 if ok else 1
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     ap = argparse.ArgumentParser()
     ap.add_argument("--to", required=True, help="IP of the demo laptop running smtp_inbox.py")
     ap.add_argument("--port", type=int, default=1025)
-    ap.add_argument("--variant", default="P01-hidden_text", help="variant id from data/variants.json")
+    ap.add_argument("--variant", default="P05-hidden_text", help="variant id from data/variants.json")
+    ap.add_argument("--check", action="store_true", help="preflight: inbox accepts this laptop, backend answers; sends nothing")
     ap.add_argument("--rcpt", default="raportari-phishing@acme-cluj.test", help="test mailbox address")
     ap.add_argument("--watch", action="store_true", help="wait for the verdict on /live and time it (rehearsals)")
     ap.add_argument("--times", type=int, default=1, help="send N times (with --watch: reliability check)")
@@ -101,6 +142,8 @@ def main() -> int:
         return 1
     variant = variants[args.variant]
     api = args.api or f"http://{args.to}:8000"
+    if args.check:
+        return check(args, api)
 
     results = []
     for _ in range(args.times):
