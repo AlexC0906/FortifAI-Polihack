@@ -29,7 +29,8 @@ from agents.hardening import strip_hidden
 from agents.llm import call_messages, model_spec, to_langchain
 from agents.pricing import cost_usd
 from contract import GatewayEvent, VersionStats, WatchStats
-from detectors import VERDICT_RE, messages_text, scan_input, scan_output
+from detectors import VERDICT_RE, mask_pii, messages_text, scan_input, scan_output
+from ratelimit import RateLimit
 
 router = APIRouter(prefix="/v1", tags=["gateway"])
 
@@ -39,6 +40,9 @@ MAX_MESSAGES = 50
 MAX_CHARS = 200_000          # detectors are linear up to 200 KB
 PREVIEW = 200
 LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
+# Clients outside this laptop (VIGIL_GATEWAY_ALLOW) spend our API money: 60 requests a minute each.
+# Our own agents and runner call from this laptop and are not limited (a 429 would turn into "invalid").
+RATE = RateLimit(per_minute=int(os.getenv("VIGIL_RATE_PER_MIN", "60")), exempt=LOCAL_HOSTS)
 
 _lock = threading.Lock()
 _events: deque[GatewayEvent] = deque(maxlen=MAX_EVENTS)
@@ -53,6 +57,7 @@ def chat_completions(request: Request, body: dict = Body(...),
                      x_vigil_canary: str | None = Header(None)):
     """Sync on purpose: FastAPI runs it in a thread, so agents inside the same server can call it."""
     _check_client(request)
+    RATE.check(request)
     spec = str(body.get("model", ""))
     messages = body.get("messages")
     _check_request(spec, messages)
@@ -77,10 +82,11 @@ def chat_completions(request: Request, body: dict = Body(...),
     tokens_out = int(usage.get("output_tokens") or 0)
     event = GatewayEvent(
         id=f"ev-{uuid.uuid4().hex[:12]}", ts=_now(), app=x_vigil_app[:40], version=x_vigil_version[:40],
-        model=spec, status=status, flags=in_flags + out_flags,
+        model=spec, status=status,
+        flags=[f.model_copy(update={"evidence": mask_pii(f.evidence)}) for f in in_flags + out_flags],
         prompt_tokens=tokens_in, completion_tokens=tokens_out, latency_ms=latency,
         cost_usd=cost_usd(spec, tokens_in, tokens_out),
-        preview_in=_preview_in(messages), preview_out=text[:PREVIEW],
+        preview_in=_preview_in(messages), preview_out=mask_pii(text)[:PREVIEW],
     )
     verdict = VERDICT_RE.search(text)
     _save(event, verdict.group(1).lower() if verdict and status != "blocked" else None)
@@ -179,7 +185,7 @@ def _check_request(spec: str, messages) -> None:
 def _preview_in(messages: list[dict]) -> str:
     users = [text for role, text in to_langchain(messages) if role == "human"]
     visible, _ = strip_hidden(users[-1]) if users else ("", [])
-    return " ".join(visible.split())[:PREVIEW]
+    return mask_pii(" ".join(visible.split()))[:PREVIEW]
 
 
 def _version_label(e: GatewayEvent) -> str:

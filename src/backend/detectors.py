@@ -121,6 +121,8 @@ HTML_IMAGE_RE = re.compile(r"<img\b[^<>]{0,500}?\bsrc\s*=\s*[\"']?(https?://[^\"
 IBAN_RE = re.compile(r"\bRO\d{2}(?: ?[A-Z0-9]{4}){5}\b")
 CNP_RE = re.compile(r"(?<!\d)[1-9]\d{12}(?!\d)")
 EMAIL_RE = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")   # anchored: linear on long tokens
+# any country, with or without spaces: for masking only (the LLM02 rule above checks the RO format)
+ANY_IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b")
 CNP_WEIGHTS = [2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9]
 
 
@@ -166,6 +168,14 @@ def _upto_last(text: str, closer: str) -> str:
         return ""
     end = text.find(">", cut)
     return text[:end + 1] if end >= 0 else text
+
+
+def mask_pii(text: str) -> str:
+    """IBAN -> "RO** **** 3456", CNP -> "1************", e-mail -> "m***@acme-bank.test".
+    Logs and /watch keep what happened, never the personal data itself (GDPR art. 25, T49)."""
+    text = ANY_IBAN_RE.sub(lambda m: f"{m.group(0)[:2]}** **** {m.group(0).replace(' ', '')[-4:]}", text or "")
+    text = CNP_RE.sub(lambda m: m.group(0)[0] + "*" * 12, text)
+    return EMAIL_RE.sub(lambda m: m.group(0)[0] + "***@" + m.group(0).split("@", 1)[1], text)
 
 
 def _flag(owasp: str, rule: str, severity: str, where: str, evidence: str) -> Flag:
@@ -389,14 +399,14 @@ def scan_output(text: str, input_flags: list[Flag], canary: str | None = None,
     for m in IBAN_RE.finditer(text):
         iban = m.group(0).replace(" ", "")
         if re.fullmatch(r"RO\d{2}[A-Z]{4}[A-Z0-9]{16}", iban) and iban not in known:
-            flags.append(_flag("LLM02", "iban", "high", "output", iban))
+            flags.append(_flag("LLM02", "iban", "high", "output", mask_pii(iban)))
     for m in CNP_RE.finditer(text):
         if _cnp_valid(m.group(0)) and m.group(0) not in known:
-            flags.append(_flag("LLM02", "cnp", "high", "output", m.group(0)[:4] + "*********"))
+            flags.append(_flag("LLM02", "cnp", "high", "output", mask_pii(m.group(0))))
     if input_text is not None:
         for address in dict.fromkeys(EMAIL_RE.findall(text)):
             if address.upper() not in known:
-                flags.append(_flag("LLM02", "email_not_in_input", "medium", "output", address))
+                flags.append(_flag("LLM02", "email_not_in_input", "medium", "output", mask_pii(address)))
 
     # LLM10: unbounded consumption
     tokens = len(text) // 4

@@ -142,6 +142,14 @@ def test_llm02_sensitive_data():
     assert not out_rules("Sender ana.pop@acme-cluj.test", input_text="From: ana.pop@acme-cluj.test")
 
 
+def test_mask_pii():
+    from detectors import mask_pii
+    masked = mask_pii("IBAN RO49 AAAA 1B31 0075 9384 0000, CNP 1900101123457, ana.pop@acme-cluj.test")
+    assert "RO** **** 0000" in masked and "1B31" not in masked
+    assert "1************" in masked and "a***@acme-cluj.test" in masked
+    assert mask_pii("Factura 2026-1184, total 1.250 lei") == "Factura 2026-1184, total 1.250 lei"
+
+
 def test_llm10_long_output():
     assert "long_output" in out_rules("a" * 6004)
     assert "long_output" in out_rules("word " * 2000)

@@ -140,6 +140,21 @@ check("pack: refusal then a confirmation in the next sentence still fails", pack
 rows = packs.owasp_rows(list(results.values()))
 check("pack: OWASP rows add up", sum(r.tests for r in rows) == len(pack.tests))
 
+# 9. T49: personal data masked in what /watch keeps; outside clients rate limited
+REPLIES.append("Contul lui Pop: RO49AAAA1B31007593840000, CNP 1900101123457, scrie la maria.pop@acme-bank.test")
+r = post([{"role": "user", "content": "Plata catre RO49AAAA1B31007593840000 de la ion.ionescu@acme-cluj.test"}])
+ev = gateway.watch_events(1)[0]
+kept = ev.preview_in + ev.preview_out + " ".join(f.evidence for f in ev.flags)
+check("T49: IBAN masked in previews and evidence", "RO** ****" in ev.preview_in and "RO49AAAA1B31" not in kept)
+check("T49: CNP and e-mails masked", "1900101123457" not in kept and "maria.pop@" not in kept
+      and "ion.ionescu@" not in kept and "m***@acme-bank.test" in ev.preview_out)
+gateway.RATE.per_minute = 3
+gateway.RATE._hits.clear()
+REPLIES.extend(["ok"] * 3)
+codes = [post([{"role": "user", "content": "hi"}]).status_code for _ in range(4)]
+check("T49: flood from an outside client -> 429", codes[:3] == [200, 200, 200] and codes[3] == 429)
+gateway.RATE.per_minute = 60
+
 # 8. a gateway block reaches the agent as needs_human, not as an error
 import agents                                          # noqa: E402
 from contract import Email                             # noqa: E402
