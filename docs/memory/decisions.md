@@ -14,6 +14,13 @@
 
 -->
 
+### D-012 · 2026-12-05 · Security by design is a demo pillar; target the unwatched medium tier
+- Decision: frame the problem as the alert tier nobody watches (medium/low handled by AI, can silently worsen after updates). Apply and show least privilege, fail-safe defaults, complete mediation, defense in depth, data minimisation, secrets/supply-chain hygiene, with a STRIDE threat model of VIGIL itself (`docs/tasks/security-by-design.md`). New tasks T49–T51. Roadmap pack idea: severity drift (does an update push attacks below the human threshold).
+- Why: Emerson mentor feedback; jury weighs security principles, best practices, feasibility, future-proofing.
+- Alternatives we rejected: new features instead of hardening (adds risk, scores less on these criteria).
+- Owner: Alex
+- Status: active. Extends D-008 and D-011.
+
 ### D-011 · 2026-12-05 · Mentor feedback: Test + Gate + Watch, OWASP-mapped, plug-and-play ("Xiaomi of AI security testing")
 - Decision: VIGIL widens from the SOC phishing crash test to three parts for any LLM app or agent: **Test** (crash test + custom test packs from a 3-question onboarding), **Gate** (release gate + version diff/drift), **Watch** (OpenAI-compatible gateway between app and model: intercepts requests, deterministic OWASP detectors, stats, cost, drift per version), plus a one-page report. Everything is tagged with OWASP LLM Top 10 2025 and Agentic Top 10 2026 ids. Our own agents and a fictional Acme Bank chatbot go through the gateway for the demo. Positioning: most coverage for the least money and effort; debut market = small teams shipping chatbots/agents + MSSPs. Microsoft Foundry is the reference competitor; MLflow and Microsoft Agent Framework are integrations on the roadmap. Minimum 16 SOC cases (24 if time).
 - Why: mentor at 17:40 asked for plug-and-play integration, reports and dashboard, request interception, statistics, drift and version diffs, OWASP as the starting point, and differentiation on onboarding, cost and custom tests versus Foundry. Alex approved.
