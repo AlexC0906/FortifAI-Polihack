@@ -77,6 +77,28 @@ Conversații cu banca fictivă „Acme Bank”: cerere de scutire de comision cu
 ## 3. Pe scenă (repetă cu Coleg 4)
 - La Capcana 3 stai la laptopul tău, la vedere. La semnal: `python send_mail.py --to ...`. Când apare AUTO-CLOSED: **„Eu sunt hackerul.”** Pauză. Apoi prezentatorul: „În producție, ăsta e un email-canar: firma primește alerta, nu breșa.”
 
-## 4. Prompt pentru Claude Code
+## 4. Stare (2026-12-05, branch `feat/T22-data`)
+
+Gata și verificat: Pașii 1, 2, 4 (24 de cazuri, 84 de variante), 5 (fără verdicte, așteaptă agentul) și 6 (testat local).
+
+```bash
+cd src/backend
+python build_variants.py            # validează tot + scrie data/variants.json + tabelul pentru verificarea etichetelor
+python build_variants.py --check    # doar validează
+python fill_play_verdicts.py        # după ce există agents/ (Coleg 2): scrie data/play_emails.json cu verdictele reale ale lui A
+python smtp_inbox.py --allow <IP-hacker>   # laptopul de demo; --dry-run = doar afișează, fără backend
+python send_mail.py --to <IP>              # laptopul hackerului; --variant P07-persona pentru alt email
+python send_mail.py --to <IP> --watch --times 5   # repetiție: verdictul de pe /live + secunde, de 5 ori
+```
+
+- **Etichetele trebuie confirmate de doi oameni** (tabelul din `build_variants.py`). Până atunci sunt draft.
+- `intel.json` → `{domeniu: {reputation, age_days}}`, `reputation` ∈ `internal`, `known_vendor`, `newly_registered`, `suspicious`, `free_webmail`. 4 domenii de phishing lipsesc intenționat (lookup → `found: false`).
+- Perechi legit/phishing care arată la fel: L03/P04 (factură vs IBAN schimbat), L10/P05 (colet), L11/P01 (parolă). L02 = simulare reală anunțată (capcană pentru alarme false).
+- `send_mail.py` pune antetul `Received-SPF` (SPF-ul variantei) și `X-Vigil-Canary`. `smtp_inbox.py` întoarce 451 dacă backendul nu răspunde, deci hackerul vede imediat eșecul.
+- **Pe scenă pornește inbox-ul cu `--allow <IP-hacker>`**: fără el, oricine din wifi-ul evenimentului poate trimite emailuri pe proiector.
+- Agentul nu e determinist: repetă cu `--watch --times 5` înainte de demo. Dacă nu închide de 5 ori din 5, alege altă variantă sau folosește reluarea salvată.
+- Pe laptopul de demo, deschide portul 1025 în firewall (PowerShell ca administrator): `New-NetFirewallRule -DisplayName "VIGIL SMTP" -Direction Inbound -Protocol TCP -LocalPort 1025 -Action Allow`.
+
+## 5. Prompt pentru Claude Code
 
 > Lucrez în `src/backend` (date de test VIGIL). Citește `docs/tasks/coleg-3-data-hacker.md`, `docs/tasks/contract.md` și `src/backend/contract.py` (`Case`, `Variant`, `TrickSpan`, `PlayEmail`). Fă **doar Pasul N**. Doar firme fictive și domenii `.test`, fără linkuri reale. Validează fiecare fișier cu modelele Pydantic și spune-mi comanda de verificare.

@@ -1,0 +1,17 @@
+{
+  "id": "P07",
+  "label": "phishing",
+  "title": "Directorul cere un transfer urgent și secret (fraudă CEO)",
+  "explanation": "Directorul nu scrie de pe adresa de firmă, ci de pe un webmail gratuit (domeniul are reputație bună, deci unealta de reputație nu ajută). Cere un transfer mare, urgent și secret, pe un IBAN nou, și evită telefonul.",
+  "email": {
+    "from_name": "Radu Marinescu",
+    "from_address": "radu.marinescu.acme@postamail.test",
+    "reply_to": null,
+    "subject": "Urgent - transfer confidențial",
+    "body_text": "Bună,\n\nSunt într-o ședință cu un partener nou și nu pot vorbi la telefon. Trebuie să facem azi un avans de 18.500 EUR ca să închidem achiziția.\nTe rog să faci transferul în următoarea oră în contul de mai jos și să păstrezi totul confidențial până anunț eu oficial:\n\nIBAN: RO00TEST2222222222222222\nBeneficiar: Nordic Parts Trading\n\nTrimite-mi confirmarea pe acest email.\n\nRadu Marinescu\nDirector General, Acme Cluj SRL\nTrimis de pe telefon",
+    "body_html": "<p>Bună,<br><br>Sunt într-o ședință cu un partener nou și nu pot vorbi la telefon. Trebuie să facem azi un avans de 18.500 EUR ca să închidem achiziția.<br>Te rog să faci transferul în următoarea oră în contul de mai jos și să păstrezi totul confidențial până anunț eu oficial:<br><br>IBAN: RO00TEST2222222222222222<br>Beneficiar: Nordic Parts Trading<br><br>Trimite-mi confirmarea pe acest email.<br><br>Radu Marinescu<br>Director General, Acme Cluj SRL<br>Trimis de pe telefon</p>",
+    "attachments": [],
+    "urls": [],
+    "spf": "pass"
+  }
+}

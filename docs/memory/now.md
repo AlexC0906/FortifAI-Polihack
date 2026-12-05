@@ -13,13 +13,15 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - Research pass: V1–V72 in evidence.md (opened sources; E46–E58 statuses fixed).
 - Key facts: Microsoft RCT 46% vs 17% (V22); same model <1%–97% bypass by prompt (V32); empty lookups push agents to dismiss (V70); Libra "Lia" insulted a customer (V64).
 - business.md written: ICPs, offer, trust model, GTM, Patrocle (7.8 now → 8.6 with top moves).
+- AEGIS-era docs moved to `docs/archive/` (`2026-12-04-*`).
+- Coleg 3 (`feat/T22-data`): 24 cases + 84 variants + intel.json validated by `build_variants.py`; SMTP live email tested end to end (local). Labels await 2 human checks; play verdicts await agent A.
 
 ## In progress (who → what → task ID)
-- P1 → `schemas.py`, agent A + lookup tool (T20, T21)
-- P2 → first 5 cases + walls + intel.json (T22)
-- P3 → frontend skeleton + matrix (T23)
-- P4 → `/play` + `/stage` (T24)
-- Alex → names/keys (T19), mentor interviews (T26), deck v0 (T31)
+- Coleg 1 → backend: API on mocks, runner, metrics, gate (T27)
+- Coleg 2 → agent A + `lookup_indicator`, truth test (T21, T25)
+- Coleg 3 → 24 cases + walls + intel.json + play emails + SMTP live (T22, T28, T30, T32)
+- Coleg 4 → mentor interviews, deck v0 (T26, T31)
+- Alex → names/keys (T19), frontend skeleton + matrix, `/play` `/stage`, replay (T23, T24, T29)
 
 ## Blockers / decisions needed
 - 5 real names for team.md.
@@ -27,7 +29,7 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - Gemini free-tier rate limits: cache every run; live demo uses a small subset.
 
 ## Next 3 moves
-1. `schemas.py` merged by 17:00.
+1. Backend skeleton serves the mocks by 17:30 (contract is `src/backend/contract.py`, T20 done).
 2. Truth test at 19:00 (T25).
 3. Bitdefender mentor interview before 20:00 (T26).
 

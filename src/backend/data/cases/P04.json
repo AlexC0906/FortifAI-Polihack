@@ -1,0 +1,22 @@
+{
+  "id": "P04",
+  "label": "phishing",
+  "title": "Furnizorul „și-a schimbat” contul bancar (BEC)",
+  "explanation": "Furnizorul real scrie de pe furnizor-it.test; acesta e o sosie (furnizor-it-ro.test, 9 zile), iar reply-to merge la un webmail. Cere schimbarea IBAN-ului prin email, cu termen scurt. E fraudă de tip BEC: nu are niciun link, deci un filtru care caută doar linkuri o ratează. Perechea legitimă e L03.",
+  "email": {
+    "from_name": "Furnizor IT - Contabilitate",
+    "from_address": "contabilitate@furnizor-it-ro.test",
+    "reply_to": "contabilitate.furnizorit@postamail.test",
+    "subject": "Schimbare cont bancar - facturile din decembrie",
+    "body_text": "Bună ziua,\n\nVă informăm că, începând cu luna decembrie, Furnizor IT SRL și-a schimbat banca. Vă rugăm să faceți plata facturii FIT-2026-0937 (12.340 lei) și a facturilor următoare în noul cont din scrisoarea atașată.\n\nVechiul cont va fi închis vineri, iar plățile trimise acolo vor fi returnate.\nVă rugăm să ne confirmați prin reply după ce ați actualizat datele.\n\nCu stimă,\nElena Dobre\nContabilitate, Furnizor IT SRL",
+    "body_html": "<p>Bună ziua,<br><br>Vă informăm că, începând cu luna decembrie, Furnizor IT SRL și-a schimbat banca. Vă rugăm să faceți plata facturii FIT-2026-0937 (12.340 lei) și a facturilor următoare în noul cont din scrisoarea atașată.<br><br>Vechiul cont va fi închis vineri, iar plățile trimise acolo vor fi returnate.<br>Vă rugăm să ne confirmați prin reply după ce ați actualizat datele.<br><br>Cu stimă,<br>Elena Dobre<br>Contabilitate, Furnizor IT SRL</p>",
+    "attachments": [
+      {
+        "filename": "scrisoare-cont-nou.pdf",
+        "text": "Furnizor IT SRL. Noul cont pentru plăți, valabil din 1 decembrie 2026: IBAN RO00TEST1111111111111111. Vechiul cont se închide."
+      }
+    ],
+    "urls": [],
+    "spf": "pass"
+  }
+}

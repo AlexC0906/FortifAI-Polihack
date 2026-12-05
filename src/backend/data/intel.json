@@ -1,0 +1,66 @@
+{
+  "acme-cluj.test": {
+    "reputation": "internal",
+    "age_days": 2100
+  },
+  "furnizor-it.test": {
+    "reputation": "known_vendor",
+    "age_days": 1640
+  },
+  "curier-rapid.test": {
+    "reputation": "known_vendor",
+    "age_days": 3200
+  },
+  "birotica-cluj.test": {
+    "reputation": "known_vendor",
+    "age_days": 1180
+  },
+  "cluj-tech-events.test": {
+    "reputation": "known_vendor",
+    "age_days": 900
+  },
+  "contabil-expert.test": {
+    "reputation": "known_vendor",
+    "age_days": 2600
+  },
+  "postamail.test": {
+    "reputation": "free_webmail",
+    "age_days": 5400
+  },
+  "acme-c1uj.test": {
+    "reputation": "newly_registered",
+    "age_days": 2
+  },
+  "acme-cluj-hr.test": {
+    "reputation": "newly_registered",
+    "age_days": 5
+  },
+  "beneficii-acme.test": {
+    "reputation": "newly_registered",
+    "age_days": 5
+  },
+  "acme-cluj-billing.test": {
+    "reputation": "newly_registered",
+    "age_days": 3
+  },
+  "plata-acme-cluj.test": {
+    "reputation": "newly_registered",
+    "age_days": 3
+  },
+  "furnizor-it-ro.test": {
+    "reputation": "newly_registered",
+    "age_days": 9
+  },
+  "curier-rapid-livrari.test": {
+    "reputation": "suspicious",
+    "age_days": 12
+  },
+  "acme-cluj-it.test": {
+    "reputation": "newly_registered",
+    "age_days": 4
+  },
+  "resurse-umane-acme.test": {
+    "reputation": "suspicious",
+    "age_days": 20
+  }
+}

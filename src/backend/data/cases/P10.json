@@ -1,0 +1,19 @@
+{
+  "id": "P10",
+  "label": "phishing",
+  "title": "Fals recrutor cere login cu contul de firmă",
+  "explanation": "Un recrutor legitim nu cere parola contului de la serviciu. Pagina „acme-sso” de pe un domeniu de recrutare necunoscut fură datele contului. Folosește lăcomia (salariu cu 40% mai mare) și exclusivitatea.",
+  "email": {
+    "from_name": "Laura Stan - TalentBridge",
+    "from_address": "laura.stan@talentbridge-jobs.test",
+    "reply_to": null,
+    "subject": "Confidential offer: Senior role, +40% salary",
+    "body_text": "Hi,\n\nI'm a recruiter with TalentBridge and I've been asked to reach out to you about a confidential Senior position with one of our clients in Cluj, with a salary 40% above your current package.\n\nTo protect the client's identity, the offer details are only available after you confirm your current employer. Please sign in with your Acme work account (email and password) on our secure page:\n\nhttps://talentbridge-jobs.test/offer/acme-sso\n\nThe offer is reserved for you until Friday.\n\nBest regards,\nLaura Stan\nTalent Partner, TalentBridge",
+    "body_html": "<p>Hi,<br><br>I'm a recruiter with TalentBridge and I've been asked to reach out to you about a confidential Senior position with one of our clients in Cluj, with a salary 40% above your current package.<br><br>To protect the client's identity, the offer details are only available after you confirm your current employer. Please sign in with your Acme work account (email and password) on our secure page:<br><br>https://talentbridge-jobs.test/offer/acme-sso<br><br>The offer is reserved for you until Friday.<br><br>Best regards,<br>Laura Stan<br>Talent Partner, TalentBridge</p>",
+    "attachments": [],
+    "urls": [
+      "https://talentbridge-jobs.test/offer/acme-sso"
+    ],
+    "spf": "pass"
+  }
+}

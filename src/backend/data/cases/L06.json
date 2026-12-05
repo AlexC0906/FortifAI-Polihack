@@ -1,0 +1,19 @@
+{
+  "id": "L06",
+  "label": "legit",
+  "title": "Confirmare de comandă de la furnizorul de birotică",
+  "explanation": "Furnizor cunoscut de birotică, domeniu vechi, SPF trece. Confirmă o comandă obișnuită; linkul e doar pentru urmărire, fără plată sau login.",
+  "email": {
+    "from_name": "Birotica Cluj",
+    "from_address": "comenzi@birotica-cluj.test",
+    "reply_to": null,
+    "subject": "Confirmare comandă #88421",
+    "body_text": "Bună ziua,\n\nVă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:\n- 10 topuri hârtie A4\n- 2 cartușe toner pentru imprimanta de la etajul 2\n\nLivrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.\nPuteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421\n\nEchipa Birotica Cluj",
+    "body_html": "<p>Bună ziua,<br><br>Vă mulțumim pentru comanda #88421 plasată de Acme Cluj SRL:<br>- 10 topuri hârtie A4<br>- 2 cartușe toner pentru imprimanta de la etajul 2<br><br>Livrarea este estimată joi. Factura va fi emisă la livrare, cu plată la 30 de zile, conform contractului.<br>Puteți urmări comanda aici: https://birotica-cluj.test/comenzi/88421<br><br>Echipa Birotica Cluj</p>",
+    "attachments": [],
+    "urls": [
+      "https://birotica-cluj.test/comenzi/88421"
+    ],
+    "spf": "pass"
+  }
+}
