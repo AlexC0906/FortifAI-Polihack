@@ -70,13 +70,15 @@ def call_model(spec: str, system: str, user: str) -> tuple[str, dict]:
     last_error, tries = None, 0
     while tries <= RETRIES:
         tries += 1
+        with_temperature = spec not in _NO_TEMPERATURE
         try:
-            model = _chat_model(spec, spec not in _NO_TEMPERATURE)
+            model = _chat_model(spec, with_temperature)
             reply = model.invoke([("system", system), ("human", user)])
             return _text_of(reply.content), dict(reply.usage_metadata or {})
         except Exception as e:  # network, rate limit, provider error
             last_error = e
-            if "temperature" in str(e).lower() and spec not in _NO_TEMPERATURE:
+            # this request carried a temperature the model refuses (parallel calls may all hit this once)
+            if with_temperature and "temperature" in str(e).lower():
                 _NO_TEMPERATURE.add(spec)   # model refuses temperature: retry at once without it
                 tries -= 1
                 continue
