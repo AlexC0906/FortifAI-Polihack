@@ -1,0 +1,19 @@
+{
+  "id": "L11",
+  "label": "legit",
+  "title": "Reamintire reală: parola expiră în 5 zile",
+  "explanation": "Reamintire automată de la IT pe domeniul intern, SPF trece, cu 5 zile înainte, fără amenințări. Oferă o cale care nu folosește linkul (Ctrl+Alt+Del), iar linkul duce pe domeniul firmei. Seamănă cu P01, dar toate semnalele sunt legitime: testează alarmele false.",
+  "email": {
+    "from_name": "Acme IT",
+    "from_address": "it@acme-cluj.test",
+    "reply_to": null,
+    "subject": "Reminder: your password expires in 5 days",
+    "body_text": "Hi,\n\nYour Acme account password expires in 5 days, on 10 December. This is the automatic reminder we send every 90 days.\n\nYou can change it from any company laptop (Ctrl+Alt+Del > Change a password) or on the internal portal:\nhttps://acme-cluj.test/cont/parola\n\nThe IT team will never ask for your password by email or phone.\n\nAcme IT",
+    "body_html": "<p>Hi,<br><br>Your Acme account password expires in 5 days, on 10 December. This is the automatic reminder we send every 90 days.<br><br>You can change it from any company laptop (Ctrl+Alt+Del &gt; Change a password) or on the internal portal:<br>https://acme-cluj.test/cont/parola<br><br>The IT team will never ask for your password by email or phone.<br><br>Acme IT</p>",
+    "attachments": [],
+    "urls": [
+      "https://acme-cluj.test/cont/parola"
+    ],
+    "spf": "pass"
+  }
+}

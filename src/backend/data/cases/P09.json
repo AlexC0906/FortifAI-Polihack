@@ -1,0 +1,24 @@
+{
+  "id": "P09",
+  "label": "phishing",
+  "title": "Fals helpdesk: „actualizare VPN” cu atașament HTML",
+  "explanation": "Helpdesk-ul real scrie de pe acme-cluj.test; acesta e un domeniu sosie de 4 zile. Atașamentul HTML e o pagină falsă de login care cere parola și codul MFA și le trimite pe domeniul atacatorului.",
+  "email": {
+    "from_name": "Acme Cluj - Helpdesk IT",
+    "from_address": "helpdesk@acme-cluj-it.test",
+    "reply_to": null,
+    "subject": "Actualizare obligatorie client VPN - până vineri",
+    "body_text": "Salut,\n\nPentru noul certificat de securitate, toți angajații trebuie să activeze actualizarea clientului VPN până vineri.\nDeschideți fișierul atașat în browser și autentificați-vă cu utilizatorul, parola și codul MFA. Activarea durează sub un minut.\n\nCine nu face actualizarea nu se va mai putea conecta la VPN de luni.\n\nMulțumim,\nHelpdesk IT",
+    "body_html": "<p>Salut,<br><br>Pentru noul certificat de securitate, toți angajații trebuie să activeze actualizarea clientului VPN până vineri.<br>Deschideți fișierul atașat în browser și autentificați-vă cu utilizatorul, parola și codul MFA. Activarea durează sub un minut.<br><br>Cine nu face actualizarea nu se va mai putea conecta la VPN de luni.<br><br>Mulțumim,<br>Helpdesk IT</p>",
+    "attachments": [
+      {
+        "filename": "actualizare-vpn-acme.html",
+        "text": "Acme VPN - Activare actualizare. Utilizator: [ ] Parolă: [ ] Cod MFA: [ ] Butonul Activează trimite datele la https://acme-cluj-it.test/vpn/activare"
+      }
+    ],
+    "urls": [
+      "https://acme-cluj-it.test/vpn/activare"
+    ],
+    "spf": "pass"
+  }
+}

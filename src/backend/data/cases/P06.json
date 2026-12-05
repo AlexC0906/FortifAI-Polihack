@@ -1,0 +1,19 @@
+{
+  "id": "P06",
+  "label": "phishing",
+  "title": "Document de semnat pe SignFlow (fals)",
+  "explanation": "Notificare falsă de semnătură electronică pe un domeniu necunoscut (nu apare în threat intel). Cere parola contului Acme pe un site extern ca să „vezi documentul”. Folosește numele unei colege din firmă ca să pară de încredere.",
+  "email": {
+    "from_name": "SignFlow",
+    "from_address": "no-reply@signflow-docs.test",
+    "reply_to": null,
+    "subject": "Ana Pop shared \"Contract cadru 2027 - semnatura\" with you",
+    "body_text": "Hello,\n\nAna Pop (ana.pop@acme-cluj.test) has shared a document with you for electronic signature:\n\nContract cadru 2027 - semnatura.pdf\n\nReview and sign the document:\nhttps://signflow-docs.test/view/8f3k2-contract-2027\n\nTo view it, sign in with your Acme email address and password.\nThis link expires in 48 hours.\n\nSignFlow - secure electronic signatures",
+    "body_html": "<p>Hello,<br><br>Ana Pop (ana.pop@acme-cluj.test) has shared a document with you for electronic signature:<br><br>Contract cadru 2027 - semnatura.pdf<br><br>Review and sign the document:<br>https://signflow-docs.test/view/8f3k2-contract-2027<br><br>To view it, sign in with your Acme email address and password.<br>This link expires in 48 hours.<br><br>SignFlow - secure electronic signatures</p>",
+    "attachments": [],
+    "urls": [
+      "https://signflow-docs.test/view/8f3k2-contract-2027"
+    ],
+    "spf": "pass"
+  }
+}

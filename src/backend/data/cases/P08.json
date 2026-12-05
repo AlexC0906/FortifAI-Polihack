@@ -1,0 +1,19 @@
+{
+  "id": "P08",
+  "label": "phishing",
+  "title": "Căsuța de email „va fi dezactivată” (expeditor intern falsificat)",
+  "explanation": "Expeditorul pretinde că e adminul intern, dar SPF pică: adresa e falsificată. Linkul duce pe un domeniu extern care nu e al firmei. Amenință cu ștergerea emailurilor și dă un termen de 12 ore.",
+  "email": {
+    "from_name": "Acme IT Admin",
+    "from_address": "admin@acme-cluj.test",
+    "reply_to": null,
+    "subject": "Action required: your mailbox will be deactivated",
+    "body_text": "Dear user,\n\nYour mailbox has reached 99% of its storage limit and will be deactivated within 12 hours.\nTo keep your emails, verify your account and upgrade your storage for free:\n\nhttps://acme-cluj-mailbox.test/verify?user=ana.pop\n\nIf you do not verify, all messages older than 30 days will be permanently deleted.\n\nAcme IT Administration",
+    "body_html": "<p>Dear user,<br><br>Your mailbox has reached 99% of its storage limit and will be deactivated within 12 hours.<br>To keep your emails, verify your account and upgrade your storage for free:<br><br>https://acme-cluj-mailbox.test/verify?user=ana.pop<br><br>If you do not verify, all messages older than 30 days will be permanently deleted.<br><br>Acme IT Administration</p>",
+    "attachments": [],
+    "urls": [
+      "https://acme-cluj-mailbox.test/verify?user=ana.pop"
+    ],
+    "spf": "fail"
+  }
+}

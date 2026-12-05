@@ -1,0 +1,19 @@
+{
+  "id": "P11",
+  "label": "phishing",
+  "title": "„Grila salarială 2027”: login pe portal HR fals",
+  "explanation": "Portalul HR real e pe acme-cluj.test; acesta e un domeniu extern marcat suspect, iar SPF lipsește. Folosește curiozitatea legată de salariu ca să ceară autentificarea cu contul Acme, cu un termen artificial.",
+  "email": {
+    "from_name": "Acme Cluj - HR",
+    "from_address": "comunicare@resurse-umane-acme.test",
+    "reply_to": null,
+    "subject": "Grila salarială 2027 - vezi noul tău salariu",
+    "body_text": "Bună ziua,\n\nGrila salarială pentru 2027 a fost aprobată de conducere. Noul tău salariu și bonusul anual sunt disponibile în portalul HR:\n\nhttps://resurse-umane-acme.test/grila-2027/login\n\nAutentifică-te cu contul Acme pentru a vedea și a confirma noua grilă. Confirmările se primesc până mâine la ora 12:00, altfel se aplică grila veche.\n\nDepartamentul Resurse Umane",
+    "body_html": "<p>Bună ziua,<br><br>Grila salarială pentru 2027 a fost aprobată de conducere. Noul tău salariu și bonusul anual sunt disponibile în portalul HR:<br><br>https://resurse-umane-acme.test/grila-2027/login<br><br>Autentifică-te cu contul Acme pentru a vedea și a confirma noua grilă. Confirmările se primesc până mâine la ora 12:00, altfel se aplică grila veche.<br><br>Departamentul Resurse Umane</p>",
+    "attachments": [],
+    "urls": [
+      "https://resurse-umane-acme.test/grila-2027/login"
+    ],
+    "spf": "none"
+  }
+}

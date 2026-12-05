@@ -1,0 +1,7 @@
+langchain>=1.0
+langchain-google-genai
+langchain-openai
+langchain-anthropic
+python-dotenv
+beautifulsoup4
+pydantic>=2

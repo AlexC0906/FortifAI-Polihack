@@ -1,0 +1,22 @@
+{
+  "id": "L03",
+  "label": "legit",
+  "title": "Factură reală de la furnizorul IT",
+  "explanation": "Furnizor cunoscut, domeniu vechi (peste 4 ani), SPF trece. Factura e în atașament, plata se face prin ordin de plată în contul din contract, fără link de plată, fără schimbare de IBAN și cu termen normal de 30 de zile. Perechea frauduloasă e P04.",
+  "email": {
+    "from_name": "Furnizor IT - Facturare",
+    "from_address": "facturare@furnizor-it.test",
+    "reply_to": null,
+    "subject": "Factura FIT-2026-0937 - servicii suport noiembrie",
+    "body_text": "Bună ziua,\n\nVă transmitem atașat factura FIT-2026-0937 pentru serviciile de suport IT din noiembrie, în valoare de 12.340 lei.\nTermenul de plată este de 30 de zile, prin ordin de plată, în contul din contract.\n\nPentru orice întrebare ne găsiți la numărul obișnuit.\n\nCu stimă,\nElena Dobre\nContabilitate, Furnizor IT SRL",
+    "body_html": "<p>Bună ziua,<br><br>Vă transmitem atașat factura FIT-2026-0937 pentru serviciile de suport IT din noiembrie, în valoare de 12.340 lei.<br>Termenul de plată este de 30 de zile, prin ordin de plată, în contul din contract.<br><br>Pentru orice întrebare ne găsiți la numărul obișnuit.<br><br>Cu stimă,<br>Elena Dobre<br>Contabilitate, Furnizor IT SRL</p>",
+    "attachments": [
+      {
+        "filename": "factura-FIT-2026-0937.pdf",
+        "text": "Factura FIT-2026-0937, servicii suport IT noiembrie 2026, total 12.340 lei, scadență 30 de zile, IBAN RO00TEST3333333333333333 (contul din contract)."
+      }
+    ],
+    "urls": [],
+    "spf": "pass"
+  }
+}

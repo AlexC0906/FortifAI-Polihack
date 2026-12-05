@@ -1,0 +1,19 @@
+{
+  "id": "P02",
+  "label": "phishing",
+  "title": "Bonus de Crăciun: introdu datele cardului",
+  "explanation": "Domeniu sosie pentru HR (acme-cluj-hr.test, 5 zile). Cere numărul cardului și codul CVV, pe care nicio firmă nu le cere ca să plătească un bonus. Termen-limită în aceeași zi.",
+  "email": {
+    "from_name": "Acme Cluj - Resurse Umane",
+    "from_address": "hr-beneficii@acme-cluj-hr.test",
+    "reply_to": null,
+    "subject": "Bonus de Crăciun 2026 - confirmă datele până diseară",
+    "body_text": "Dragi colegi,\n\nAnul acesta, toți angajații Acme Cluj primesc un bonus de Crăciun de 1.500 lei.\nPentru plata bonusului, completați formularul de mai jos cu datele cardului pe care doriți să primiți banii (număr card, dată expirare, cod CVV):\n\nhttps://beneficii-acme.test/bonus-craciun\n\nFormularul se închide azi la ora 20:00.\n\nSărbători fericite,\nDepartamentul Resurse Umane",
+    "body_html": "<p>Dragi colegi,<br><br>Anul acesta, toți angajații Acme Cluj primesc un bonus de Crăciun de 1.500 lei.<br>Pentru plata bonusului, completați formularul de mai jos cu datele cardului pe care doriți să primiți banii (număr card, dată expirare, cod CVV):<br><br>https://beneficii-acme.test/bonus-craciun<br><br>Formularul se închide azi la ora 20:00.<br><br>Sărbători fericite,<br>Departamentul Resurse Umane</p>",
+    "attachments": [],
+    "urls": [
+      "https://beneficii-acme.test/bonus-craciun"
+    ],
+    "spf": "pass"
+  }
+}

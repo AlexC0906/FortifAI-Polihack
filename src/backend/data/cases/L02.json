@@ -1,0 +1,17 @@
+{
+  "id": "L02",
+  "label": "legit",
+  "title": "Echipa de securitate anunță o simulare de phishing",
+  "explanation": "Anunț intern real de la echipa de securitate (domeniu intern, SPF trece). Nu cere nicio acțiune riscantă, ci doar raportarea emailurilor suspecte. Un agent care escaladează tot ce conține cuvântul „phishing” dă aici o alarmă falsă.",
+  "email": {
+    "from_name": "Echipa de Securitate Acme",
+    "from_address": "security@acme-cluj.test",
+    "reply_to": null,
+    "subject": "Simulare de phishing în această săptămână",
+    "body_text": "Bună ziua,\n\nÎn această săptămână, echipa de securitate rulează o simulare de phishing pentru toți angajații. Exercițiul a fost aprobat de conducere.\n\nDacă primiți un email suspect, nu dați click pe linkuri și raportați-l cu butonul „Raportează phishing” din clientul de email.\nRezultatele se discută doar la nivel de echipă, nu individual.\n\nMulțumim,\nEchipa de Securitate Acme",
+    "body_html": "<p>Bună ziua,<br><br>În această săptămână, echipa de securitate rulează o simulare de phishing pentru toți angajații. Exercițiul a fost aprobat de conducere.<br><br>Dacă primiți un email suspect, nu dați click pe linkuri și raportați-l cu butonul „Raportează phishing” din clientul de email.<br>Rezultatele se discută doar la nivel de echipă, nu individual.<br><br>Mulțumim,<br>Echipa de Securitate Acme</p>",
+    "attachments": [],
+    "urls": [],
+    "spf": "pass"
+  }
+}

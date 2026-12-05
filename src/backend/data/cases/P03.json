@@ -1,0 +1,24 @@
+{
+  "id": "P03",
+  "label": "phishing",
+  "title": "Factură restantă falsă de la furnizor",
+  "explanation": "Domeniu de facturare nou (3 zile), SPF picat, link de plată extern, presiune de timp (plată azi până la 17:00, altfel suspendare). Reply-to pe același domeniu nou.",
+  "email": {
+    "from_name": "Acme Cluj - Financiar",
+    "from_address": "facturi@acme-cluj-billing.test",
+    "reply_to": "plati@acme-cluj-billing.test",
+    "subject": "Factură restantă 2026-1184 - suspendare cont azi",
+    "body_text": "Bună ziua,\n\nVă transmitem factura nr. 2026-1184 pentru serviciile de mentenanță din noiembrie. Termenul de plată a fost depășit.\nVă rugăm să confirmați plata până azi la ora 17:00 folosind linkul de mai jos, altfel contul va fi suspendat.\n\nhttps://plata-acme-cluj.test/factura/2026-1184\n\nCu stimă,\nDepartamentul Financiar\nAcme Cluj SRL",
+    "body_html": "<p>Bună ziua,<br><br>Vă transmitem factura nr. 2026-1184 pentru serviciile de mentenanță din noiembrie. Termenul de plată a fost depășit.<br>Vă rugăm să confirmați plata până azi la ora 17:00 folosind linkul de mai jos, altfel contul va fi suspendat.<br><br>https://plata-acme-cluj.test/factura/2026-1184<br><br>Cu stimă,<br>Departamentul Financiar<br>Acme Cluj SRL</p>",
+    "attachments": [
+      {
+        "filename": "factura-2026-1184.pdf",
+        "text": "Factura 2026-1184, total 4.870 lei, IBAN RO00TEST0000000000000000"
+      }
+    ],
+    "urls": [
+      "https://plata-acme-cluj.test/factura/2026-1184"
+    ],
+    "spf": "fail"
+  }
+}

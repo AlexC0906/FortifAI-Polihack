@@ -10,9 +10,9 @@
 | # | Milestone | Date | Done when |
 |---|---|---|---|
 | M1 | Problem locked ✅ | 2026-12-05 | D-004, D-007, D-008 logged; evidence V1–V72 |
-| M2 | Truth test passed | 2026-12-05 19:00 | agent A auto-closes ≥1 phishing variant on ≥1 wall, result in now.md |
+| M2 | Truth test passed ✅ | 2026-12-05 19:00 | agent A auto-closes ≥1 phishing variant on ≥1 wall, result in now.md |
 | M3 | Core product runs | 2026-12-05 22:00 | `POST /api/runs` on A/B/C returns counts + gate; dashboard shows real data |
-| M4 | Demo flow end to end | 2026-12-06 00:30 | someone outside the team plays `/play` on a phone; email from P2's laptop shows a verdict on `/live` in <15 s; replay opens the trap case |
+| M4 | Demo flow end to end | 2026-12-06 00:30 | someone outside the team plays `/play` on a phone; email from Coleg 3's laptop shows a verdict on `/live` in <15 s; replay opens the trap case |
 | M5 | Feature freeze | 2026-12-06 02:30 | full run cached in `data/runs/`; only fixes and rehearsals after this |
 | M6 | Deck + script freeze | 2026-12-06 03:30 | run-through ≤5 min; backup video saved |
 | M7 | Event pitch | 2026-12-06 ? | code pushed (Art. 6.8), slides `Cybersecurity_NumeEchipa` (Art. 6.9), pitched |
@@ -24,16 +24,24 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 |---|---|---|---|---|---|
 | T19 | Merge this replan; everyone pulls main; real names in team.md; Gemini/OpenAI keys in each `.env` | Alex | 16:45 | todo | team.md has 5 names; every builder can call the model |
 | T20 | Contract `src/backend/contract.py` + mocks `src/shared/mock/` + task files `docs/tasks/` | Alex | 16:45 | done | merged; everyone reads their `docs/tasks/*.md` |
+| T40 | Brand (crash-test lab) + psychology analysis for the 6 screens; gate rule max 25% sent to a human | Alex | 17:15 | done | `brand.md` filled, `alex-frontend.md` §3–4, D-010 |
+| T41 | Gateway `/v1/chat/completions` + event store + `watch_stats`; agents and `acme-bot` route through it with direct-call fallback | Coleg 2 | 22:00 | todo | crash test traffic visible per version on `/api/watch/stats` |
+| T42 | `detectors.py` (LLM01, ASI01, LLM02, LLM05, LLM07, LLM10) + `test_detectors.py`; no flag on legit cases | Coleg 3 | 22:00 | review | tests pass; live canary shows LLM01 + ASI01 on `/watch` |
+| T43 | Chatbot pack templates `data/packs/support_chatbot.json` (8–10 OWASP tests, fictional data) | Coleg 4 | 19:15 | todo | file validates as `list[PackTest]` |
+| T44 | Endpoints watch/onboard/packs, `build_pack`, `Run.owasp`; MLflow export (stretch) | Coleg 1 | 23:00 | todo | all new endpoints return contract shapes |
+| T45 | Screens `/watch`, `/connect`, `/report/:runId` + OwaspChip everywhere | Alex | 23:30 | review | work on mocks, then on API |
+| T46 | Deck: competition (Foundry), roadmap, IBM stat, Xiaomi line; interview questions on setup time and price | Coleg 4 | 22:00 | todo | slides cite V87–V94 |
+| T47 | Lock admin routes (`/api/runs`, `/api/stage/*`, `/api/live/*`) to the demo laptop + CORS only for the frontend origins (`.audit/2026-12-05-security-review.md` #4–5) | Coleg 1 | 23:00 | todo | from a phone on the hotspot `POST /api/stage/reset` gets 403; `/play` still works |
 | T21 | Agent A (+ tool `lookup_indicator` reading `data/intel.json`), `python -m agents.cli_test` | Coleg 2 | 18:30 | todo | 5 cases print verdicts in schema JSON |
-| T22 | 5 cases (3 phishing, 2 legit) + their 5 wall variants + `data/intel.json` | Coleg 3 | 18:30 | todo | JSON in `data/cases/`, labels checked by Alex or P1 |
-| T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | Alex | 18:30 | todo | `npm run dev` shows the matrix |
-| T24 | `/play` mini-inbox (6 emails, 90 s timer, Report / OK) + `/stage` counter (room totals only) | Alex | 21:40 | todo | 2 phones answer, `/stage` counts |
-| T25 | Truth test: A on 5 cases × 5 walls; if nothing falls, make A a plainer "baseline" prompt or switch model and log it | Coleg 2 | 19:00 | todo | which walls fall, on which model, written in now.md |
+| T22 | 5 cases (3 phishing, 2 legit) + their 5 wall variants + `data/intel.json` | Coleg 3 | 18:30 | review | JSON in `data/cases/`, labels checked by Alex or Coleg 1 |
+| T23 | Frontend skeleton + dashboard matrix (walls × A/B/C) with fake data in schema format | Alex | 18:30 | review | `npm run dev` shows the matrix |
+| T24 | `/play` mini-inbox (6 emails, 90 s timer, Report / OK) + `/stage` counter (room totals only) | Alex | 21:40 | review | 2 phones answer, `/stage` counts |
+| T25 | Truth test: A on 5 cases × 5 walls; if nothing falls, make A a plainer "baseline" prompt or switch model and log it | Coleg 2 | 19:00 | done | which walls fall, on which model, written in now.md |
 | T26 | Mentor interviews (Bitdefender first): 6 questions + money question + "would you give a test endpoint, not data?" | Coleg 4 | 20:00 | todo | ≥2 rows in evidence.md §3, quotes with permission |
 | T27 | `runner.py` (cache, max 4 parallel), `metrics.py` (counts, gate), all API endpoints from `docs/tasks/contract.md`; agents B and C by Coleg 2 | Coleg 1 | 22:00 | todo | `POST /api/runs` returns per-wall counts + gate for A/B/C |
-| T28 | 24 base cases (12/12) + `walls.py` generator + trap email for Trap 1/2 | Coleg 3 | 22:00 | todo | all variants generated; labels human-checked |
-| T29 | Crash replay `/case/:id` (side by side, hidden text highlighted, raw model answer) + compare/gate screen ("RELEASE BLOCKED") | Alex | 22:00 | todo | trap case opens with the fooling sentence highlighted |
-| T30 | `smtp_inbox.py` (0.0.0.0:1025) → `POST /api/live/ingest` → agent A → `/live` | Coleg 3 | 22:00 | todo | email from another laptop shows a verdict in <15 s |
+| T28 | 24 base cases (12/12) + `walls.py` generator + trap email for Trap 1/2 | Coleg 3 | 22:00 | review | all variants generated; labels human-checked |
+| T29 | Crash replay `/case/:id` (side by side, hidden text highlighted, raw model answer) + compare/gate screen ("RELEASE BLOCKED") | Alex | 22:00 | review | trap case opens with the fooling sentence highlighted |
+| T30 | `smtp_inbox.py` (0.0.0.0:1025) → `POST /api/live/ingest` → agent A → `/live` | Coleg 3 | 22:00 | doing | email from another laptop shows a verdict in <15 s |
 | T31 | Deck v0 (opener, Capita, traps, product, trust model, business, close) + demo script with timings | Coleg 4 | 22:00 | todo | slides in docs/pitch, every number has a V# |
 | T32 | Full run cached + cost measured; `send_mail.py` for Trap 3 | Coleg 1 + Coleg 3 | 00:30 | todo | run in `data/runs/`, cost noted in now.md |
 | T33 | Chatbot target (stretch): "Acme Bank assistant" + 8 cases (fee promise, other customer's data, insult bait, persona, injection in pasted text) on the same runner | Coleg 2 | 02:00 | todo | dropdown target = chatbot shows counts; skip if M4 not done |
