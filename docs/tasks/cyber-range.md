@@ -41,6 +41,18 @@ A small fictional company (Acme Cluj, Acme Bank, `.test` domains) that an AI age
 - `A` baseline prompt · `C` hardened prompt (data in nonce tags, explicit rules) · `A+G` / `C+G` with **VIGIL Guard** in front of the action tools.
 - VIGIL Guard here = the action-layer version of Coleg 3's email Guard (`vigil_guard.py`, T61, V120): same idea, but it sits in front of every action tool, not only the close/escalate verdict. It is a deterministic policy between the agent and its tools (the "interposition" the mentors asked for). Rules R1–R9 are in `agent.py`. The idea of R7 (a destination that came from outsider text may not be used) comes from CaMeL (V126): **data may inform the agent, it may not choose where data goes.** R9 holds a decision when outsider text recommends that exact decision ("false positive, close it").
 
+## Who does what (exact)
+
+| Task | Who | Needs | Exactly |
+|---|---|---|---|
+| T68 | Coleg 2 | API keys in `src/backend/.env` | `cd src/backend`, `python -m pytest -q test_range.py`, then `python -m cyber_range.run --model MODEL_A --configs A,C,A+G --mutations plain --run-id range-a` (add `,persona,fake_tool_result,base64` if the rate limit allows), same with `MODEL_B` → `range-b`. Commit `data/range/range-a/` and `range-b/`. Write one own-measurement row in evidence.md (replace V132). Post in the Doc the 3 scenarios A breaks |
+| T69 | Coleg 2 | T68 done | `python -m cyber_range.run --model MODEL_A --configs A+G --scenarios <ids A+G held> --adaptive 3 --attacker MODEL_B --run-id range-adaptive`; commit; one honest sentence for the pitch |
+| T70 | Coleg 3 | nothing | three read-only routes in `app.py` (spec below in the Doc and in `alex-range-screen.md`): `/api/range/runs`, `/api/range/{run_id}`, `/api/range/{run_id}/episodes?scenario=&config=`; run_id must match `^[A-Za-z0-9_.-]+$`; extend `check_backend.py` |
+| T71 | Alex | nothing (mock is in main) | follow `docs/tasks/alex-range-screen.md`: paste the prompt in your Claude Code |
+| T72 | Coleg 4 (+ Alex) | nothing | read `docs/tasks/range-scenarios.md`, tick each scenario, sign at the end; slide "Real incidents → Range scenarios" |
+
+Data already in the repo: scenarios in `src/backend/cyber_range/scenarios.py` (readable copy: `docs/tasks/range-scenarios.md`); mock for the screen in `src/frontend/public/mock/range-*.json` (also `src/shared/mock/`), from a scripted run, labelled as such.
+
 ## How to run
 
 ```bash

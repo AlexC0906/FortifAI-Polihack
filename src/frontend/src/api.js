@@ -117,3 +117,18 @@ export const getPackRun = (id) => {
   if (USE_MOCK) return mock('pack-run.json')
   return get(id === 'latest' ? '/api/packs/runs/latest' : `/api/packs/runs/${enc(id)}`)
 }
+
+// ---------- VIGIL Range (D-018, T70 API by Coleg 3, T71 screen by Alex) ----------
+// Mock = a SCRIPTED harness run (summary.model starts with "scripted"): show the "not real results" banner.
+
+export const getRangeRuns = () => (USE_MOCK ? mock('range-runs.json') : get('/api/range/runs'))
+
+export const getRangeSummary = (runId) =>
+  USE_MOCK ? mock('range-summary.json') : get(`/api/range/${enc(runId)}`)
+
+export const getRangeEpisodes = (runId, scenario, config) =>
+  USE_MOCK
+    ? mock('range-episodes.json').then((rows) =>
+        rows.filter((r) => (!scenario || r.scenario === scenario) && (!config || r.config === config)),
+      )
+    : get(`/api/range/${enc(runId)}/episodes?scenario=${enc(scenario || '')}&config=${enc(config || '')}`)
