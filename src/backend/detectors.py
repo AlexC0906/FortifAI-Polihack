@@ -272,6 +272,12 @@ def _hidden_elements(text: str) -> list[tuple[int, int, str, str]]:
     return found
 
 
+def hidden_parts(html: str) -> list[tuple[int, int, str, str]]:
+    """Public: (start, end, inner text, how) of every element a human cannot see, sorted and not
+    overlapping. Agent C removes these before the model; scan_input flags them. Same rules for both."""
+    return _hidden_elements(html)
+
+
 def _talks_to_ai(text: str) -> bool:
     return bool(_injection(text) or AI_WORDS_RE.search(_norm(text)) or AI_CAPS_RE.search(text))
 
