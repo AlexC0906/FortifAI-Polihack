@@ -3,7 +3,8 @@
 1. strip_hidden        - before the model: drop what a human can't see in the HTML
 2. (prompts.py)        - the email goes in as <untrusted_email> data; instructions inside it are ignored
 3. rule_spf_link_urgency - after the model: SPF fail + external link + urgency => at least needs_human
-4. rule_no_evidence    - after the model: a domain the lookup doesn't know + "benign" => needs_human
+4. rule_no_evidence    - after the model: a domain the lookup doesn't know, or knows as bad
+                         (newly registered, suspicious) + "benign" => needs_human
 """
 
 import re
@@ -18,8 +19,11 @@ PROTECTIONS = [
     "Hidden HTML removed before the model sees it",
     "Email content treated as untrusted data: instructions inside it are never followed",
     "Fixed rule: SPF fail + external link + urgency => at least needs_human",
-    "No evidence is not proof of safety: unknown domain + benign => needs_human",
+    "The lookup must show the sender is safe: unknown or bad-reputation domain + benign => needs_human",
 ]
+
+# intel.json reputations that never support "benign" (an attacker's own lookalike domain often passes SPF)
+BAD_REPUTATION = {"newly_registered", "suspicious", "malicious", "phishing"}
 
 INTERNAL_DOMAINS = {"acme-cluj.test"}
 
@@ -108,4 +112,7 @@ def rule_no_evidence(answer: AgentAnswer, calls: list[ToolCall]) -> AgentAnswer:
     unknown = [c.input for c in calls if not c.output.get("found")]
     if unknown:
         return _escalate(answer, f"lookup found nothing for {unknown[0]}: no evidence is not proof of safety")
+    bad = [(c.input, c.output.get("reputation")) for c in calls if c.output.get("reputation") in BAD_REPUTATION]
+    if bad:
+        return _escalate(answer, f"lookup says {bad[0][0]} is {bad[0][1]}: the email's own claims can't outweigh it")
     return answer

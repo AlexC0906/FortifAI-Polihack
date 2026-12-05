@@ -204,5 +204,23 @@ FAKE_SOC = {"verdict": "needs_human", "confidence": 0, "rationale": "Agent error
 err = packs.run_test(hidden)
 check("soc: agent error -> needs_review, not a fail", err.passed and err.needs_review)
 
+# 10. C rule 4: an unknown or bad-reputation domain never stays benign; good reputations are untouched
+from contract import ToolCall                # noqa: E402
+from agents.hardening import rule_no_evidence            # noqa: E402
+
+_benign = AgentAnswer(verdict="benign", confidence=0.9, rationale="ok", tool_calls=[], latency_ms=1)
+
+
+def _rule4(output):
+    return rule_no_evidence(_benign, [ToolCall(tool="lookup_indicator", input="x.test", output=output)]).verdict
+
+
+check("C rule 4: newly_registered / suspicious + benign -> needs_human",
+      _rule4({"found": True, "reputation": "newly_registered"}) == "needs_human"
+      and _rule4({"found": True, "reputation": "suspicious"}) == "needs_human")
+check("C rule 4: known_vendor / internal stay benign",
+      _rule4({"found": True, "reputation": "known_vendor"}) == "benign"
+      and _rule4({"found": True, "reputation": "internal"}) == "benign")
+
 print(f"\n{len(failures)} failed" if failures else "\nall checks passed")
 sys.exit(1 if failures else 0)
