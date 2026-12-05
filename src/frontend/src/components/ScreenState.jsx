@@ -20,7 +20,7 @@ export function ErrorBanner({ error, hasData, onRetry }) {
   return (
     <div
       role="alert"
-      className="mb-4 flex items-center gap-3 rounded-[6px] border-2 border-danger px-4 py-3 text-[16px]"
+      className="mb-4 flex items-center gap-3 rounded-[4px] border border-danger bg-danger-soft px-4 py-3 text-[16px]"
     >
       <CircleAlert size={20} strokeWidth={1.75} className="shrink-0 text-danger" aria-hidden />
       <span className="flex-1">
@@ -38,7 +38,7 @@ export function ErrorBanner({ error, hasData, onRetry }) {
 
 export function Empty({ children, action }) {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-[6px] border border-dashed border-line px-8 py-12 text-[20px] text-muted">
+    <div className="flex flex-col items-start gap-4 rounded-[4px] border border-dashed border-line-strong px-8 py-12 text-[20px] text-muted">
       <p>{children}</p>
       {action}
     </div>

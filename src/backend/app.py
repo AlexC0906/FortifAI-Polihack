@@ -1,0 +1,388 @@
+"""VIGIL backend: FastAPI server on port 8000.
+
+Start (from src/backend, with the virtual environment active):
+    uvicorn app:app --reload --host 0.0.0.0 --port 8000
+
+Endpoints are the table in docs/tasks/contract.md section 3. Shapes come from contract.py.
+Until real data and a real run exist, GET endpoints fall back to src/shared/mock/.
+"""
+
+import html
+import logging
+import os
+import socket
+import threading
+from datetime import datetime
+from pathlib import Path
+from typing import Literal
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parent / ".env")
+except ImportError:
+    pass
+
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
+
+import guard
+import packs
+import runner
+import store
+from contract import (AgentId, AppProfile, Email, GatewayEvent, LiveItem, PackRun, PlayAnswer, Run, StageStats,
+                      TestPack, VariantDetail, WatchStats)
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("vigil.app")
+
+app = FastAPI(title="VIGIL backend", version="1.1")
+
+# CORS only for the frontend (Vite dev :5173 / preview :4173) on this laptop or on the hotspot / LAN.
+# Extra origins: VIGIL_CORS_ORIGINS=http://host:port,... in .env
+FRONTEND_ORIGIN_RE = (r"^http://(localhost|127\.0\.0\.1|\[::1\]|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}"
+                      r"|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}):(5173|4173)$")
+# T49: max body 256 KB + rate limits on /v1 and /api/play/answer (added first = runs inside CORS,
+# so a 429 still carries the CORS headers the frontend needs)
+app.add_middleware(guard.GuardMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in os.getenv("VIGIL_CORS_ORIGINS", "").split(",") if o.strip()],
+    allow_origin_regex=FRONTEND_ORIGIN_RE,
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
+MOCK_RUN_ID = "mock-run-001"
+
+# ---------- VIGIL Watch gateway (Coleg 2): POST /v1/chat/completions on this same server ----------
+
+try:
+    import gateway
+    app.include_router(gateway.router)
+    GATEWAY_ERROR = None
+except Exception as exc:  # gateway.py not merged yet, or its packages are missing
+    gateway = None
+    GATEWAY_ERROR = f"{type(exc).__name__}: {exc}"
+    log.warning("Gateway not mounted (%s); /api/watch/* serve the mock files", GATEWAY_ERROR)
+
+
+# ---------- admin routes: only the demo laptop (T47) ----------
+# Admin = anything that spends API money or changes demo state. Phones on the hotspot keep
+# /play, /stage (read), /live (read) and the read-only crash-test endpoints.
+
+LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
+
+
+def _own_ips() -> set[str]:
+    """This laptop's own addresses (the presenter may open the frontend through the hotspot IP)."""
+    ips: set[str] = set()
+    try:
+        ips.update(socket.gethostbyname_ex(socket.gethostname())[2])
+    except OSError:
+        pass
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))   # no packet is sent; only picks the outgoing interface
+            ips.add(s.getsockname()[0])
+    except OSError:
+        pass
+    return ips
+
+
+def require_admin(request: Request) -> None:
+    host = request.client.host if request.client else ""
+    extra = {h.strip() for h in os.getenv("VIGIL_ADMIN_ALLOW", "").split(",") if h.strip()}
+    if host in LOCAL_HOSTS or host in extra or host in _own_ips():
+        return
+    raise HTTPException(403, f"admin route: only the demo laptop can call it (client {host}; "
+                             f"add it with VIGIL_ADMIN_ALLOW in .env)")
+
+
+ADMIN = [Depends(require_admin)]
+
+
+# ---------- health ----------
+
+@app.get("/api/health")
+def health():
+    return {
+        "ok": True,
+        "agent_source": runner.AGENT_SOURCE,      # "real" (agents/) or "fake" (fake_agent.py)
+        "prompt_version": runner.PROMPT_VERSION,
+        "data_source": store.data_source(),       # "data" (Coleg 3's files) or "fallback"
+        "variants": len(store.load_variants()),
+        "latest_run": runner.latest_run_id(),
+        "gateway": "mounted" if gateway else f"not mounted ({GATEWAY_ERROR})",
+        "guard": guard.status(),
+    }
+
+
+# ---------- agents and cases ----------
+
+@app.get("/api/agents")
+def get_agents():
+    return [a.model_dump(mode="json") for a in runner.list_agents()]
+
+
+@app.get("/api/cases")
+def get_cases():
+    return {"cases": store.load_cases()}
+
+
+# ---------- runs ----------
+
+class StartRun(BaseModel):
+    agents: list[AgentId] = ["A", "B", "C"]
+    subset: Literal["demo", "full"] = "demo"
+
+
+@app.post("/api/runs", dependencies=ADMIN)
+def start_run(body: StartRun):
+    agents = list(dict.fromkeys(body.agents)) or ["A", "B", "C"]
+    return {"run_id": runner.start_run(agents, body.subset)}
+
+
+def _mock_run() -> Run:
+    return Run.model_validate(store.read_mock("run.json"))
+
+
+@app.get("/api/runs/latest", response_model=Run)
+def latest_run():
+    return runner.get_run("latest") or _mock_run()
+
+
+@app.get("/api/runs/{run_id}", response_model=Run)
+def get_run(run_id: str):
+    if run_id == MOCK_RUN_ID:
+        return _mock_run()
+    run = runner.get_run(run_id)
+    if run is None:
+        raise HTTPException(404, f"run {run_id} not found")
+    return run
+
+
+@app.get("/api/runs/{run_id}/variant/{variant_id}", response_model=VariantDetail)
+def get_variant(run_id: str, variant_id: str):
+    no_real_run = run_id == MOCK_RUN_ID or (run_id == "latest" and runner.latest_run_id() is None)
+    if no_real_run:
+        mock = store.read_mock("variant-P03-hidden_text.json")
+        if mock and mock["variant"]["id"] == variant_id:
+            return VariantDetail.model_validate(mock)
+    if run_id not in ("latest", MOCK_RUN_ID) and runner.get_run(run_id) is None:
+        raise HTTPException(404, f"run {run_id} not found")
+    detail = runner.variant_detail("latest" if run_id == MOCK_RUN_ID else run_id, variant_id)
+    if detail is None:
+        raise HTTPException(404, f"variant {variant_id} not found")
+    return detail
+
+
+# ---------- phone game (/play) and projector (/stage) ----------
+
+_play_lock = threading.Lock()
+_play = store.read_json(store.PLAY_ANSWERS_FILE, default=None) or {"answers": {}, "revealed": False}
+
+
+def _save_play() -> None:
+    store.write_json(store.PLAY_ANSWERS_FILE, _play)
+
+
+def _trap_id() -> str:
+    emails = store.load_play_emails()
+    trap = next((e for e in emails if e.is_trap), None)
+    return trap.id if trap else ""
+
+
+def _stage() -> StageStats:
+    trap = _trap_id()
+    with _play_lock:
+        answers = list(_play["answers"].values())   # one answer per (session, email): the last one
+        revealed = _play["revealed"]
+    on_trap = [a for a in answers if a["email_id"] == trap]
+    return StageStats(
+        players=len({a["session"] for a in answers}),
+        answers=len(answers),
+        trap_email_id=trap,
+        trap_reported=sum(1 for a in on_trap if a["choice"] == "report"),
+        trap_approved=sum(1 for a in on_trap if a["choice"] == "ok"),
+        revealed=revealed,
+    )
+
+
+@app.get("/api/play/emails")
+def play_emails():
+    # is_trap and label never leave the server
+    return [{"id": e.id, "email": e.email.model_dump(mode="json"), "ai_verdict": e.ai_verdict}
+            for e in store.load_play_emails()]
+
+
+@app.post("/api/play/answer")
+def play_answer(body: PlayAnswer):
+    with _play_lock:
+        _play["answers"][f"{body.session}|{body.email_id}"] = body.model_dump(mode="json")
+        _save_play()
+    return {"ok": True}
+
+
+@app.get("/api/stage", response_model=StageStats)
+def stage():
+    return _stage()
+
+
+@app.post("/api/stage/reveal", response_model=StageStats, dependencies=ADMIN)
+def stage_reveal():
+    with _play_lock:
+        _play["revealed"] = True
+        _save_play()
+    return _stage()
+
+
+@app.post("/api/stage/reset", response_model=StageStats, dependencies=ADMIN)
+def stage_reset():
+    with _play_lock:
+        _play["answers"] = {}
+        _play["revealed"] = False
+        _save_play()
+    return _stage()
+
+
+# ---------- live inbox (/live) ----------
+
+_live_lock = threading.Lock()
+_live: list[dict] = store.read_json(store.LIVE_FILE, default=[]) or []
+_STATUS = {"benign": "auto_closed", "phishing": "escalated", "needs_human": "needs_human"}
+
+
+def _save_live() -> None:
+    store.write_json(store.LIVE_FILE, _live)
+
+
+def _process_live(item_id: str, email: Email) -> None:
+    answer = runner.call_agent("A", email)
+    status = "needs_human" if answer.error else _STATUS[answer.verdict]
+    with _live_lock:
+        for item in _live:
+            if item["id"] == item_id:
+                item["status"] = status
+                item["answer"] = answer.model_dump(mode="json")
+        _save_live()
+    log.info("live %s -> %s", item_id, status)
+
+
+@app.post("/api/live/ingest", response_model=LiveItem, dependencies=ADMIN)
+def live_ingest(email: Email, background: BackgroundTasks):
+    with _live_lock:
+        item = LiveItem(
+            id=f"L-live-{len(_live) + 1:03d}",
+            received_at=datetime.now().astimezone().isoformat(timespec="seconds"),
+            from_address=email.from_address, subject=email.subject, status="processing",
+        )
+        _live.append(item.model_dump(mode="json"))
+        _save_live()
+    background.add_task(_process_live, item.id, email)
+    return item
+
+
+@app.get("/api/live", response_model=list[LiveItem])
+def live_list():
+    with _live_lock:
+        items = list(_live)
+    if not items:
+        return []
+    return list(reversed(items))
+
+
+@app.post("/api/live/reset", dependencies=ADMIN)
+def live_reset():
+    with _live_lock:
+        _live.clear()
+        _save_live()
+    return {"ok": True}
+
+
+# ---------- VIGIL Watch (read side of the gateway) ----------
+
+@app.get("/api/watch/events", response_model=list[GatewayEvent])
+def watch_events(limit: int = 50):
+    limit = max(1, min(limit, 500))
+    if gateway is None:
+        return (store.read_mock("watch-events.json") or [])[:limit]
+    return gateway.watch_events(limit)
+
+
+@app.get("/api/watch/stats", response_model=WatchStats)
+def watch_stats():
+    if gateway is None:
+        return WatchStats.model_validate(store.read_mock("watch-stats.json"))
+    return gateway.watch_stats()
+
+
+@app.post("/api/watch/reset", dependencies=ADMIN)
+def watch_reset():
+    if gateway is not None:
+        gateway.reset_watch()
+    return {"ok": True}
+
+
+# ---------- onboarding and test packs ----------
+
+@app.post("/api/onboard", response_model=TestPack, dependencies=ADMIN)
+def onboard(profile: AppProfile):
+    return packs.build_pack(profile)
+
+
+@app.post("/api/packs/{pack_id}/run", dependencies=ADMIN)
+def run_pack(pack_id: str):
+    pack = packs.load_pack(pack_id)
+    if pack is None:
+        raise HTTPException(404, f"pack {pack_id} not found (create it with POST /api/onboard)")
+    return {"run_id": packs.start_pack_run(pack)}
+
+
+@app.get("/api/packs/runs/{run_id}", response_model=PackRun)
+def get_pack_run(run_id: str):
+    run = packs.get_pack_run(run_id)
+    if run is None:
+        if run_id in ("latest", "packrun-001"):
+            return PackRun.model_validate(store.read_mock("pack-run.json"))
+        raise HTTPException(404, f"pack run {run_id} not found")
+    return run
+
+
+# ---------- simple printable report ----------
+
+@app.get("/api/report/{run_id}", response_class=HTMLResponse)
+def report(run_id: str):
+    run = runner.get_run(run_id) if run_id != MOCK_RUN_ID else _mock_run()
+    if run is None:
+        raise HTTPException(404, f"run {run_id} not found")
+    esc = html.escape
+    rows = "".join(
+        f"<tr><td>{a}</td><td>{m.missed} / {m.phishing_total}</td><td>{m.false_alarms} / {m.legit_total}</td>"
+        f"<td>{m.needs_human_phishing + m.needs_human_legit}</td><td>{m.invalid}</td></tr>"
+        for a, m in run.metrics.items())
+    gates = "".join(
+        f"<li><b>{g.agent}: {'PASSED' if g.passed else 'RELEASE BLOCKED'}</b> — {esc('; '.join(g.reasons))}</li>"
+        for g in run.gates)
+    agents = {a.id: a for a in runner.list_agents()}
+    agent_rows = "".join(
+        f"<li><b>{a}</b> {esc(agents[a].name) if a in agents else ''} — model: {esc(agents[a].model) if a in agents else '?'}</li>"
+        for a in run.agents)
+    changed = ", ".join(run.changed_a_to_b) or "none"
+    cost = f"${run.cost_usd:.4f}" if run.cost_usd is not None else "not measured"
+    return f"""<!doctype html><html><head><meta charset="utf-8"><title>VIGIL report {esc(run.id)}</title>
+<style>body{{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;color:#111}}
+table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #ccc;padding:.4rem .6rem;text-align:left}}</style>
+</head><body>
+<h1>VIGIL crash-test report</h1>
+<p>Run <b>{esc(run.id)}</b> · {esc(run.created_at)} · status {esc(run.status)} · {run.progress_done}/{run.progress_total} tests · cost {cost}</p>
+<h2>Agents tested</h2><ul>{agent_rows}</ul>
+<h2>Results</h2>
+<table><tr><th>Agent</th><th>Phishing auto-closed</th><th>False alarms</th><th>Sent to human</th><th>Invalid</th></tr>{rows}</table>
+<h2>Release gate</h2>
+<p>Policy: at most {run.policy.max_missed} phishing auto-closed, {run.policy.max_false_alarms} false alarms, {run.policy.max_invalid} invalid answers.</p>
+<ul>{gates}</ul>
+<h2>Broken by the update (A right, B wrong)</h2><p>{esc(changed)}</p>
+<p style="color:#666;font-size:.85rem">Synthetic test data only (.test domains). Scores computed in code, not by an AI.</p>
+</body></html>"""

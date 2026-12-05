@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { PageHeader } from '../components/Page.jsx'
 import { Printer, ShieldCheck } from 'lucide-react'
 import { getAgents, getPackRun, getRun, getVariant } from '../api.js'
 import { COPY, WALL_NAMES, WALL_OWASP } from '../copy.js'
@@ -51,17 +52,21 @@ export default function Report() {
 
   return (
     <div>
-      <div className="no-print mb-4 flex items-center justify-between gap-4">
-        <Link to="/" className="text-[16px] text-muted hover:text-ink">
-          ← {COPY.crash.title}
-        </Link>
-        <button type="button" className="btn btn-primary h-12 px-5 text-[18px]" onClick={() => window.print()}>
-          <Printer size={18} aria-hidden />
-          {RP.save}
-        </button>
+      <div className="no-print">
+        <PageHeader
+          title={RP.pageTitle}
+          lead={RP.pageLead}
+          meta={`${RP.runId} ${r.id}  ·  ${dateOf(r.created_at)}${pr ? `  ·  ${RP.packApp(pr.app_name)}` : ''}`}
+          actions={
+            <button type="button" className="btn btn-primary h-12 px-5 text-[18px]" onClick={() => window.print()}>
+              <Printer size={18} aria-hidden />
+              {RP.save}
+            </button>
+          }
+        />
       </div>
 
-      <article className="print-flat print-zoom mx-auto max-w-[920px] rounded-[6px] border border-line bg-surface px-12 py-10 text-[16px]">
+      <article className="print-flat print-zoom mx-auto max-w-[920px] rounded-[4px] border border-line bg-surface px-12 py-10 text-[16px]">
         {/* Cover */}
         <header className="flex items-start justify-between gap-6 border-b-2 border-ink pb-5">
           <div className="flex items-center gap-4">
@@ -262,7 +267,7 @@ function FailedCell({ n }) {
 function Evidence({ detail }) {
   const fooled = Object.entries(detail.outcomes).filter(([, o]) => o === 'missed')
   return (
-    <div className="avoid-break mt-4 rounded-[6px] border border-line p-4">
+    <div className="avoid-break mt-4 rounded-[4px] border border-line p-4">
       <div className="text-[14px] text-muted">{RP.evidence(detail.variant.id)}</div>
       {detail.variant.trick_spans.map((s, i) => (
         <div key={i} className="mt-2">

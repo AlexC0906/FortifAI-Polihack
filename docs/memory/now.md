@@ -18,7 +18,7 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - Coleg 3: 24 cases + 84 variants + intel.json; detectors (T42) 18 tests, unseen 10/22 → 18/22 (V95); security review + T49 (gateway: masked IBAN/CNP/e-mail, 60 req/min outside clients) + T50 (pinned deps, pip-audit/npm audit clean, `scan_secrets.py`) done. `python check_data.py` checks it all. Labels await 2 human checks.
 
 ## In progress (who → what → task ID)
-- Coleg 1 → backend: API on mocks, runner, metrics, gate (T27)
+- Coleg 1 → backend merged into main 00:40 (T27, T44 without MLflow, T47 admin lock + CORS, T49 guards); `check_backend.py` ALL OK. Frontend now talks to the live API by default (`VITE_USE_MOCK=1` for mocks); all 9 screens load on the official run with 0 console errors. `/api/runs/latest` = newest run by name, or pinned with `VIGIL_DEMO_RUN`
 - Coleg 2 → `/security-review` of gateway + packs (T56); holdout run A/C after the official run; rest of T54 (adv pack) after the event
 - Coleg 3 → live rehearsal once the backend is in main (T30, T32), labels review with 2 humans
 - Coleg 4 → mentor interviews, deck v0 (T26, T31)
@@ -29,7 +29,6 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B.
 - Pitch time on 2026-12-06.
 - Gemini key on billing since ~23:30: daily limit gone; per-minute limit remains (keep MAX_PARALLEL low). 30 s timeout on every model call is in main (8e3387e).
 - Backend admin routes (`/api/runs`, `/api/stage/*`, `/api/live/*`) are open to anyone on the event wifi: lock to the demo laptop + narrow CORS before M4 (T47, Coleg 1); same PR: `RateLimit(per_minute=30).check(request)` from `ratelimit.py` on `/api/play/answer` (T49)
-- Replay button (`src/frontend/src/copy.js:46`) still points at P03-hidden_text, which A catches: change to `/case/latest/P04-persona` (same as the phone trap) (Alex).
 
 ## Next 3 moves
 1. Backend skeleton serves the mocks by 17:30 (contract is `src/backend/contract.py`, T20 done).

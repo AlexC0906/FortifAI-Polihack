@@ -1,8 +1,9 @@
 // The ONLY place that knows where data comes from (alex-frontend.md §1).
-// USE_MOCK = true  -> /mock/*.json (copies of src/shared/mock/)
-// USE_MOCK = false -> the FastAPI backend on :8000 (shapes in src/backend/contract.py)
+// Default: the FastAPI backend on :8000 (shapes in src/backend/contract.py).
+// Mock data (/mock/*.json, copies of src/shared/mock/): start Vite with VITE_USE_MOCK=1
+//   e.g.  VITE_USE_MOCK=1 npm run dev   (PowerShell: $env:VITE_USE_MOCK=1; npm run dev)
 
-export const USE_MOCK = true
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === '1'
 
 export const API_BASE = `http://${window.location.hostname}:8000`
 
@@ -42,7 +43,11 @@ export const startRun = (agents, subset = 'demo') =>
   USE_MOCK ? Promise.resolve({ run_id: 'mock-run-001' }) : post('/api/runs', { agents, subset })
 
 export async function getVariant(runId, variantId) {
-  if (USE_MOCK) return mock('variant-P03-hidden_text.json')
+  if (USE_MOCK) {
+    // Mock files exist for the demo replays only; anything else falls back to P04-persona.
+    const known = ['P04-persona', 'P03-hidden_text']
+    return mock(`variant-${known.includes(variantId) ? variantId : known[0]}.json`)
+  }
   const id = runId === 'latest' ? (await getLatestRun()).id : runId
   return get(`/api/runs/${enc(id)}/variant/${enc(variantId)}`)
 }
