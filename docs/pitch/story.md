@@ -50,6 +50,28 @@ La repetiție, Alex verifică dacă pagina de joc se deschide pe telefoanele de 
 
 Pentru întrebările despre acoperire: deck-ul folosește OWASP LLM Top 10 (ID-uri 2025) + Agentic Top 10 2026. Maparea listei LLM 2026 este pe roadmap.
 
+
+### Firul propus de Alex pentru demo
+
+Păstrăm 3:20 pentru demonstrație și restul pentru întrebări. Colegul 4 conduce povestea. Alex controlează ecranul. Colegul 3 confirmă cine trimite emailul de test înainte de repetiție. Colegul 2 răspunde la întrebările despre agenți.
+
+| Timp | Moment | Replică scurtă |
+|---|---|---|
+| 0:00–0:25 | Inbox SOC, un caz fictiv | „Agentul de triaj închide automat alertele pe care le consideră benigne.” |
+| 0:25–1:05 | Un verdict greșit și consecința lui | „Agentul a închis raportul. Într-un flux real, analistul ar putea să nu mai vadă cazul.” Folosim Replay pe rularea 4575 dacă răspunsul live întârzie. |
+| 1:05–1:35 | Watch și integrare | „În gateway vedem semnalul de risc asociat cererii. Aplicația trimite cererile către gateway prin schimbarea adresei API.” |
+| 1:35–2:10 | Crash test și Gate | „Pe setul sintetic oficial, A a ratat 19 din 60 de variante de phishing și lansarea a fost blocată.” |
+| 2:10–2:55 | Decizia după remediere | „C a ratat zero din 60 și a trimis 12 din 84 de cazuri unui analist.” Dacă echipa validează Guard în repetiție, arătăm intervenția live în acest moment și identificăm separat rezultatul V115 al lui C. |
+| 2:55–3:20 | Raport și încheiere | „Același raport arată de ce versiunea trece sau este blocată și câtă muncă rămâne pentru analist.” |
+| 3:20–5:00 | Întrebări | Alex ține deschis raportul 4575. Colegul 2 răspunde despre agenți. |
+
+### Întrebări probabile de la juriu
+
+- **De ce e nevoie de VIGIL dacă Haiku a trecut?** B a trecut acest set. Valoarea evaluării este că măsurăm fiecare configurație cu aceeași politică și putem verifica din nou după o schimbare de model, prompt sau unelte.
+- **Ce aduce Guard dacă detectorul prinde doar 12% pe setul Microsoft?** Cele 12% din V99 sunt măsurate pe un set extern și arată limita regulilor deterministe. Guard poate opri automatizarea când vede un tipar cunoscut. Crash test-ul măsoară comportamentul agentului, iar gate-ul aplică politica de lansare.
+- **Cât costă?** V115 a costat aproximativ 0,13 USD în tokeni pentru 252 de evaluări A/B/C. Costul per mie de alerte se completează după verificarea calculelor T62.
+- **Și chatboturile?** Aceeași evaluare poate verifica dacă un chatbot de suport respectă reguli precum aprobarea unei scutiri de comision de către un consultant.
+
 ## Interviul de dimineață — Bitdefender / SOC
 
 1. Când ați schimbat ultima dată un model sau o regulă de triaj și cum ați decis dacă putea fi lansată?
