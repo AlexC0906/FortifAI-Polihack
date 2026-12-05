@@ -5,6 +5,12 @@
 > Folderul tău: `src/frontend/`. Branch: `feat/T23-frontend`.
 
 
+
+## 🔒 Update 22:30 — security (D-013)
+- Check that nowhere uses `dangerouslySetInnerHTML` or `innerHTML` (`grep -rn "innerHTML" src/frontend/src`).
+- Admin buttons (`Reveal`, `Reset`, `Run crash test`) send the `X-Vigil-Admin` header from `import.meta.env.VITE_VIGIL_ADMIN` (only on the demo laptop, never in git) — after Coleg 1 finishes T47.
+- At 00:30: quick `audit` before integration on phones (T34).
+
 ## ⚡ Update 18:00 (D-011) — 3 ecrane noi + OWASP peste tot
 Citește `README.md` §0. Totul de mai jos rămâne; adaugi:
 - **Ecrane noi:** `/watch` (VIGIL Watch: cererile interceptate de gateway), `/connect` (onboarding în 3 pași → pachet de teste personalizat), `/report/:runId` (raport de o pagină, printabil ca PDF). Specificația lor e în §3 („Ecrane noi D-011”).

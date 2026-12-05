@@ -5,6 +5,11 @@
 > Branch: `feat/T22-data`.
 
 
+
+## 🔒 Update 22:30 — security (D-013, `security-by-design.md`)
+- **T49** (with Coleg 1): `mask_sensitive(text) -> str` in `detectors.py` (IBAN, CNP, email → stars), plus 3 tests.
+- **T50** (until 01:00): `.env.example` at `src/backend/` with keys and no values; pin versions in `agents/requirements.txt` (`pip freeze` from the working venv, only the packages we use); run `pip-audit`, `npm audit --omit=dev` in `src/frontend` and a secret scan (`gitleaks detect` or `git log -p | grep -i "api_key"`) before the final push. Record the results in `.audit/` (gitignored). **Done when:** 0 secrets in git, critical vulns fixed or written down.
+
 ## ⚡ Update 18:00 (D-011) — ce se adaugă la tine: detectoarele OWASP
 Citește `README.md` §0 și `contract.md` (secțiunea „VIGIL Watch”). Schimbări:
 1. **Minim 16 cazuri** (P01–P08, L01–L08); 24 doar dacă rămâne timp după detectoare.

@@ -5,6 +5,11 @@
 > Branch: `feat/T27-backend`. Stack: Python 3.11, FastAPI, Pydantic v2, fișiere JSON (fără bază de date).
 
 
+
+## 🔒 Update 22:30 — security (D-013, `security-by-design.md`)
+- **T47** (until 23:00): `/api/runs`, `/api/stage/*`, `/api/live/*` accept only requests from the demo laptop (`request.client.host` in `127.0.0.1`/laptop IP, or an `X-Vigil-Admin` token from `.env`); CORS only for the frontend origins (`http://localhost:5173`, `http://<laptop IP>:5173`), not `*`. **Done when:** `POST /api/stage/reveal` from a phone on the hotspot → 403.
+- **T49** (with Coleg 3, until 23:00): mask IBAN/CNP/email in `preview_in/out` (reuse the regexes in `detectors.py`); in-memory rate limit (e.g. 60/min per IP) on `/v1/chat/completions` and `/api/play/answer` → 429; max body 256 KB → 413. **Done when:** a preview with an IBAN shows `RO** ****`, a flood gets 429.
+
 ## ⚡ Update 18:00 (D-011) — ce se adaugă la tine
 Citește `README.md` §0 și `contract.md` (secțiunea „VIGIL Watch”). Pașii de mai jos rămân; adaugi:
 1. **Montezi gateway-ul** lui Coleg 2: `app.include_router(gateway.router)` (prefix `/v1`). Până e gata, `/api/watch/*` servesc `watch-events.json` și `watch-stats.json` din mock, ca la Pasul 1.
