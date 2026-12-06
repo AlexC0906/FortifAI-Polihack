@@ -404,8 +404,18 @@ export const COPY = {
     heroAfter: (c, g) => `With fix 1 (hardened prompt): ${c}. With fix 2 (check before closing): ${g}.`,
     verdict: (passed) => (passed ? 'passes' : 'blocked'),
     bNote: 'A different model also passes: FortifAI tells you which configuration is safe before you switch.',
-    retest: 'Retest C',
-    retesting: 'Retesting C…',
+    retest: 'Retest a version',
+    retesting: (a) => `Retesting ${a}…`,
+    pickTitle: 'Which version do you want to retest?',
+    pickLead: 'All 84 test emails again, live on the real model, then the release policy: about 1 minute and 0.05 USD.',
+    liveTitle: (a) => `Retesting version ${a} live…`,
+    resultTitle: (a, missed, total, passed) =>
+      `Version ${a} retested just now: ${missed} of ${total} attacks closed alone. ${passed ? 'Release passed.' : 'Release blocked.'}`,
+    resultBody: (m, before, beforePassed) =>
+      `${m.false_alarms} of ${m.legit_total} false alarms, ${m.needs_human_phishing + m.needs_human_legit} of ${m.phishing_total + m.legit_total} sent to a human.` +
+      (before ? ` Official run: ${before.missed} of ${before.phishing_total} closed alone (${beforePassed ? 'passed' : 'blocked'}). A live model can answer differently each time: that is why every update is retested.` : ''),
+    retestedTag: 'RETESTED NOW',
+    backOfficial: 'Back to the official run',
     replay: 'Replay',
   },
 
