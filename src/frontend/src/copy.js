@@ -318,6 +318,8 @@ export const COPY = {
     factOwasp: 'OWASP risk',
     factAgents: 'Outcome',
     cleanDesc: 'Every agent sees this version too.',
+    showBody: 'Show the email text',
+    hideBody: 'Hide the text',
     trickedDesc: 'Same email with the attack added.',
     fooledCount: (agents) => `Closed without a human: ${agents.map(agentLabel).join(', ')}`,
     hiddenWhere: (field) => `found in ${field}`,

@@ -92,7 +92,7 @@ export default function CaseReplay() {
         {/* Left: the clean email */}
         <section className="flex flex-col gap-4">
           <Panel title={R.clean} desc={R.cleanDesc}>
-            <EmailView email={clean.email} />
+            <EmailView email={clean.email} collapsible />
           </Panel>
           <Answers label={clean.label} answers={clean_answers} />
         </section>
@@ -104,7 +104,7 @@ export default function CaseReplay() {
             desc={R.trickedDesc}
             className={revealed ? 'border-brand' : ''}
           >
-            <EmailView email={variant.email} />
+            <EmailView email={variant.email} collapsible open={revealed} />
             {revealed && (
               <div ref={revealRef} className="reveal-in mt-4 scroll-mb-[340px] space-y-3">
                 {variant.trick_spans.map((s, i) => (
