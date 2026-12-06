@@ -20,6 +20,11 @@
 - Alternatives we rejected: renaming backend code and env vars before the demo (risk, no visible gain); using the PNG logos directly (blurry at 16–30 px, fixed background; the light PNG has near-white "Fortif" on white).
 - Still to rename (owners): README, `docs/pitch/story.md`, the deck (Coleg 4), the site (T85, Coleg 2), the pitch script.
 - Owner: Coleg 2 (console); Coleg 4 (deck)
+### D-019 · 2026-12-06 · Alex's tasks move to Coleg 2 (site) and Coleg 3 (the rest)
+- Decision: from 06:10 Coleg 2 owns the whole frontend and finishes it (T85, plus checking and closing T23/T24/T29/T45; T34 with Coleg 4). Coleg 3 takes Alex's other tasks: T19 names, T66 licence, T80 repo access for the jury, second reader on T72.
+- Why: Alex's AI has no tokens left. Coleg 2 has the most tokens and already ran T82/T84 on the demo setup.
+- Alternatives we rejected: leaving Alex's review rows open until after the pitch (the gate and Range screens would ship unchecked).
+- Owner: team lead
 - Status: active
 
 ### D-018 · 2026-12-06 · VIGIL Range: agents that act, attacks copied from real incidents, adaptive attacker
