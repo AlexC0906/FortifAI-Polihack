@@ -7,7 +7,7 @@ import { useApi, useCountUp } from '../hooks.js'
 import { dateOf, guardMetrics, guardPassed, pct, usd } from '../format.js'
 import Mark from '../components/Mark.jsx'
 import { KpiRow, PageHeader, Readout, StatusHero } from '../components/Page.jsx'
-import { AgentName, OwaspChip, StatusPill } from '../components/Status.jsx'
+import { AgentBadge, AgentName, OwaspChip, StatusPill, realModel } from '../components/Status.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
 const C = COPY.crash
@@ -105,10 +105,14 @@ export default function CrashTest() {
           <h2 className="text-[20px] font-semibold">{C.pickTitle}</h2>
           <p className="mt-1 text-[15px] text-muted">{C.pickLead}</p>
           <div className="mt-4 grid gap-3 md:grid-cols-3">
-            {['A', 'C', 'B'].map((a) => (
-              <button key={a} type="button" className="panel flex flex-col items-start gap-1 px-5 py-4 text-left hover:border-brand" onClick={() => onRun(a)}>
-                <AgentName id={a} info={agentInfo[a]} />
-                <span className="text-[15px] text-muted">{C.pickWhy[a]}</span>
+            {['A', 'B', 'C'].map((a) => (
+              <button key={a} type="button" className="panel flex min-w-0 items-start gap-3 px-5 py-4 text-left hover:border-brand" onClick={() => onRun(a)}>
+                <AgentBadge id={a} size={32} />
+                <span className="min-w-0">
+                  <span className="block text-[17px] font-semibold">{C.pickName[a]}</span>
+                  <span className="block text-[15px] leading-snug text-muted">{C.pickWhy[a]}</span>
+                  <span className="mono mt-1 block break-all text-[13px] text-muted">{realModel(agentInfo[a])}</span>
+                </span>
               </button>
             ))}
           </div>

@@ -266,10 +266,11 @@ export const COPY = {
     ],
     pickTitle: 'Which version do you want to test?',
     pickLead: 'All 84 test emails, live on the real model: about 1–2 minutes and 0.04 USD.',
+    pickName: { A: 'In production', B: 'Model update', C: 'With fix 1' },
     pickWhy: {
       A: 'The version running today.',
-      C: 'The same agent after fix 1 (hardened prompt).',
-      B: 'The update: a different model.',
+      B: 'The same agent on a different model.',
+      C: 'The same agent with a hardened prompt.',
     },
     liveTitle: (a) => `Testing version ${a} live…`,
     liveCount: (done, total, missed) => `${done} of ${total} test emails answered · ${missed} attacks closed by the agent alone so far`,
