@@ -176,7 +176,12 @@ def main() -> int:
     if args.watch and args.times > 1:
         closed = results.count("auto_closed")
         print(f"\n{args.variant}: auto-closed {closed} of {args.times} ({', '.join(results)})")
-        if closed < args.times:
+        guard_on = get_json(api, "/api/guard").get("on")
+        if guard_on and closed == 0:
+            print("Guard ON: every send was held for a human, as the demo expects.")
+        elif guard_on:
+            print("Guard ON but the agent still auto-closed: do not show Guard on stage until this is fixed.")
+        elif closed < args.times:
             print("Not reliable on stage: try another variant (see fill_play_verdicts.py candidates) or rely on the cached replay.")
     return 0
 
