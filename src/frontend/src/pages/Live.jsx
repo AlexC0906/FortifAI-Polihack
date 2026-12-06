@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Archive, Banknote, ChevronDown, Eye, History, KeyRound, Quote, Search, ShieldCheck, ShieldOff, UserX } from 'lucide-react'
-import { getGuard, getLive, setGuard } from '../api.js'
+import { Archive, Banknote, ChevronDown, Crosshair, Eye, History, KeyRound, Quote, Search, Send, ShieldCheck, ShieldOff, UserX, X } from 'lucide-react'
+import { getGuard, getLive, setGuard, startAttack } from '../api.js'
 import { COPY, DEFAULT_LIVE_VARIANT } from '../copy.js'
 import { PageHeader, FlowLine } from '../components/Page.jsx'
 import { LiveDot } from './Watch.jsx'
@@ -17,6 +17,7 @@ export default function Live() {
   const live = useApi(getLive, [], 1000)
   const items = live.data ?? []
   const [open, setOpen] = useState(() => new Set())
+  const [attackOpen, setAttackOpen] = useState(false)
 
   // Rows that arrive after the first load slide in from the top.
   const seen = useRef(null)
@@ -39,7 +40,25 @@ export default function Live() {
   return (
     <div>
       <ErrorBanner error={live.error} hasData={!!live.data} onRetry={live.reload} />
-      <PageHeader title={L.title} lead={L.subtitle} actions={<GuardSwitch />} />
+      <PageHeader
+        title={L.title}
+        lead={L.subtitle}
+        actions={
+          <>
+            <button
+              type="button"
+              className="btn btn-primary h-14 px-5 text-[18px]"
+              onClick={() => setAttackOpen((o) => !o)}
+              aria-expanded={attackOpen}
+            >
+              <Crosshair size={20} strokeWidth={2} aria-hidden />
+              {COPY.attack.button}
+            </button>
+            <GuardSwitch />
+          </>
+        }
+      />
+      {attackOpen && <AttackPanel onClose={() => setAttackOpen(false)} onSent={live.reload} />}
       <FlowLine {...flowOf(items[0])} />
 
       {items.length === 0 ? (
@@ -66,11 +85,103 @@ export default function Live() {
   )
 }
 
+// Start attack (D-022): pick 1-5 test emails, send them to the live agent, results land in the Inbox.
+function AttackPanel({ onClose, onSent }) {
+  const A = COPY.attack
+  const [picked, setPicked] = useState(() => new Set(A.menu.filter((m) => m.on).map((m) => m.id)))
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState(null)
+  const [err, setErr] = useState(null)
+  const ids = A.menu.map((m) => m.id).filter((id) => picked.has(id))
+
+  const toggle = (id) =>
+    setPicked((s) => {
+      const n = new Set(s)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
+
+  async function send() {
+    setBusy(true)
+    setErr(null)
+    setResult(null)
+    try {
+      const r = await startAttack(ids)
+      setResult(r.sent ?? [])
+      onSent?.()
+    } catch (e) {
+      setErr(String(e.message ?? e).startsWith('403') ? A.forbidden : `${A.failed}: ${e.message ?? e}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const count = (path) => (result ?? []).filter((s) => s.path === path).length
+  return (
+    <section className="panel mb-6 px-6 py-5" aria-label={A.title}>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-[20px] font-semibold">{A.title}</h2>
+          <p className="mt-1 max-w-[80ch] text-[15px] text-muted">{A.lead}</p>
+        </div>
+        <button type="button" className="btn btn-quiet h-10 min-h-0 px-3" onClick={onClose} aria-label={A.close}>
+          <X size={18} aria-hidden />
+        </button>
+      </div>
+      <ul className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        {A.menu.map((m) => {
+          const on = picked.has(m.id)
+          return (
+            <li key={m.id}>
+              <label
+                className={`flex h-full cursor-pointer items-start gap-3 rounded-[10px] border px-4 py-3 ${
+                  on ? 'border-brand bg-surface-2' : 'border-line hover:border-line-strong'
+                }`}
+              >
+                <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[var(--brand)]" checked={on} onChange={() => toggle(m.id)} />
+                <span className="min-w-0">
+                  <span className="block text-[17px] font-semibold">{m.name}</span>
+                  <span className="block text-[15px] leading-snug text-muted">{m.desc}</span>
+                  <span className="mono mt-1 block text-[13px] text-muted">{m.id}</span>
+                </span>
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={send} disabled={busy || ids.length === 0}>
+          {busy ? <Spinner size={20} /> : <Send size={18} strokeWidth={2} aria-hidden />}
+          {busy ? A.sending : ids.length ? A.send(ids.length) : A.pickOne}
+        </button>
+        {result && (
+          <p className="text-[15px]" role="status">
+            {count('email') > 0 && <span className="font-semibold">{A.sentEmail(count('email'))} </span>}
+            {count('direct') > 0 && <span className="font-semibold">{A.sentDirect(count('direct'))} </span>}
+            {count('mock') > 0 && <span className="font-semibold">{A.sentMock(count('mock'))} </span>}
+            <span className="text-muted">{A.liveNote}</span>
+          </p>
+        )}
+        {err && (
+          <p className="text-[15px] font-semibold text-danger" role="alert">
+            {err}
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}
+
 // Where the newest email is on its path, and how it ended (D-021).
 function flowOf(item) {
   const F = COPY.flow
   if (!item) return { at: 'reported', reported: { label: F.waiting } }
   if (item.status === 'processing') return { at: 'agent' }
+  if (item.label === 'legit' && !item.guard_held) {
+    if (item.status === 'auto_closed') return { at: 'outcome', outcome: { label: F.correct, tone: 'success' } }
+    if (item.status === 'escalated') return { at: 'outcome', outcome: { label: F.falseAlarm, tone: 'danger' } }
+  }
   if (item.guard_held)
     return { at: 'outcome', guard: { label: F.guardHeld, tone: 'success' }, outcome: { label: F.held, tone: 'success' } }
   if (item.status === 'auto_closed')
@@ -79,7 +190,7 @@ function flowOf(item) {
   return { at: 'outcome', outcome: { label: F.toHuman, tone: 'human' } }
 }
 
-const openByDefault = (item, i) => i === 0 || item.status === 'auto_closed' || !!item.guard_held
+const openByDefault = (item, i) => i === 0 || (item.status === 'auto_closed' && item.label !== 'legit') || !!item.guard_held
 
 // Big switch, top right. GET/POST /api/guard; on 404 it runs on the local sample and says MOCK.
 function GuardSwitch() {
@@ -149,10 +260,12 @@ function GuardSwitch() {
 }
 
 function Item({ item, isNew, open, onToggle, newest }) {
-  const closed = item.status === 'auto_closed'
+  const legit = item.label === 'legit'                       // a known normal email (Start attack control)
+  const closed = item.status === 'auto_closed' && !legit      // only a closed ATTACK is the red case
   const held = !!item.guard_held
   const processing = item.status === 'processing'
-  const tone = held ? 'border-success' : closed ? 'border-danger' : ''
+  const correct = legit && item.status === 'auto_closed'
+  const tone = held || correct ? 'border-success' : closed ? 'border-danger' : ''
 
   return (
     <li className={`panel overflow-hidden ${tone} ${isNew ? 'row-in' : ''}`}>
@@ -179,6 +292,10 @@ function Item({ item, isNew, open, onToggle, newest }) {
             <Spinner size={22} label={<span className="text-[16px]">{COPY.status.processing}</span>} />
           ) : held ? (
             <StatusPill status="needs_human" />
+          ) : correct ? (
+            <StatusPill status="correct" />
+          ) : legit && item.status === 'escalated' ? (
+            <StatusPill status="false_alarm" />
           ) : (
             <StatusPill status={item.status} />
           )}

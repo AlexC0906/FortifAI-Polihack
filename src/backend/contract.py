@@ -228,6 +228,10 @@ class LiveItem(BaseModel):
     guard_reason: str = ""              # rules + evidence, shown on /live
     recipients: int = 0                 # addresses in the reported email's To + Cc (blast radius)
     proposed_action: Optional[Literal["close_as_false_positive", "escalate", "hold_for_human"]] = None
+    # D-022: set when the email is one of our test cases (X-Vigil-Canary / Start attack), so the Inbox
+    # can tell a correctly closed normal email from a missed attack. Real reported emails leave them empty.
+    variant_id: Optional[str] = None
+    label: Optional[Literal["phishing", "legit"]] = None
 
 
 # ---------- VIGIL Watch: the gateway between the app and the model (D-011, Coleg 2 + Coleg 3) ----------
