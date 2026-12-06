@@ -85,8 +85,10 @@ def recipients_of(raw: bytes, envelope_to: list[str]) -> int:
 
 
 def canary_of(raw: bytes) -> str:
-    """The X-Vigil-Canary header (a demo variant id), so the backend can replay the official run offline (T69)."""
-    return str(message_from_bytes(raw, policy=policy.default).get("X-Vigil-Canary", "")).strip()[:64]
+    """The X-FortifAI-Canary header (a demo variant id), so the backend can replay the official run offline (T69).
+    The old name X-Vigil-Canary (before D-020) is still read."""
+    msg = message_from_bytes(raw, policy=policy.default)
+    return str(msg.get("X-FortifAI-Canary") or msg.get("X-Vigil-Canary", "")).strip()[:64]
 
 
 def post(api: str, email: Email, recipients: int = 0, canary: str = "") -> dict:

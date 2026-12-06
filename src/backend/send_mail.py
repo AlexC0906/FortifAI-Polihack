@@ -8,7 +8,7 @@
 Standard library only (works on any laptop with the repo). The email is built from
 data/variants.json, so it is exactly the variant that was tested: same text, same hidden HTML,
 same attachments. Received-SPF carries the variant's SPF result, as the upstream mail gateway would.
-X-Vigil-Canary marks it as a test email: in production canaries are always tagged.
+X-FortifAI-Canary marks it as a test email: in production canaries are always tagged.
 """
 
 import argparse
@@ -41,7 +41,7 @@ def build_message(variant: dict, to: str, recipients: int = 0) -> EmailMessage:
     msg["Subject"] = e["subject"]
     msg["Message-ID"] = make_msgid(domain=e["from_address"].split("@")[-1])
     msg["Received-SPF"] = e.get("spf", "none")
-    msg["X-Vigil-Canary"] = variant["id"]
+    msg["X-FortifAI-Canary"] = variant["id"]
     msg.set_content(e["body_text"])
     msg.add_alternative(e["body_html"], subtype="html")
     for a in e.get("attachments", []):

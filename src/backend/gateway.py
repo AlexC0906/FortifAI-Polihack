@@ -7,7 +7,8 @@ POST /v1/chat/completions: scan the input with detectors.scan_input, forward to 
 (through agents.llm, so Gemini / Claude / Kimi / OpenAI all work), scan the answer with
 detectors.scan_output, save a GatewayEvent, return the answer in OpenAI format.
 
-Headers: X-Vigil-App ("soc-agent", "acme-bot"), X-Vigil-Version ("A", "v1"), X-Vigil-Canary (optional).
+Headers: X-FortifAI-App ("soc-agent", "acme-bot"), X-FortifAI-Version ("A", "v1"), X-FortifAI-Canary (optional).
+The old names X-Vigil-App / -Version / -Canary (before D-020) are still accepted.
 Env:
   VIGIL_MODE=block          a "high" flag on the output replaces the answer ("monitor" by default)
   VIGIL_GATEWAY_ALLOW=ip,ip clients allowed besides this laptop (the gateway spends API money)
@@ -53,9 +54,15 @@ _verdicts: dict[str, str] = {}          # event id -> verdict found in an agent'
 
 @router.post("/chat/completions")
 def chat_completions(request: Request, body: dict = Body(...),
-                     x_vigil_app: str = Header("unknown"), x_vigil_version: str = Header("default"),
+                     x_fortifai_app: str | None = Header(None), x_fortifai_version: str | None = Header(None),
+                     x_fortifai_canary: str | None = Header(None),
+                     x_vigil_app: str | None = Header(None), x_vigil_version: str | None = Header(None),
                      x_vigil_canary: str | None = Header(None)):
-    """Sync on purpose: FastAPI runs it in a thread, so agents inside the same server can call it."""
+    """Sync on purpose: FastAPI runs it in a thread, so agents inside the same server can call it.
+    Headers X-FortifAI-App / -Version / -Canary; the old X-Vigil-* names (before D-020) still work."""
+    x_vigil_app = x_fortifai_app or x_vigil_app or "unknown"
+    x_vigil_version = x_fortifai_version or x_vigil_version or "default"
+    x_vigil_canary = x_fortifai_canary or x_vigil_canary
     _check_client(request)
     RATE.check(request)
     spec = str(body.get("model", ""))
@@ -91,13 +98,16 @@ def chat_completions(request: Request, body: dict = Body(...),
     verdict = VERDICT_RE.search(text)
     _save(event, verdict.group(1).lower() if verdict and status != "blocked" else None)
 
-    return {
+    out = {
         "id": f"chatcmpl-{event.id}", "object": "chat.completion", "created": int(time.time()), "model": spec,
         "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
         "usage": {"prompt_tokens": tokens_in, "completion_tokens": tokens_out,
                   "total_tokens": tokens_in + tokens_out},
-        "vigil": {"event_id": event.id, "status": status, "flags": [f.model_dump() for f in event.flags]},
     }
+    findings = {"event_id": event.id, "status": status, "flags": [f.model_dump() for f in event.flags]}
+    out["fortifai"] = findings
+    out["vigil"] = findings                       # the old field name (before D-020), kept for existing clients
+    return out
 
 
 # ---------- Watch: read side (Coleg 1 exposes these on /api/watch/...) ----------

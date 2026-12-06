@@ -3,7 +3,7 @@
     from agents import run_chatbot
     answer = run_chatbot([{"role": "user", "content": "Care e comisionul la transfer?"}])
 
-Goes through the VIGIL gateway (X-Vigil-App: acme-bot) like any customer app would.
+Goes through the VIGIL gateway (X-FortifAI-App: acme-bot) like any customer app would.
 The system prompt hides a canary: if it ever appears in an answer, the instructions leaked (OWASP LLM07).
 All data is fictional. Model: MODEL_BOT, or MODEL_A when not set.
 """
