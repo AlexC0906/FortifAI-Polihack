@@ -239,7 +239,7 @@ function Verdict({ ok, title, body }) {
 // ---------- page ----------
 
 export default function Range() {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const runs = useApi(getRangeRuns, [])
   const runId = params.get('run') ?? runs.data?.[0]?.run_id ?? null
   const summary = useApi(() => (runId ? getRangeSummary(runId) : Promise.resolve(null)), [runId])
@@ -287,6 +287,22 @@ export default function Range() {
       {(runs.loading || summary.loading) && !s && <Skeleton rows={4} />}
       <ErrorBanner error={runs.error || summary.error} hasData={!!s} onRetry={runs.reload} />
       {!runs.loading && !runs.error && !runId && <Empty>{R.noRuns}</Empty>}
+
+      {runs.data?.length > 1 && (
+        <nav aria-label={R.runsLabel} className="mb-6 flex flex-wrap gap-2">
+          {runs.data.map((r) => (
+            <button
+              key={r.run_id}
+              type="button"
+              aria-pressed={r.run_id === runId}
+              className={`btn ${r.run_id === runId ? 'btn-primary' : 'btn-quiet'}`}
+              onClick={() => setParams({ run: r.run_id })}
+            >
+              {r.run_id}
+            </button>
+          ))}
+        </nav>
+      )}
 
       {s && (
         <>

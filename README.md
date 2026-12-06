@@ -59,7 +59,7 @@ Limits, said plainly: each result is one run of one model per agent, and verdict
 
 ## Run it locally
 
-Requirements: Python 3.11+, Node 20+, and a Gemini and/or Anthropic API key. With no key, `USE_FAKE_AGENT=1` runs everything offline, and the official run replays from `data/runs/cache.json` at cost 0. Without a key a live email still gets an answer: the agent's recorded answer is replayed and labelled as such.
+Requirements: Python 3.11+, Node 20.19+ or 22.12+ (Vite 8 refuses older Node), and a Gemini and/or Anthropic API key. With no key, `USE_FAKE_AGENT=1` runs everything offline, and the official run replays from `data/runs/cache.json` at cost 0. Without a key a live email still gets an answer: the agent's recorded answer is replayed and labelled as such.
 
 ```bash
 # backend (port 8000: keep it, the frontend always calls the backend on :8000)
