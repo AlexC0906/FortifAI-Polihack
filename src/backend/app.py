@@ -484,6 +484,8 @@ def get_pack_run(run_id: str):
 # ---------- VIGIL Range results (read-only, T70) ----------
 
 RANGE_DIR = store.DATA_DIR / "range"
+# The console opens runs[0]; the demo run (A vs A+G on the same model) goes first, whatever ran later.
+RANGE_DEFAULT = os.getenv("VIGIL_RANGE_DEFAULT", "range-a").strip()
 _RANGE_ID = re.compile(r"[A-Za-z0-9_.-]{1,80}")
 EPISODES_MAX = 2000
 
@@ -500,15 +502,17 @@ def _range_dir(run_id: str) -> Path:
 
 @app.get("/api/range/runs")
 def range_runs():
-    """[{run_id, model, created, configs}], newest first."""
+    """[{run_id, model, created, configs, default}], VIGIL_RANGE_DEFAULT first, then newest first."""
     out = []
     for path in RANGE_DIR.glob("*/summary.json") if RANGE_DIR.exists() else []:
         if not _RANGE_ID.fullmatch(path.parent.name):
             continue
         summary = store.read_json(path, default={}) or {}
         out.append({"run_id": path.parent.name, "model": summary.get("model", ""),
-                    "created": summary.get("created", ""), "configs": list(summary.get("configs", {}))})
-    return sorted(out, key=lambda r: r["created"], reverse=True)
+                    "created": summary.get("created", ""), "configs": list(summary.get("configs", {})),
+                    "default": path.parent.name == RANGE_DEFAULT})
+    out.sort(key=lambda r: r["created"], reverse=True)
+    return sorted(out, key=lambda r: not r["default"])
 
 
 @app.get("/api/range/{run_id}")
