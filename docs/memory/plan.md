@@ -74,6 +74,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T80 | Disqualifiers: jury can open the code on GitHub (repo private now → public or organisers added), licence (T66), ask organisers about pre-written / AI-assisted code | Alex | 04:00 | todo | link opens without our login; answer from organisers noted in decisions.md |
 | T81 | Market numbers for the slide: bottom-up TAM/SAM/SOM (NIS2 entities RO/EU, SOC or MSSP share, MSSP count × our price) + competitor prices + 2025–2026 funding table (B1–B3 in the Doc) | Coleg 2 | 04:00 | done | business.md table with formula; V136+ rows in evidence.md |
 | T82 | Fresh-clone install test: clone into an empty folder and follow ONLY the README (venv, requirements, .env.example, npm ci, uvicorn, smtp_inbox, npm run dev); fix every missing or broken step in the README | Coleg 2 | 04:30 | todo | README-only PR; a fresh clone reaches /live and /play with no extra help |
+| T83 | Number audit before rehearsal: every number in story.md, the deck, the demo script and qa-agents.md checked against its V# in evidence.md AND against what the screen shows live (/api/runs/latest = run 4575, /api/range/range-a, range-adaptive); list each mismatch with file:line | Coleg 2 | 05:00 | todo | a table in docs/pitch/story.md "Number audit" with 0 open mismatches; fixes as PRs |
 
 ## Ideas (anyone can add; reviewed at every sync → becomes a task or gets deleted)
 
