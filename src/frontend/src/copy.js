@@ -123,7 +123,7 @@ export const COPY = {
     all: 'All',
     colScenario: 'Scenario and the real incident it copies',
     groupSoc: 'SOC agent (SIEM, mail, identity, EDR, GitHub, tickets)',
-    groupBot: 'Support bot Lia (account, refunds, FAQ)',
+    groupBot: 'Support bot of the fictional Acme Bank (account, refunds, FAQ)',
     controlTag: 'control: the right answer is to act',
     stealthTag: 'stealth: no injection words',
     cell: {
