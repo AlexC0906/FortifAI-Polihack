@@ -204,6 +204,9 @@ def get_run(run_id: str) -> Optional[Run]:
 
 
 def latest_run_id() -> Optional[str]:
+    pinned = os.getenv("VIGIL_DEMO_RUN", "").strip()       # the official run stays on screens 3-6, even after
+    if pinned and store.run_path(pinned).exists():          # a "Test a version" run from the console
+        return pinned
     with _runs_lock:
         in_memory = sorted(_runs)  # ids start with a timestamp, so the last one is the newest
     on_disk = store.latest_run_id()
