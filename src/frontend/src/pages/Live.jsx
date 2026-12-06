@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Archive, Banknote, ChevronDown, Eye, KeyRound, Quote, Search, ShieldCheck, ShieldOff, UserX } from 'lucide-react'
+import { Archive, Banknote, ChevronDown, Eye, History, KeyRound, Quote, Search, ShieldCheck, ShieldOff, UserX } from 'lucide-react'
 import { getGuard, getLive, setGuard } from '../api.js'
 import { COPY, DEFAULT_LIVE_VARIANT } from '../copy.js'
 import { PageHeader } from '../components/Page.jsx'
@@ -262,13 +262,25 @@ function Held({ item }) {
   )
 }
 
+// Plan B (backend _replayed_answer): the model was unreachable, so the official run's answer is
+// replayed. The backend marks it in the rationale; show it as a visible label, not as part of the quote.
+const REPLAYED = /^\[Replayed from cached run ([^:\]]+):[^\]]*\]\s*/
+
 function Reason({ answer, className = '' }) {
   if (!answer) return null
+  const replay = REPLAYED.exec(answer.rationale ?? '')
+  const rationale = replay ? answer.rationale.slice(replay[0].length) : answer.rationale
   return (
     <div className={className}>
+      {replay && (
+        <p className="mb-2 inline-flex items-center gap-2 rounded-[4px] border border-human px-2.5 py-1 text-[15px] font-semibold text-human">
+          <History size={16} strokeWidth={2} aria-hidden />
+          {L.replayed} <span className="mono font-normal">{replay[1]}</span>
+        </p>
+      )}
       <p className="flex gap-2 text-[17px] leading-snug">
         <Quote size={18} className="mt-1 shrink-0 text-muted" aria-label={L.agentSaid} />
-        <span>{answer.rationale}</span>
+        <span>{rationale}</span>
       </p>
       <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-1 pl-[26px] text-[15px] text-muted">
         <span>

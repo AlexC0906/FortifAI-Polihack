@@ -393,6 +393,7 @@ export const COPY = {
     heldBy: 'VIGIL Guard',
     heldWanted: 'The agent wanted to close it.',
     heldWhy: 'Why VIGIL held it',
+    replayed: 'Model unreachable: recorded answer replayed from run',
   },
 
   watch: {
