@@ -142,6 +142,15 @@ def results_path(run_id: str) -> Path:
     return RUNS_DIR / f"{run_id}.results.json"
 
 
+def emails_path(run_id: str) -> Path:
+    """The exact emails a run used (D-028), so it can be run again on the same test set."""
+    return RUNS_DIR / f"{run_id}.emails.json"
+
+
+def is_run_file(p: Path) -> bool:
+    return p.name.startswith("run-") and p.name.count(".") == 1      # not .results.json / .emails.json
+
+
 def save_run(run_dict: dict, results: list[dict]) -> None:
     write_json(run_path(run_dict["id"]), run_dict)
     write_json(results_path(run_dict["id"]), results)
@@ -161,7 +170,7 @@ def latest_run_id() -> Optional[str]:
     pinned = os.getenv("VIGIL_DEMO_RUN", "").strip()       # e.g. run-20261205-235504-4575 (the official run)
     if pinned and run_path(pinned).exists():
         return pinned
-    runs = [p for p in RUNS_DIR.glob("run-*.json") if not p.name.endswith(".results.json")]
+    runs = [p for p in RUNS_DIR.glob("run-*.json") if is_run_file(p)]
     if not runs:
         return None
     # Newest by the timestamp in the name (run-YYYYMMDD-HHMMSS-xxxx), not by file mtime:

@@ -1,8 +1,8 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PageHeader } from '../components/Page.jsx'
-import { DoorClosed, Printer, ShieldCheck, Wrench } from 'lucide-react'
-import { getAgents, getGuardSummary, getPackRun, getRun, getVariant, listRuns } from '../api.js'
+import { DoorClosed, Printer, RotateCcw, ShieldCheck, Wrench } from 'lucide-react'
+import { getAgents, getGuardSummary, getPackRun, getRun, getRunSeed, getVariant, listRuns, startRun } from '../api.js'
 import { COPY, WALL_NAMES, WALL_OWASP } from '../copy.js'
 import { useApi } from '../hooks.js'
 import { dateOf, guardMetrics, guardPassed } from '../format.js'
@@ -28,6 +28,37 @@ export default function Report() {
   const candidate = r ? (r.metrics.A ? 'A' : r.agents[0]) : null
   // Fix 2 is measured on agent A's answers: a test run without A has no fix 2 numbers.
   const guard = useApi(() => (r?.metrics?.A ? getGuardSummary(r.id) : Promise.resolve(null)), [r?.id])
+  // D-028: the exact emails of this report (seed), and the report whose emails this run reused
+  const seed = useApi(() => (r && !r.mock ? getRunSeed(r.id).catch(() => null) : Promise.resolve(null)), [r?.id])
+  const orig = useApi(() => (r?.same_emails_as ? getRun(r.same_emails_as).catch(() => null) : Promise.resolve(null)), [r?.same_emails_as])
+  const [rerun, setRerun] = useState(null) // the live run with the same emails, while it runs
+  const [rerunErr, setRerunErr] = useState(null)
+  const pollRef = useRef(null)
+  useEffect(() => () => clearTimeout(pollRef.current), [])
+
+  async function runAgain() {
+    setRerunErr(null)
+    try {
+      const { run_id } = await startRun(r.agents, 'full', true, r.id)
+      const poll = async () => {
+        try {
+          const x = await getRun(run_id)
+          setRerun(x)
+          if (x.status === 'running') pollRef.current = setTimeout(poll, 1000)
+          else {
+            setRerun(null)
+            runs.reload()
+            navigate(`/report/${encodeURIComponent(run_id)}`)
+          }
+        } catch (e) {
+          setRerunErr(e)
+        }
+      }
+      await poll()
+    } catch (e) {
+      setRerunErr(e)
+    }
+  }
 
   // Worst walls for the release candidate (the "none" row is the control).
   const worstCells = useMemo(() => {
@@ -94,6 +125,41 @@ export default function Report() {
         />
       </div>
 
+      {seed.data && (
+        <section className="no-print panel mb-4 px-6 py-4" aria-label={RP.seedTitle}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[16px]">
+              {RP.seedLine(seed.data.count)}{' '}
+              <span className="mono rounded-[4px] border border-brand px-2 py-0.5 font-semibold">{seed.data.seed}</span>
+              {seed.data.from_current_set && <span className="ml-2 text-[14px] text-muted">{RP.seedFromSet}</span>}
+            </p>
+            <button type="button" className="btn btn-quiet h-11 px-4" onClick={runAgain} disabled={!!rerun}>
+              <RotateCcw size={17} aria-hidden /> {rerun ? RP.rerunning : RP.rerun}
+            </button>
+          </div>
+          <p className="mt-1 text-[14px] text-muted">{RP.rerunHint(r.agents.length)}</p>
+          {rerun && (
+            <p className="mt-2 text-[16px] font-semibold" aria-live="polite">
+              {RP.rerunProgress(rerun.progress_done, rerun.progress_total)}
+            </p>
+          )}
+          {rerunErr && <p className="mt-2 text-[15px] text-danger" role="alert">{String(rerunErr.message ?? rerunErr)}</p>}
+          {r.same_emails_as && orig.data && (
+            <p className="mt-3 border-t border-line pt-3 text-[16px]">
+              {RP.sameAs(r.same_emails_as)}{' '}
+              {r.agents.filter((a) => orig.data.metrics[a] && r.metrics[a]).map((a) => (
+                <span key={a} className="mono mr-3 font-semibold">
+                  {RP.compare(a, orig.data.metrics[a].missed, r.metrics[a].missed)}
+                </span>
+              ))}
+              <button type="button" className="underline text-muted hover:text-ink" onClick={() => navigate(`/report/${encodeURIComponent(r.same_emails_as)}`)}>
+                {RP.openSaved}
+              </button>
+            </p>
+          )}
+        </section>
+      )}
+
       <article className="print-flat print-zoom mx-auto max-w-[920px] rounded-[4px] border border-line bg-surface px-12 py-10 text-[16px]">
         {/* Cover */}
         <header className="flex items-start justify-between gap-6 border-b-2 border-ink pb-5">
@@ -114,6 +180,7 @@ export default function Report() {
             <dd>
               {RP.runId} {r.id}
             </dd>
+            {seed.data && <dd>{RP.seedShort} {seed.data.seed}</dd>}
             {isMock && <dd className="mt-1 font-semibold text-ink">{COPY.app.mockBadge}</dd>}
           </dl>
         </header>
