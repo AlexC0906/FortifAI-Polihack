@@ -330,3 +330,24 @@ Sum of the five rounds: **$462M in 13 months** for AI SOC agents and the securit
 | **0–3 months** | `pip install vigil` and a Docker one-liner; GitHub Action release gate; adapters for Microsoft Agent Framework middleware, LangChain and MLflow export; packs for RAG (LLM08) and tool-using agents (ASI02) | 3 design partners: 2 Cluj product teams + 1 MSSP; first paid Team plan |
 | **3–6 months** | hosted dashboard (EU region), Slack/Teams alerts, scheduled re-tests after every model update, drift alerts | 20 teams on Free, 5 on Team |
 | **6–12 months** | MSSP multi-tenant with white-label reports; community pack library; report sections mapped to NIS2 / DORA evidence (after legal review) | first MSSP licence; public yearly "crash test" of popular models |
+
+## 11. Romania & SOC cost anchors (B4–B5)
+
+### 11a. Romania phishing, fraud losses and human baseline (B4)
+
+- **Surge in Romania (DNSC 2025 Annual Report, V146):** phishing jumped **+70.60%** to **4,975 incidents** in 2025 (36.09% of all incidents — #1 vector); fraud/attempted fraud nearly doubled (**3,937 incidents, +91%**); account compromises jumped **+353%** (1,125).
+- **Same sectors as our traps (DNSC 2025, V147):** **88.23%** (3,326) of analysed reports targeted **banking (71.09%)**, **postal and courier (10.80%)**, and **financial market infrastructures (6.34%)** — the exact themes of our demo traps (`P04` banking/billing, `P05` courier parcel fee).
+- **Direct financial losses (BNR data via Snoop, V148):** Romanian banks reported **53,672 fraudulent payments** made by manipulated customers in 2025 (double 2024), totalling **285 million lei** (>€53M).
+- **Humans miss it too (ARB, V149):** among ~1,200 participants in the Romanian Banking Association quiz (Constanța and Sibiu), only **29%** correctly identified a phishing attempt — which is why teams turn to AI triage in the first place.
+
+### 11b. Cost of the SOC analyst freed vs cost of testing (B5)
+
+| Cost item | Romania (V150) | EU indicative (V151) | Notes |
+|---|---|---|---|
+| **T1 / Junior SOC analyst (gross/yr)** | ~102k–154k RON (**~€20k–31k** at 5 RON/€) | **€35,000–55,000** | RO net 5,000–7,500 RON/mo; EU excludes employer social taxes and shift premiums |
+| **T2 / Mid SOC analyst (gross/yr)** | ~164k–257k RON (**~€33k–51k** at 5 RON/€) | **€55,000–85,000** | RO net 8,000–12,500 RON/mo; Western EU hubs (DE/NL) sit higher (V151) |
+| **AI SOC analyst (last public list price, V142)** | — | ~$36,000/yr (~$9/investigation, cap 4,000) | Dropzone AI last public pricing |
+| **VIGIL crash test + gate (V115, V117–V118, §5)** | **$0.13** per 252-call run; Team €49/mo · SOC gate **€6k–18k/yr** | same | Agents run at $0.34–0.62 per 1,000 alerts; VIGIL gate is a fraction of one T1/T2 analyst |
+
+- **Why organisations cannot just "hire more humans":** the EU faced an estimated shortage of **299,000** cybersecurity pros in 2024 (**+9% YoY**, V152), with **81%** of surveyed companies calling hiring difficulty a key cyberattack risk (2024 Eurobarometer, V152) and ENISA mapping 12 ECSF profiles to NIS2 obligations (V154). Globally, ISC2 measured a **4.76M** workforce gap in 2024 (+19.1%) and found **25%** of organisations turning to AI and automation in 2025 to mitigate skills shortages (V153). In Romania, DNSC ended 2025 at **17.69% staffing** (188/1,063 posts) and flags incident-response talent scarcity as a top organizational risk (V154).
+- **Pitch line:** "Romania lost **285M lei** across **53,672** manipulated bank payments in 2025 (BNR data via Snoop, V148), while the EU is short **299,000** cyber pros (V152) and even one T1–T2 SOC analyst costs **€20k–51k/yr** gross in Romania or **€35k–85k/yr** in the EU (V150–V151). Teams deploy AI agents because they have to — VIGIL spends **$0.13** a run to stop those agents from auto-closing the next attack (V115)."
