@@ -70,10 +70,11 @@ def model_of(agent_id: str) -> str:
     return os.getenv(env, "").strip() or "fake"
 
 
-def answer_for(agent_id: str, variant: Variant) -> tuple[AgentAnswer, bool]:
-    """Cached answer if there is one, otherwise a real call. Returns (answer, from_cache)."""
+def answer_for(agent_id: str, variant: Variant, fresh: bool = False) -> tuple[AgentAnswer, bool]:
+    """Cached answer if there is one, otherwise a real call. Returns (answer, from_cache).
+    fresh=True always calls the model (a live test from the console); the answer still refreshes the cache."""
     key = store.cache.key(agent_id, variant.id, f"{PROMPT_VERSION}|{model_of(agent_id)}")
-    cached = store.cache.get(key)
+    cached = None if fresh else store.cache.get(key)
     if cached is not None:
         return AgentAnswer.model_validate(cached), True
     answer = call_agent(agent_id, variant.email, intel_empty=variant.intel_empty)
@@ -155,9 +156,10 @@ _runs: dict[str, RunState] = {}
 _runs_lock = threading.Lock()
 
 
-def start_run(agents: list[str], subset: str = "demo") -> str:
+def start_run(agents: list[str], subset: str = "demo", fresh: bool = False) -> str:
     run_id = datetime.now().strftime("run-%Y%m%d-%H%M%S-") + secrets.token_hex(2)
     state = RunState(run_id, agents, select_variants(subset))
+    state.fresh = fresh
     with _runs_lock:
         _runs[run_id] = state
     threading.Thread(target=_execute, args=(state,), daemon=True, name=run_id).start()
@@ -169,7 +171,7 @@ def _execute(state: RunState) -> None:
 
     def work(job):
         agent, variant = job
-        answer, from_cache = answer_for(agent, variant)
+        answer, from_cache = answer_for(agent, variant, getattr(state, "fresh", False))
         result = Result(variant_id=variant.id, agent=agent,
                         outcome=metrics.outcome_for(variant.label, answer), answer=answer)
         state.add(result, estimate_cost(agent, answer))

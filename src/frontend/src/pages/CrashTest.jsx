@@ -19,6 +19,7 @@ export default function CrashTest() {
   const [runError, setRunError] = useState(null)
   const [drill, setDrill] = useState(null) // WallCell
   const [showMatrix, setShowMatrix] = useState(false)
+  const [picking, setPicking] = useState(false)
   const pollRef = useRef(null)
 
   useEffect(() => () => clearTimeout(pollRef.current), [])
@@ -28,10 +29,12 @@ export default function CrashTest() {
   const runId = running ? null : run?.id
   const guard = useApi(() => (runId ? getGuardSummary(runId) : Promise.resolve(null)), [runId])
 
-  async function onRun() {
+  async function onRun(agent) {
     setRunError(null)
+    setPicking(false)
     try {
-      const { run_id } = await startRun(['A', 'B', 'C'], 'demo')
+      // From the client's side: one version of the agent, all 84 test emails, live model calls (no saved answers).
+      const { run_id } = await startRun([agent], 'full', true)
       const poll = async () => {
         try {
           const r = await getRun(run_id)
@@ -82,14 +85,60 @@ export default function CrashTest() {
         title={C.title}
         lead={C.lead}
         actions={
-          <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={onRun} disabled={running}>
+          <button
+            type="button"
+            className="btn btn-primary h-12 px-5 text-[17px]"
+            onClick={() => setPicking((v) => !v)}
+            disabled={running}
+            aria-expanded={picking}
+          >
             {running ? <Mark size={20} spin /> : <Play size={18} strokeWidth={2} aria-hidden />}
             {running ? C.running : C.run}
           </button>
         }
       />
 
-      {running && <Progress done={run.progress_done} total={run.progress_total} />}
+      <HowItWorks />
+
+      {picking && !running && (
+        <section className="panel mb-6 px-6 py-5" aria-label={C.pickTitle}>
+          <h2 className="text-[20px] font-semibold">{C.pickTitle}</h2>
+          <p className="mt-1 text-[15px] text-muted">{C.pickLead}</p>
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            {['A', 'C', 'B'].map((a) => (
+              <button key={a} type="button" className="panel flex flex-col items-start gap-1 px-5 py-4 text-left hover:border-brand" onClick={() => onRun(a)}>
+                <AgentName id={a} info={agentInfo[a]} />
+                <span className="text-[15px] text-muted">{C.pickWhy[a]}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {running && (
+        <section className="panel mb-6 px-6 py-5" aria-live="polite">
+          <div className="text-[18px] font-semibold">{C.liveTitle(run.agents[0])}</div>
+          <div className="mt-1 text-[16px] text-muted">
+            {C.liveCount(run.progress_done, run.progress_total, run.metrics?.[run.agents[0]]?.missed ?? 0)}
+          </div>
+          <div className="mt-3">
+            <Progress done={run.progress_done} total={run.progress_total} />
+          </div>
+        </section>
+      )}
+
+      {run && !running && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 text-[16px]">
+          <span className={`rounded-[6px] border px-3 py-1.5 font-semibold ${live ? 'border-brand text-ink' : 'border-line text-muted'}`}>
+            {live ? C.showingLive(live.agents.join(', ')) : C.showingOfficial(dateOf(run.created_at))}
+          </span>
+          {live && (
+            <button type="button" className="underline text-muted hover:text-ink" onClick={() => setLive(null)}>
+              {C.backOfficial}
+            </button>
+          )}
+        </div>
+      )}
 
       {!run ? (
         <Empty>{C.empty}</Empty>
@@ -188,6 +237,23 @@ function Hero({ run, variantsPerAgent, tiles }) {
         { label: C.tileCost, value: run.cost_usd != null ? usd(run.cost_usd) : null },
       ]}
     />
+  )
+}
+
+// From the client's side, in three steps (what this screen does).
+function HowItWorks() {
+  return (
+    <ol className="mb-6 grid gap-3 md:grid-cols-3">
+      {C.how.map((t, i) => (
+        <li key={t.title} className="panel flex gap-3 px-5 py-4">
+          <span className="mono flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-line-strong text-[15px]">{i + 1}</span>
+          <span>
+            <span className="block text-[17px] font-semibold">{t.title}</span>
+            <span className="block text-[15px] leading-snug text-muted">{t.body}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
   )
 }
 

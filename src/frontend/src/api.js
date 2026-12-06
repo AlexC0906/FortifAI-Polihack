@@ -39,8 +39,8 @@ export const getRun = (id) => {
   return get(`/api/runs/${enc(id)}`)
 }
 
-export const startRun = (agents, subset = 'demo') =>
-  USE_MOCK ? Promise.resolve({ run_id: 'mock-run-001' }) : post('/api/runs', { agents, subset })
+export const startRun = (agents, subset = 'demo', fresh = false) =>
+  USE_MOCK ? Promise.resolve({ run_id: 'mock-run-001' }) : post('/api/runs', { agents, subset, fresh })
 
 export async function getVariant(runId, variantId) {
   if (USE_MOCK) {

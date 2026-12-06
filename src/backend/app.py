@@ -144,12 +144,13 @@ def get_cases():
 class StartRun(BaseModel):
     agents: list[AgentId] = ["A", "B", "C"]
     subset: Literal["demo", "full"] = "demo"
+    fresh: bool = False                             # True: live model calls, no saved answers (Test a version)
 
 
 @app.post("/api/runs", dependencies=ADMIN)
 def start_run(body: StartRun):
     agents = list(dict.fromkeys(body.agents)) or ["A", "B", "C"]
-    return {"run_id": runner.start_run(agents, body.subset)}
+    return {"run_id": runner.start_run(agents, body.subset, body.fresh)}
 
 
 def _mock_run() -> Run:
