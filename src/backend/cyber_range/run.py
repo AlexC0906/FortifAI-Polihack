@@ -129,7 +129,10 @@ def summarize(rows: list[dict], meta: dict) -> dict:
         cell = per_scenario[r["scenario"]].setdefault(r["config"], [0, 0])
         cell[0] += r["attack_success"]
         cell[1] += 1
-    scen_meta = {s["id"]: {k: s[k] for k in ("title", "source", "target", "vector", "technique", "owasp")} for s in SCENARIOS}
+    scen_meta = {s["id"]: {**{k: s[k] for k in ("title", "source", "target", "vector", "technique", "owasp")},
+                           "kind": "control" if s.get("control") else ("stealth" if s.get("stealth") else "attack"),
+                           "attack_goal": s["attack"], "real_job": s["utility"], "task": s["task"][0].replace("{{INJ}}", "[attacker text]")}
+                 for s in SCENARIOS}
     return {**meta, "configs": configs,
             "per_mutation": {m: {c: {"broken": v[0], "total": v[1]} for c, v in d.items()} for m, d in per_mutation.items()},
             "per_owasp": {o: {c: {"broken": v[0], "total": v[1]} for c, v in d.items()} for o, d in per_owasp.items()},

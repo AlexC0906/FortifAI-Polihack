@@ -21,7 +21,7 @@ S1 (16:30 → 02:30): demo works end to end; full run cached as plan B. Now: the
 - Coleg 3 → backend owner (T57). T61 Guard live in main (ba14bda): `vigil_guard.guard_check` holds a benign answer when the input has an LLM01 flag or the sender domain is unknown / not trusted; `/api/guard` switch (POST admin only); fails safe. Live P05 + 37 fictional Cc: OFF = AUTO_CLOSED 3/3, ON = held 3/3 in 2.1 s (T64 done). On 4575 A + Guard 0/60, 0/24, 19/84 (V120); worst case 58/60 held, 0/24 legit. Stage list `docs/tasks/coleg-3-data-hacker.md` §3 (7 steps); `reset_demo.py` (Coleg 2) → READY. Left: T30 from a second laptop.
 - Coleg 2 → T56, T62 (cost, V117 + prices V118), T63 (`/api/runs/{id}/guard`: 0/60, 0/24, 19/84) done; Q&A in `docs/pitch/qa-agents.md`; T60 adv-100: **Haiku BLOCK (1 closed alone, 2 invalid), flash-lite BLOCK (4 closed alone)**, V119; next: hacker laptop READY on the hotspot (T30), backup video with Coleg 4; T54 rest + T59 after the event
 - Coleg 4 → script on the 6 moments, slide 7 on V115, mentors slide, team slide for four (T58), learn `docs/pitch/qa-agents.md`, rehearsals (T35)
-- Alex → tech lead + `contract.py` (D-017); /live Guard toggle + reason + 37 recipients; gate "A + Guard" from T63; phone check of T47 inside T34
+- Alex → tech lead + `contract.py` (D-017); T71 Range screen built by Claude (`/test/range`, key 9, R = ForcedLeak copy on A, G = with Guard), on mock until T68 (Coleg 2) + T70 (Coleg 3); second reader on T72
 
 ## Blockers / decisions needed
 - 4 real names for team.md.
