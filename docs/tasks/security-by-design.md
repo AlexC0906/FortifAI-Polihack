@@ -25,6 +25,11 @@
 | **Data minimisation / privacy by design** | GDPR art. 25; secure-by-default (V105) | **Zero customer data** (D-008): only synthetic cases, fictional companies, `.test` domains. Anonymous `/play`, no names; `/stage` shows only room totals. Gateway logs keep a 200-character preview with IBAN/CNP/email masked | data + play: done · masking: done (`detectors.mask_sensitive`) | `data/`, `gateway.py` |
 | **Secrets management** | NIST SSDF (V106) | Keys only in `.env` (gitignored), with an `.env.example` holding no values; secret scan before pushing | done: `.env.example` without values, `python scan_secrets.py` (in `check_data.py`) | root |
 | **Supply chain (LLM03) / SSDF** | NIST SSDF; OWASP LLM03 (V89, V106) | Pinned dependencies (`requirements.txt` with versions, `package-lock.json`), `pip-audit` + `npm audit` before submission | done: `agents/requirements.txt` pinned; pip-audit and npm audit 0 vulnerabilities (2026-12-05) | `src/backend`, `src/frontend` |
+| **Connect: secrets never kept** (D-023) | NIST SSDF (V106); OWASP LLM02 | The customer's model key is passed through to its own model and never written or logged; the org key is stored as SHA-256 and compared in constant time (`hmac.compare_digest`); the crash-test key is only the *name* of an env var on the customer's own FortifAI | done | `connect.py`, `test_connect.py` |
+| **Connect: least privilege** (D-023) | Saltzer & Schroeder (V102); OWASP LLM06 (V103) | The proxy relays only `chat/completions` and `models` (no files, fine-tune, admin); the org key does not open the admin API; during crash tests the model's tool calls are **reported, never executed** | done | `connect.py` |
+| **Connect: SSRF / open relay** (D-023) | OWASP API7 SSRF | The upstream is set only by the admin, never by a request: https to a public host, or plain http only to this machine (Ollama, vLLM); private IPs refused unless listed in `FORTIFAI_UPSTREAM_ALLOW`; no redirects followed | done | `connect.check_upstream` |
+| **Connect: fail-safe per mode** (D-023) | Saltzer & Schroeder (V102) | Monitor mode: if our analysis fails, the call still goes through (our bug never stops their app). Block mode: analysis error → 503, dangerous answer (high flag, e.g. `<img onerror>`) replaced and its tool calls removed | done | `connect._forward` |
+| **Connect: data minimisation** (D-023, D-008) | GDPR art. 25 | FortifAI runs inside the customer's network; per app it keeps max 3 clean requests (for replay), deletable with Forget; the console sees a masked 80-character prompt preview and field names, never the inputs; access logs redact the org key from the URL | done | `connect.public_profile`, `_RedactKey` |
 | **Secure design → secure operation** (all 4 phases) | NCSC/CISA secure AI guidelines: design, development, deployment, operation (V104) | Design: threat model + D-008. Development: contract, tests, security review. Deployment: release gate. Operation: Watch + canary + re-run after every update | review done · threat model: below | this file |
 | **Accountability / audit trail** | CISA secure by design: transparency (V105) | Every run saved with model, prompt version, time and cost; results can be reproduced | T27/T44 | `data/runs/` |
 
@@ -37,6 +42,9 @@
 | Repudiation | "the result was fabricated" | saved runs, raw model answers shown on the replay, `mock` label on mock data |
 | Information disclosure | logs leak data or keys | zero customer data; masked previews; keys only on the backend |
 | Denial of service | a huge email blocks the gateway | linear detectors, body caps, rate limits (done / T49) |
+| Spoofing (Connect) | someone guesses the org key and sends traffic as a customer app | 32-byte random key, hash only, constant-time compare, rotate in one click; rate limit 600/min per client on `/c/` |
+| Information disclosure (Connect) | the org key leaks through a proxy or server log | key redacted in uvicorn access logs; header variant `X-FortifAI-Key` with `/c/_/` for teams that can set headers |
+| Elevation of privilege (Connect) | the proxy is used to reach internal services (SSRF) | upstream only from admin settings, https public host or this machine; no other path relayed |
 | Elevation of privilege | an injection makes the agent "do" something | the agent has no actions; read-only tool; decisions made by code |
 
 ## 3. Tonight's to-dos (small, high impact)

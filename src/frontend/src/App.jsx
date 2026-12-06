@@ -13,6 +13,7 @@ import Watch from './pages/Watch.jsx'
 import Connect from './pages/Connect.jsx'
 import Report from './pages/Report.jsx'
 import Range from './pages/Range.jsx'
+import Apps from './pages/Apps.jsx'
 
 const THEME_KEY = 'vigil-theme'
 
@@ -106,6 +107,7 @@ export default function App() {
         <Route path="/monitor" element={<Watch />} />
         <Route path="/monitor/inbox" element={<Live />} />
         <Route path="/connect" element={<Connect />} />
+        <Route path="/connect/apps" element={<Apps />} />
         <Route path="/report/:runId" element={<Report />} />
         <Route path="/gate" element={<Navigate replace to="/test/gate" />} />
         <Route path="/case/:runId/:variantId" element={<OldCase />} />

@@ -194,3 +194,19 @@ export const getRangeEpisodes = (runId, scenario, config) =>
         rows.filter((r) => (!scenario || r.scenario === scenario) && (!config || r.config === config)),
       )
     : get(`/api/range/${enc(runId)}/episodes?scenario=${enc(scenario || '')}&config=${enc(config || '')}`)
+
+// ---------- FortifAI Connect (D-023): customer apps found on the wire, crash test on their own config ----------
+
+const NEEDS_BACKEND = () => Promise.reject(new Error('Connected apps need the live backend (no recorded data).'))
+
+export const getConnectOrg = () => (USE_MOCK ? NEEDS_BACKEND() : get('/api/connect/org'))
+
+export const setConnectOrg = (settings) => (USE_MOCK ? NEEDS_BACKEND() : post('/api/connect/org', settings))
+
+export const getConnectedApps = () => (USE_MOCK ? NEEDS_BACKEND() : get('/api/connect/apps'))
+
+export const forgetConnectedApp = (app) => post(`/api/connect/apps/${enc(app)}/forget`)
+
+export const testConnectedApps = (apps = []) => post('/api/connect/test', { apps })
+
+export const getConnectRun = (id) => get(`/api/connect/runs/${enc(id)}`)
