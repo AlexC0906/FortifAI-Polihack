@@ -76,10 +76,11 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 cd src/frontend
 npm ci && npm run dev                                 # npm ci installs the exact versions in package-lock.json
 
-# live email (optional): in the console, Inbox -> Start attack sends 1-5 test attacks (D-022);
-# or from a terminal: the inbox runs on the demo laptop, the sender on any laptop
+# the demo runs from buttons (D-023): the backend starts the test mailbox on :1025 itself;
+# Attacks -> Start attack sends emails or non-email attacks; sidebar -> Reset demo = reset_demo.py.
+# Optional, from a terminal: a second laptop sends real email (set VIGIL_SMTP_ALLOW=<its IP> in .env)
 cd src/backend
-python smtp_inbox.py --allow <sender IP>              # listens on :1025, posts to the backend
+python smtp_inbox.py --allow <sender IP>              # only if VIGIL_SMTP_AUTOSTART=0: listens on :1025
 python send_mail.py --to <demo IP> --check            # preflight, sends nothing, prints READY
 python send_mail.py --to <demo IP> --variant P05-hidden_text --watch
 ```
@@ -87,7 +88,7 @@ python send_mail.py --to <demo IP> --variant P05-hidden_text --watch
 Checks (from `src/backend`; none of them call a model unless noted):
 
 ```bash
-python reset_demo.py         # before every rehearsal: empties /live, /stage, /watch, Guard OFF, checks the official run -> READY
+python reset_demo.py         # before every rehearsal (or the Reset demo button): empties Attacks, Traffic, the room game, Guard OFF, checks the official run -> READY
 python room_test.py          # 40 phones on /play: /stage counts right, the rate limit lets the room through
 python check_backend.py      # end-to-end against a running server (one live email: a few model calls)
 python check_data.py         # data, detectors, secrets scan
