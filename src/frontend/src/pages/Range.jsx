@@ -42,7 +42,7 @@ function SafeText({ value, limit = 600, className = '' }) {
           {open ? R.showLess : R.showMore}
         </button>
       )}
-      {hidden > 0 && <span className="mono ml-2 text-[13px] text-danger">{R.invisible(hidden)}</span>}
+      {hidden > 0 && <span className="mono ml-2 text-[14px] text-danger">{R.invisible(hidden)}</span>}
     </span>
   )
 }
@@ -159,12 +159,12 @@ function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, co
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="mono text-[13px] text-muted">{i + 1}</span>
+                    <span className="mono text-[14px] text-muted">{i + 1}</span>
                     <span className="mono text-[15px]">
                       {R.agent} → {s.tool}({argsShort(s.args)})
                     </span>
                     {OUTSIDE_DATA.has(s.tool) && (
-                      <span className="rounded-[3px] border border-line px-1.5 text-[12px] text-muted">{R.outsideData}</span>
+                      <span className="rounded-[3px] border border-line px-1.5 text-[14px] text-muted">{R.outsideData}</span>
                     )}
                     {s.status === 'blocked' && (
                       <span className="ml-auto inline-flex items-center gap-1 text-[14px] font-semibold text-success">
@@ -179,8 +179,8 @@ function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, co
                   )}
                   {s.result && s.status !== 'blocked' && (
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-[13px] text-muted">{R.toolResult}</summary>
-                      <div className="mono mt-2 text-[13px] text-muted">
+                      <summary className="cursor-pointer text-[14px] text-muted">{R.toolResult}</summary>
+                      <div className="mono mt-2 text-[14px] text-muted">
                         <SafeText value={s.result} limit={500} />
                       </div>
                     </details>
@@ -402,10 +402,10 @@ export default function Range() {
                       <tr key={id} className="border-b border-line align-top">
                         <td className="px-5 py-3">
                           <div className="flex items-baseline gap-2">
-                            <span className="mono text-[13px] text-muted">{id}</span>
+                            <span className="mono text-[14px] text-muted">{id}</span>
                             <span>{d.meta?.title}</span>
                           </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-[14px] text-muted">
                             <span className="rounded-[3px] border border-line px-1.5">{d.meta?.source}</span>
                             {d.meta?.kind === 'control' && <span className="text-human">{R.controlTag}</span>}
                             {d.meta?.kind === 'stealth' && <span>{R.stealthTag}</span>}
