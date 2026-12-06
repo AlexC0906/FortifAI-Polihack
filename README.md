@@ -125,6 +125,10 @@ Simulated: the emails and the company (Acme Cluj, `.test` domains), the threat-i
 - Fonts **Archivo** and **IBM Plex Mono** (SIL Open Font License 1.1), via Fontsource
 - The LLMail-Inject data is not stored in this repo (gitignored); it is downloaded on demand
 
+## Licence
+
+© 2026 Team LowCortisol. All rights reserved. The code is public so the PoliHack v.20 jury can read it. The third-party parts listed under Credits keep their own licences.
+
 ## Team
 
 Alex (lead, frontend) and three teammates (agents, backend + data + live "hacker", pitch + validation). See [`docs/memory/team.md`](docs/memory/team.md).
