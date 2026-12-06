@@ -225,7 +225,7 @@ Rules (AGENTS.md §7): pitch 5 min + 2 min Q&A; technical demo 5 min incl. Q&A; 
 | **Weighted** | | | | **7.5** | | **8.6 with the top 3 moves** |
 
 **Hidden criteria**
-- Theme "digital, AI and physical surface": digital (email, Watch) and AI (agents, Range) are strong; **physical is the weakest**: the printed QR for the phone game and the human who reports the email. Say it plainly in one sentence, with a printed QR on the table.
+- Theme "digital, AI and physical surface": digital (email, Watch) and AI (agents, Range) are strong; **physical is the weakest**: the room itself (the QR on the projector puts the jury's phones into the phone game, decided) and the human who reports the email. Say it plainly in one sentence; do not oversell it.
 - Security mentors reward measured numbers and admitted limits: keep "12% on unseen data" and "computed on the same run" on screen.
 - Easy to defend in Q&A: every number on a slide has a V#; Range numbers only after T68 (real models), never the scripted harness.
 
