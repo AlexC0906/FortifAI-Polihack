@@ -417,7 +417,7 @@ export const COPY = {
     connected: 'Connected with one line',
     connectedBefore: 'client = OpenAI(api_key=KEY)',
     connectedAfter: 'client = OpenAI(base_url="http://vigil:8000/v1", api_key=KEY)',
-    connectedNote: 'No SDK, no data leaves your network, any model.',
+    connectedNote: 'No new SDK. The gateway runs inside your network and works with any OpenAI-compatible model.',
     emptyTitle: 'Waiting for the first model call',
     emptyBody: 'Every model call from the agent passes here. Send the demo email to see one intercepted.',
     heroFlagged: (f, n) => `${f} of ${n} requests flagged by a detector`,
