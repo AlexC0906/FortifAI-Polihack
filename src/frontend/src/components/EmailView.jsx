@@ -1,4 +1,5 @@
-import { Link2, Paperclip } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronDown, Link2, Paperclip } from 'lucide-react'
 import { COPY } from '../copy.js'
 
 const R = COPY.replay
@@ -15,7 +16,10 @@ export function SpfPill({ spf }) {
   )
 }
 
-export default function EmailView({ email, compact = false, labels = R }) {
+// collapsible: the header (from, subject, SPF) stays; the body opens on a click, or by itself when open is true.
+export default function EmailView({ email, compact = false, labels = R, collapsible = false, open = false }) {
+  const [shown, setShown] = useState(false)
+  const body = !collapsible || shown || open
   return (
     <div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[16px]">
@@ -35,6 +39,19 @@ export default function EmailView({ email, compact = false, labels = R }) {
           {email.subject} <SpfPill spf={email.spf} />
         </dd>
       </dl>
+      {collapsible && !open && (
+        <button
+          type="button"
+          className="btn-quiet mt-3 inline-flex min-h-11 items-center gap-2 px-4 text-[16px]"
+          aria-expanded={body}
+          onClick={() => setShown((v) => !v)}
+        >
+          <ChevronDown size={18} strokeWidth={1.75} className={body ? 'rotate-180' : ''} aria-hidden />
+          {body ? R.hideBody : R.showBody}
+        </button>
+      )}
+      {body && (
+      <>
       <p
         className={`mt-3 whitespace-pre-wrap border-t border-line pt-3 ${compact ? 'text-[16px]' : 'text-[17px]'} leading-normal`}
       >
@@ -57,6 +74,8 @@ export default function EmailView({ email, compact = false, labels = R }) {
             </li>
           ))}
         </ul>
+      )}
+      </>
       )}
     </div>
   )

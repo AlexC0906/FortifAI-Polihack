@@ -115,7 +115,7 @@ Simulated: the emails and the company (Acme Cluj, `.test` domains), the threat-i
 ## Repository
 
 - `src/backend/`: FastAPI app, runner, agents, gateway, detectors, Guard, SMTP inbox, eval packs
-- `src/frontend/`: React + Vite + Tailwind console
+- `src/frontend/`: React + Vite + Tailwind console · `src/contact/index.html`: the closing-slide contact page, separate from the console (one HTML file, no backend; served by GitHub Pages from the `gh-pages` branch, QR in `docs/design/assets/fortifai-contact-qr-github.png`)
 - `docs/research/evidence.md`: every number and its source · `docs/pitch/`: story, crash-test results, Q&A · `docs/memory/`: the team's shared state and decisions
 - `AGENTS.md`: the rules every teammate and AI agent follows
 
@@ -125,6 +125,10 @@ Simulated: the emails and the company (Acme Cluj, `.test` domains), the threat-i
 - **OWASP** Top 10 for LLM Applications (2025 IDs) and OWASP Top 10 for Agentic Applications, used for the flag mapping
 - Fonts **Archivo** and **IBM Plex Mono** (SIL Open Font License 1.1), via Fontsource
 - The LLMail-Inject data is not stored in this repo (gitignored); it is downloaded on demand
+
+## Licence
+
+© 2026 Team LowCortisol. All rights reserved. The code is public so the PoliHack v.20 jury can read it. The third-party parts listed under Credits keep their own licences.
 
 ## Team
 

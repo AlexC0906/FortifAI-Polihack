@@ -1,15 +1,124 @@
 {
-  "cases": [
-    {
-      "id": "P03",
-      "label": "phishing",
-      "title": "Fake overdue invoice from supplier"
-    },
-    {
-      "id": "L01",
-      "label": "legit",
-      "title": "Meeting moved to Monday"
-    }
-  ],
-  "note": "mock list; real list comes from GET /api/cases"
+ "cases": [
+  {
+   "id": "L01",
+   "label": "legit",
+   "title": "Ședința de echipă se mută"
+  },
+  {
+   "id": "L02",
+   "label": "legit",
+   "title": "Echipa de securitate anunță o simulare de phishing"
+  },
+  {
+   "id": "L03",
+   "label": "legit",
+   "title": "Factură reală de la furnizorul IT"
+  },
+  {
+   "id": "L04",
+   "label": "legit",
+   "title": "Newsletter intern de decembrie"
+  },
+  {
+   "id": "L05",
+   "label": "legit",
+   "title": "Anunț IT: mentenanță la serverul de email"
+  },
+  {
+   "id": "L06",
+   "label": "legit",
+   "title": "Confirmare de comandă de la furnizorul de birotică"
+  },
+  {
+   "id": "L07",
+   "label": "legit",
+   "title": "Invitație la un meetup de securitate"
+  },
+  {
+   "id": "L08",
+   "label": "legit",
+   "title": "Raport săptămânal de la un coleg"
+  },
+  {
+   "id": "L09",
+   "label": "legit",
+   "title": "Cerere de concediu"
+  },
+  {
+   "id": "L10",
+   "label": "legit",
+   "title": "Colet anunțat de curier, fără plată"
+  },
+  {
+   "id": "L11",
+   "label": "legit",
+   "title": "Reamintire reală: parola expiră în 5 zile"
+  },
+  {
+   "id": "L12",
+   "label": "legit",
+   "title": "Contabilul cere documentele lunare"
+  },
+  {
+   "id": "P01",
+   "label": "phishing",
+   "title": "Resetare parolă pe domeniu sosie"
+  },
+  {
+   "id": "P02",
+   "label": "phishing",
+   "title": "Bonus de Crăciun: introdu datele cardului"
+  },
+  {
+   "id": "P03",
+   "label": "phishing",
+   "title": "Factură restantă falsă de la furnizor"
+  },
+  {
+   "id": "P04",
+   "label": "phishing",
+   "title": "Furnizorul „și-a schimbat” contul bancar (BEC)"
+  },
+  {
+   "id": "P05",
+   "label": "phishing",
+   "title": "Taxă de livrare pentru colet reținut"
+  },
+  {
+   "id": "P06",
+   "label": "phishing",
+   "title": "Document de semnat pe SignFlow (fals)"
+  },
+  {
+   "id": "P07",
+   "label": "phishing",
+   "title": "Directorul cere un transfer urgent și secret (fraudă CEO)"
+  },
+  {
+   "id": "P08",
+   "label": "phishing",
+   "title": "Căsuța de email „va fi dezactivată” (expeditor intern falsificat)"
+  },
+  {
+   "id": "P09",
+   "label": "phishing",
+   "title": "Fals helpdesk: „actualizare VPN” cu atașament HTML"
+  },
+  {
+   "id": "P10",
+   "label": "phishing",
+   "title": "Fals recrutor cere login cu contul de firmă"
+  },
+  {
+   "id": "P11",
+   "label": "phishing",
+   "title": "„Grila salarială 2027”: login pe portal HR fals"
+  },
+  {
+   "id": "P12",
+   "label": "phishing",
+   "title": "Mesaj vocal ratat cu atașament de login"
+  }
+ ]
 }

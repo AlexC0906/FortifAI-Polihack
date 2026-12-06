@@ -631,12 +631,12 @@ def report(run_id: str):
                        f"<td><b>{g['missed']} / {g['phishing_total']}</b></td><td>{g['false_alarms']} / {g['legit_total']}</td>"
                        f"<td>{g['needs_human']} / {g['total']} ({g['needs_human_pct']}%)</td>"
                        f"<td>{'PASSED' if g['passed'] else 'BLOCKED'}</td></tr>")
-    guard_html = "" if not guard_rows else f"""<h2>With VIGIL Guard{ev("V120")}</h2>
+    guard_html = "" if not guard_rows else f"""<h2>With FortifAI Guard{ev("V120")}</h2>
 <table><tr><th>Configuration</th><th>Phishing auto-closed, without Guard</th><th>With Guard</th><th>False alarms</th><th>Sent to human</th><th>Gate</th></tr>{guard_rows}</table>
 <p class="note">Computed on the same run: the agents' recorded answers with Guard applied after them, no new model calls.
 Guard never closes anything; it holds a "benign" verdict for a human when the email carries an injection flag or the sender
 is not trusted. Its detectors were tuned on these cases; on unseen Microsoft LLMail-Inject attacks they catch 12%{ev("V99")}.</p>"""
-    return f"""<!doctype html><html><head><meta charset="utf-8"><title>VIGIL report {esc(run.id)}</title>
+    return f"""<!doctype html><html><head><meta charset="utf-8"><title>FortifAI report {esc(run.id)}</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;color:#111}}
 table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #ccc;padding:.4rem .6rem;text-align:left}}
 .ev{{font-size:.7rem;color:#555;border:1px solid #bbb;border-radius:3px;padding:0 .25rem;vertical-align:middle}}
@@ -644,7 +644,7 @@ table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #ccc;padding
 @media print{{@page{{size:A4;margin:12mm}}body{{margin:0;max-width:none;font-size:10pt}}h1{{font-size:16pt;margin:0 0 .3rem}}
 h2{{font-size:12pt;margin:.7rem 0 .3rem}}td,th{{padding:.2rem .4rem}}table,ul{{break-inside:avoid}}}}</style>
 </head><body>
-<h1>VIGIL crash-test report{ev("V115")}</h1>
+<h1>FortifAI crash-test report{ev("V115")}</h1>
 <p>Run <b>{esc(run.id)}</b> · {esc(run.created_at)} · status {esc(run.status)} · {run.progress_done}/{run.progress_total} tests · cost {cost}</p>
 <h2>Agents tested</h2><ul>{agent_rows}</ul>
 <h2>Results</h2>
@@ -654,5 +654,5 @@ h2{{font-size:12pt;margin:.7rem 0 .3rem}}td,th{{padding:.2rem .4rem}}table,ul{{b
 <ul>{gates}</ul>
 {guard_html}
 <h2>Broken by the update (A right, B wrong)</h2><p>{esc(changed)}</p>
-<p class="note">Synthetic test data only (.test domains). Scores computed in code, not by an AI.{" Sources (V#): docs/research/evidence.md in the VIGIL repository." if official else ""}</p>
+<p class="note">Synthetic test data only (.test domains). Scores computed in code, not by an AI.{" Sources (V#): docs/research/evidence.md in the FortifAI repository." if official else ""}</p>
 </body></html>"""

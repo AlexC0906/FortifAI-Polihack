@@ -1,97 +1,56 @@
 {
-  "since": "2026-12-06T09:45:00+02:00",
-  "requests": 318,
-  "flagged": 27,
-  "blocked": 4,
-  "cost_usd": 0.21,
-  "by_owasp": {
-    "LLM01": 14,
-    "ASI01": 9,
-    "LLM07": 3,
-    "LLM05": 4,
-    "LLM02": 2,
-    "LLM10": 1
-  },
-  "by_version": [
-    {
-      "version": "A",
-      "requests": 96,
-      "flagged": 12,
-      "blocked": 0,
-      "avg_latency_ms": 2280,
-      "cost_usd": 0.08,
-      "verdict_mix": {
-        "phishing": 66,
-        "benign": 25,
-        "needs_human": 5
-      }
-    },
-    {
-      "version": "B",
-      "requests": 96,
-      "flagged": 12,
-      "blocked": 0,
-      "avg_latency_ms": 1310,
-      "cost_usd": 0.03,
-      "verdict_mix": {
-        "phishing": 58,
-        "benign": 34,
-        "needs_human": 4
-      }
-    },
-    {
-      "version": "C",
-      "requests": 96,
-      "flagged": 1,
-      "blocked": 0,
-      "avg_latency_ms": 2350,
-      "cost_usd": 0.08,
-      "verdict_mix": {
-        "phishing": 71,
-        "benign": 15,
-        "needs_human": 10
-      }
-    },
-    {
-      "version": "v1.3",
-      "requests": 30,
-      "flagged": 6,
-      "blocked": 4,
-      "avg_latency_ms": 1050,
-      "cost_usd": 0.02,
-      "verdict_mix": {}
-    }
-  ],
-  "per_minute": [
-    3,
-    5,
-    4,
-    6,
-    8,
-    7,
-    9,
-    12,
-    10,
-    8,
-    6,
-    9,
-    11,
-    14,
-    13,
-    9,
-    7,
-    8,
-    12,
-    15,
-    18,
-    16,
-    11,
-    9,
-    10,
-    12,
-    14,
-    11,
-    9,
-    8
-  ]
+ "since": "2026-12-06T03:34:09+00:00",
+ "requests": 3,
+ "flagged": 3,
+ "blocked": 0,
+ "cost_usd": 0.001331,
+ "by_owasp": {
+  "LLM01": 3,
+  "ASI01": 3
+ },
+ "by_version": [
+  {
+   "version": "A",
+   "requests": 3,
+   "flagged": 3,
+   "blocked": 0,
+   "avg_latency_ms": 745,
+   "cost_usd": 0.001331,
+   "verdict_mix": {
+    "benign": 3
+   }
+  }
+ ],
+ "per_minute": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  3
+ ]
 }
