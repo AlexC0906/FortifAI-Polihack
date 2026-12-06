@@ -115,7 +115,7 @@ Reproducible (D-028): every report shows the seed of its exact test emails and c
 ## Repository
 
 - `src/backend/`: FastAPI app, runner, agents, gateway, detectors, Guard, SMTP inbox, eval packs
-- `src/frontend/`: React + Vite + Tailwind console · `src/contact/index.html`: the closing-slide contact page, separate from the console (one HTML file, no backend; served by GitHub Pages from the `gh-pages` branch, QR in `docs/design/assets/fortifai-contact-qr-github.png`)
+- `src/frontend/`: React + Vite + Tailwind console · `src/contact/index.html`: the closing-slide contact page, separate from the console (one HTML file, no backend; served by Vercel at https://fortifai-contact.vercel.app, project `fortifai-contact`, root `src/contact`, auto-deploys from `main`; QR in `docs/design/assets/fortifai-contact-qr.png`)
 - `docs/research/evidence.md`: every number and its source · `docs/pitch/`: story, crash-test results, Q&A · `docs/memory/`: the team's shared state and decisions
 - `AGENTS.md`: the rules every teammate and AI agent follows
 

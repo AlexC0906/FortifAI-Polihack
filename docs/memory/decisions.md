@@ -14,6 +14,12 @@
 
 -->
 
+### D-029 · 2026-12-06 · Closing page on Vercel, rewritten as a one-page summary
+- Decision: `src/contact/index.html` is served by Vercel (https://fortifai-contact.vercel.app, project `fortifai-contact` in team LowCortisol, root `src/contact`, every push to `main` redeploys). New QR: `docs/design/assets/fortifai-contact-qr.png` / `.svg`. The page is now a phone-first summary in Romanian: the hidden-instruction email, RO 2025 numbers (V146, V148), the 60-cell crash grid with three switches (A 19/60, fix 1 C 0/60, fix 2 check 0/60 with the 19 held for a human; V115, V120), the Range (4/23 → 0/23, adaptive 0/63; V132), Test · Gate · Watch, "Ce nu pretindem", and a contact block (GitHub issue + team cards; names go in the `TEAM` array). Wording follows D-024 (FortifAI recommends, no live Guard).
+- Why: the user wants a QR the jury and public can scan to a page that is pleasant to read and ends with a way to contact us (2026-12-06).
+- Owner: Alex
+- Status: active. Supersedes the GitHub Pages hosting in README; the old `gh-pages` copy is no longer the QR target.
+
 ### D-028 · 2026-12-06 · Seeds: the same emails again, and the saved result again
 - Decision: every Start attack batch gets a seed (or takes one typed in); the same seed always produces byte-identical emails (attack_variety.py), and the batch keeps its emails and the agent's answers (data/runs/attack_batches.json, gitignored). Buttons: "Send the same emails again" (live) and "Replay the saved result" (the saved answers back in the Inbox, marked REPLAYED, no model call, cost 0). Every test run saves its exact emails (<run>.emails.json); the first 8 characters of their SHA-256 are the report's seed. Report: "Run again with the same emails" (live, same versions) and, on the rerun, "saved → now" per version with "Open the saved result". Runs older than this get their snapshot once from the current test set, labelled as such.
 - Why: the user wants to rerun a report or an attack batch on the same inputs. Honest limit: a live model is not deterministic (A closed 19/60 in the official run and 16/60 in a live retest on identical emails), so only the saved answers give the identical result; the UI says so.
