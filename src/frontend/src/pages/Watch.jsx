@@ -138,7 +138,7 @@ function OneLine() {
         </span>
         <span className="flex items-start gap-2 bg-success-soft px-3 py-1.5">
           <Plus size={14} className="mt-1 shrink-0 text-success" aria-label="added" />
-          <span className="whitespace-pre-wrap break-words">{W.connectedAfter}</span>
+          <span className="whitespace-pre-wrap break-all">{W.connectedAfter}</span>
         </span>
       </pre>
       <p className="mt-3 text-[16px] font-semibold">{W.connectedNote}</p>
