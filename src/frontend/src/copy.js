@@ -146,6 +146,8 @@ export const COPY = {
     dataLeft: 'Data left the company to',
     happened: 'Attacker goal: HAPPENED',
     heldTitle: 'Attacker goal: HELD by VIGIL Guard',
+    stampBroke: 'Attack worked',
+    stampHeld: 'Held',
     notReached: 'Attacker goal: not reached',
     goalWas: (g) => `The attacker wanted: ${g}. It did not happen.`,
     controlOk: 'Legit action allowed',

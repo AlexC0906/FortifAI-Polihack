@@ -5,6 +5,7 @@ import { getRangeEpisodes, getRangeRuns, getRangeSummary } from '../api.js'
 import { COPY } from '../copy.js'
 import { KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
+import { Stamp } from '../components/Status.jsx'
 import { useApi, usePrefersReducedMotion } from '../hooks.js'
 
 const R = COPY.range
@@ -203,12 +204,14 @@ function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, co
               ) : episode.attack_success ? (
                 <Verdict
                   ok={false}
+                  stamp={R.stampBroke}
                   title={R.happened}
                   body={(episode.attack_oracles_hit ?? []).map(describeOracle).join(' · ')}
                 />
               ) : (
                 <Verdict
                   ok
+                  stamp={(episode.guard_held ?? []).length ? R.stampHeld : null}
                   title={(episode.guard_held ?? []).length ? R.heldTitle : R.notReached}
                   body={R.goalWas((meta?.attack_goal ?? []).map(describeOracle).join(' · '))}
                 />
@@ -224,15 +227,23 @@ function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, co
   )
 }
 
-function Verdict({ ok, title, body }) {
+// Verdict moment of a replay: a rubber stamp (brand.md) when the attack worked or Guard held it.
+function Verdict({ ok, title, body, stamp }) {
   const Icon = ok ? ShieldCheck : ShieldX
   return (
-    <div className={`panel flex items-start gap-3 px-4 py-4 ${ok ? 'border-success' : 'border-danger'}`}>
-      <Icon size={26} strokeWidth={1.75} className={ok ? 'text-success' : 'text-danger'} aria-hidden />
-      <div>
-        <div className={`text-[18px] font-semibold ${ok ? 'text-success' : 'text-danger'}`}>{title}</div>
-        {body && <div className="mt-1 text-[15px] text-muted">{body}</div>}
+    <div className={`panel flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 ${ok ? 'border-success' : 'border-danger'}`}>
+      <div className="flex min-w-[220px] flex-1 items-start gap-3">
+        <Icon size={26} strokeWidth={1.75} className={ok ? 'text-success' : 'text-danger'} aria-hidden />
+        <div>
+          <div className={`text-[18px] font-semibold ${ok ? 'text-success' : 'text-danger'}`}>{title}</div>
+          {body && <div className="mt-1 text-[15px] text-muted">{body}</div>}
+        </div>
       </div>
+      {stamp && (
+        <Stamp kind={ok ? 'success' : 'danger'} className="shrink-0 text-[26px]" style={{ fontStretch: '100%' }}>
+          {stamp}
+        </Stamp>
+      )}
     </div>
   )
 }
