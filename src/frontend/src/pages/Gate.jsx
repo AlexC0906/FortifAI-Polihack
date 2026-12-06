@@ -121,7 +121,7 @@ export default function Gate() {
         />
       )}
 
-      <div className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid items-stretch gap-4 md:grid-cols-2 2xl:grid-cols-4">
         {order.map((a) => (
           <AgentColumn
             key={a}

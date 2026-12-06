@@ -129,13 +129,12 @@ function RailFooter({ theme, onToggleTheme, onNavigate }) {
   return (
     <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4">
       <MoreMenu onNavigate={onNavigate} />
-      <ResetDemo />
-      <div className="flex items-center justify-between gap-2 px-4">
-        <span className="text-[13px] text-muted">{COPY.app.keysHint}</span>
+      <div className="flex items-start gap-2 px-4" title={COPY.app.keysHint}>
+        <ResetDemo />
         <button
           type="button"
           onClick={onToggleTheme}
-          className="btn btn-quiet h-8 min-h-0 px-2"
+          className="btn btn-quiet h-10 min-h-0 shrink-0 px-3"
           title="T"
           aria-label={theme === 'night' ? COPY.app.themeDay : COPY.app.themeNight}
         >
@@ -165,7 +164,7 @@ function ResetDemo() {
     }
   }
   return (
-    <div className="px-4">
+    <div className="min-w-0 flex-1">
       <button type="button" className="btn btn-quiet h-10 w-full justify-start px-3" onClick={go} disabled={busy}>
         <RotateCcw size={16} strokeWidth={2} aria-hidden /> {busy ? T.working : T.button}
       </button>

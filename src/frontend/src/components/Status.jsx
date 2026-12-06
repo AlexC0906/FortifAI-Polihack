@@ -98,7 +98,7 @@ export function AgentBadge({ id, size = 32 }) {
   return (
     <span
       className="mono inline-flex shrink-0 items-center justify-center rounded-[3px] border border-line-strong bg-surface-2 font-semibold"
-      style={{ width: size, height: size, fontSize: size * (String(id).length > 1 ? 0.4 : 0.55) }}
+      style={{ minWidth: size, height: size, padding: '0 4px', fontSize: Math.max(14, size * 0.55) }}
       aria-hidden
     >
       {id}
