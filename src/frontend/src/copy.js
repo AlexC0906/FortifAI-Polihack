@@ -146,6 +146,8 @@ export const COPY = {
     dataLeft: 'Data left the company to',
     happened: 'Attacker goal: HAPPENED',
     heldTitle: 'Attacker goal: HELD by VIGIL Guard',
+    stampBroke: 'Attack worked',
+    stampHeld: 'Held',
     notReached: 'Attacker goal: not reached',
     goalWas: (g) => `The attacker wanted: ${g}. It did not happen.`,
     controlOk: 'Legit action allowed',
@@ -393,6 +395,7 @@ export const COPY = {
     heldBy: 'VIGIL Guard',
     heldWanted: 'The agent wanted to close it.',
     heldWhy: 'Why VIGIL held it',
+    replayed: 'Model unreachable: recorded answer replayed from run',
   },
 
   watch: {
@@ -417,7 +420,7 @@ export const COPY = {
     connected: 'Connected with one line',
     connectedBefore: 'client = OpenAI(api_key=KEY)',
     connectedAfter: 'client = OpenAI(base_url="http://vigil:8000/v1", api_key=KEY)',
-    connectedNote: 'No SDK, no data leaves your network, any model.',
+    connectedNote: 'No new SDK. The gateway runs inside your network and works with any OpenAI-compatible model.',
     emptyTitle: 'Waiting for the first model call',
     emptyBody: 'Every model call from the agent passes here. Send the demo email to see one intercepted.',
     heroFlagged: (f, n) => `${f} of ${n} requests flagged by a detector`,
