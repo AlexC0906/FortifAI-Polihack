@@ -91,9 +91,9 @@ def _gateway_on() -> bool:
 def _via_gateway(spec: str, messages: list[dict], app: str, version: str, canary: str | None):
     import httpx
 
-    headers = {"X-Vigil-App": app, "X-Vigil-Version": version}
+    headers = {"X-FortifAI-App": app, "X-FortifAI-Version": version}
     if canary:
-        headers["X-Vigil-Canary"] = canary
+        headers["X-FortifAI-Canary"] = canary
     try:
         r = httpx.post(f"{GATEWAY_URL}/chat/completions", json={"model": spec, "messages": messages},
                        headers=headers, timeout=httpx.Timeout(180, connect=2))

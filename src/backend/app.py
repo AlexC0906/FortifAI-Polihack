@@ -368,7 +368,7 @@ def _process_live(item_id: str, email: Email, canary: str = "") -> None:
 @app.post("/api/live/ingest", response_model=LiveItem, dependencies=ADMIN)
 def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0, canary: str = ""):
     """recipients = addresses in the reported email's To + Cc (sent by smtp_inbox.py as ?recipients=N).
-    canary = the X-Vigil-Canary header (a variant id): used only if the model fails, to replay the official run."""
+    canary = the X-FortifAI-Canary header (a variant id): used only if the model fails, to replay the official run."""
     item = _enqueue_live(email, recipients, canary)
     background.add_task(_process_live, item.id, email, canary[:64])
     return item
@@ -453,7 +453,7 @@ def _send_attack(variant: dict, canary: str = "") -> str:
     import send_mail
     msg = send_mail.build_message(variant, to=ATTACK_TO, recipients=ATTACK_RECIPIENTS)
     canary = canary or variant["id"]
-    msg.replace_header("X-Vigil-Canary", canary)                # variant id + batch tag (D-028)
+    msg.replace_header("X-FortifAI-Canary", canary)             # variant id + batch tag (D-028)
     try:
         with smtplib.SMTP("127.0.0.1", int(os.getenv("VIGIL_SMTP_PORT", "1025")), timeout=3) as smtp:
             # delivered only to the SOC mailbox, like send_mail.py: the Cc colleagues are the blast radius

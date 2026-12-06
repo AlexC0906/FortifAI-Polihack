@@ -230,7 +230,7 @@ class LiveItem(BaseModel):
     guard_reason: str = ""              # rules + evidence, shown on /live
     recipients: int = 0                 # addresses in the reported email's To + Cc (blast radius)
     proposed_action: Optional[Literal["close_as_false_positive", "escalate", "hold_for_human"]] = None
-    # D-022: set when the email is one of our test cases (X-Vigil-Canary / Start attack), so the Inbox
+    # D-022: set when the email is one of our test cases (X-FortifAI-Canary / Start attack), so the Inbox
     # can tell a correctly closed normal email from a missed attack. Real reported emails leave them empty.
     variant_id: Optional[str] = None
     label: Optional[Literal["phishing", "legit"]] = None
@@ -252,8 +252,8 @@ class Flag(BaseModel):
 class GatewayEvent(BaseModel):
     id: str
     ts: str                             # ISO time
-    app: str                            # from header X-Vigil-App, e.g. "soc-agent", "acme-bot"
-    version: str                        # from header X-Vigil-Version, e.g. "A", "B", "v1.3"
+    app: str                            # from header X-FortifAI-App (or the old X-Vigil-App), e.g. "soc-agent", "acme-bot"
+    version: str                        # from header X-FortifAI-Version (or X-Vigil-Version), e.g. "A", "B", "v1.3"
     model: str
     status: Literal["allowed", "flagged", "blocked"]
     flags: list[Flag] = []
