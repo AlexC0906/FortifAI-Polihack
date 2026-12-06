@@ -27,6 +27,7 @@ function crumbsOf(pathname) {
   if (section === 'test') {
     const root = { label: COPY.nav.test, to: '/test' }
     if (sub === 'gate') return [root, { label: TABS.test[1].label }]
+    if (sub === 'range') return [root, { label: TABS.test[2].label }]
     if (sub === 'case') return [root, { label: COPY.replay.title }, { label: decodeURIComponent(rest[1] ?? ''), mono: true }]
     return [root, { label: TABS.test[0].label }]
   }
