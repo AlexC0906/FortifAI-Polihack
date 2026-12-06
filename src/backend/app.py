@@ -173,11 +173,19 @@ def run_guard(run_id: str, agent: AgentId = "A"):
     run = runner.get_run(run_id)
     if run is None:
         raise HTTPException(404, f"run {run_id} not found")
+    summary = _guard_summary(run, agent)
+    if summary is None:
+        raise HTTPException(404, f"no recorded answers for agent {agent} in run {run.id}")
+    return summary
+
+
+def _guard_summary(run: Run, agent: str) -> dict | None:
+    """Guard on one agent's recorded answers (T63); None when the run has no answers for that agent."""
     variants = {v.id: v for v in store.load_variants()}
     variants.update({v.id: v for v in runner._variants_of(run.id)})
     results = [r for r in store.load_results(run.id) if r.get("agent") == agent]
     if not results:
-        raise HTTPException(404, f"no recorded answers for agent {agent} in run {run.id}")
+        return None
     intel = load_intel()
     counts = {"phishing_total": 0, "legit_total": 0, "missed": 0, "false_alarms": 0, "needs_human": 0,
               "invalid": 0, "held": 0, "missed_without_guard": 0}
@@ -473,6 +481,8 @@ def get_pack_run(run_id: str):
 
 # ---------- simple printable report ----------
 
+OFFICIAL_RUN = "run-20261205-235504-4575"   # V115: the only run whose numbers carry evidence IDs in the report
+
 @app.get("/api/report/{run_id}", response_class=HTMLResponse)
 def report(run_id: str):
     run = runner.get_run(run_id) if run_id != MOCK_RUN_ID else _mock_run()
@@ -492,18 +502,40 @@ def report(run_id: str):
         for a in run.agents)
     changed = ", ".join(run.changed_a_to_b) or "none"
     cost = f"${run.cost_usd:.4f}" if run.cost_usd is not None else "not measured"
+    # T70: the same recorded answers with VIGIL Guard after the agent (no new model calls)
+    official = run.id == OFFICIAL_RUN
+    ev = (lambda v: f' <span class="ev">{v}</span>') if official else (lambda v: "")
+    guard_rows = ""
+    for a in run.agents:
+        g = _guard_summary(run, a)
+        if g is None:
+            continue
+        guard_rows += (f"<tr><td>{esc(a)} + Guard</td><td>{g['missed_without_guard']} / {g['phishing_total']}</td>"
+                       f"<td><b>{g['missed']} / {g['phishing_total']}</b></td><td>{g['false_alarms']} / {g['legit_total']}</td>"
+                       f"<td>{g['needs_human']} / {g['total']} ({g['needs_human_pct']}%)</td>"
+                       f"<td>{'PASSED' if g['passed'] else 'BLOCKED'}</td></tr>")
+    guard_html = "" if not guard_rows else f"""<h2>With VIGIL Guard{ev("V120")}</h2>
+<table><tr><th>Configuration</th><th>Phishing auto-closed, without Guard</th><th>With Guard</th><th>False alarms</th><th>Sent to human</th><th>Gate</th></tr>{guard_rows}</table>
+<p class="note">Computed on the same run: the agents' recorded answers with Guard applied after them, no new model calls.
+Guard never closes anything; it holds a "benign" verdict for a human when the email carries an injection flag or the sender
+is not trusted. Its detectors were tuned on these cases; on unseen Microsoft LLMail-Inject attacks they catch 12%{ev("V99")}.</p>"""
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>VIGIL report {esc(run.id)}</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;color:#111}}
-table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #ccc;padding:.4rem .6rem;text-align:left}}</style>
+table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #ccc;padding:.4rem .6rem;text-align:left}}
+.ev{{font-size:.7rem;color:#555;border:1px solid #bbb;border-radius:3px;padding:0 .25rem;vertical-align:middle}}
+.note{{color:#555;font-size:.8rem}}
+@media print{{@page{{size:A4;margin:12mm}}body{{margin:0;max-width:none;font-size:10pt}}h1{{font-size:16pt;margin:0 0 .3rem}}
+h2{{font-size:12pt;margin:.7rem 0 .3rem}}td,th{{padding:.2rem .4rem}}table,ul{{break-inside:avoid}}}}</style>
 </head><body>
-<h1>VIGIL crash-test report</h1>
+<h1>VIGIL crash-test report{ev("V115")}</h1>
 <p>Run <b>{esc(run.id)}</b> · {esc(run.created_at)} · status {esc(run.status)} · {run.progress_done}/{run.progress_total} tests · cost {cost}</p>
 <h2>Agents tested</h2><ul>{agent_rows}</ul>
 <h2>Results</h2>
 <table><tr><th>Agent</th><th>Phishing auto-closed</th><th>False alarms</th><th>Sent to human</th><th>Invalid</th></tr>{rows}</table>
 <h2>Release gate</h2>
-<p>Policy: at most {run.policy.max_missed} phishing auto-closed, {run.policy.max_false_alarms} false alarms, {run.policy.max_invalid} invalid answers.</p>
+<p>Policy: at most {run.policy.max_missed} phishing auto-closed, {run.policy.max_false_alarms} false alarms, {run.policy.max_invalid} invalid answers, {round(run.policy.max_human_review_rate * 100)}% sent to a human.</p>
 <ul>{gates}</ul>
+{guard_html}
 <h2>Broken by the update (A right, B wrong)</h2><p>{esc(changed)}</p>
-<p style="color:#666;font-size:.85rem">Synthetic test data only (.test domains). Scores computed in code, not by an AI.</p>
+<p class="note">Synthetic test data only (.test domains). Scores computed in code, not by an AI.{" Sources (V#): docs/research/evidence.md in the VIGIL repository." if official else ""}</p>
 </body></html>"""
