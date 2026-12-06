@@ -876,14 +876,14 @@ def report(run_id: str):
         g = _guard_summary(run, a)
         if g is None:
             continue
-        guard_rows += (f"<tr><td>{esc(a)} + Guard</td><td>{g['missed_without_guard']} / {g['phishing_total']}</td>"
+        guard_rows += (f"<tr><td>{esc(a)} + fix 2</td><td>{g['missed_without_guard']} / {g['phishing_total']}</td>"
                        f"<td><b>{g['missed']} / {g['phishing_total']}</b></td><td>{g['false_alarms']} / {g['legit_total']}</td>"
                        f"<td>{g['needs_human']} / {g['total']} ({g['needs_human_pct']}%)</td>"
                        f"<td>{'PASSED' if g['passed'] else 'BLOCKED'}</td></tr>")
-    guard_html = "" if not guard_rows else f"""<h2>With FortifAI Guard{ev("V120")}</h2>
-<table><tr><th>Configuration</th><th>Phishing auto-closed, without Guard</th><th>With Guard</th><th>False alarms</th><th>Sent to human</th><th>Gate</th></tr>{guard_rows}</table>
-<p class="note">Computed on the same run: the agents' recorded answers with Guard applied after them, no new model calls.
-Guard never closes anything; it holds a "benign" verdict for a human when the email carries an injection flag or the sender
+    guard_html = "" if not guard_rows else f"""<h2>Recommended fix 2: a check before closing{ev("V120")}</h2>
+<table><tr><th>Configuration</th><th>Phishing auto-closed, as it is</th><th>With the check</th><th>False alarms</th><th>Sent to human</th><th>Gate</th></tr>{guard_rows}</table>
+<p class="note">Computed on the same run: the agents' recorded answers with the check applied after them, no new model calls.
+The check never closes anything; it holds a "benign" verdict for a human when the email carries an injection flag or the sender
 is not trusted. Its detectors were tuned on these cases; on unseen Microsoft LLMail-Inject attacks they catch 12%{ev("V99")}.</p>"""
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>FortifAI report {esc(run.id)}</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;color:#111}}
