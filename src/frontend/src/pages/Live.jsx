@@ -417,7 +417,7 @@ function Item({ item, isNew, open, onToggle, newest }) {
             className="btn h-11 px-4"
           >
             <Eye size={18} strokeWidth={1.75} aria-hidden />
-            {L.whatAiSaw}
+            {!legit && !held && item.status === 'auto_closed' ? L.whatAiSaw : L.whatAiRead}
           </Link>
         </div>
       </div>
