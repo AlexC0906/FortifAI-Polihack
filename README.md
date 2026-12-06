@@ -1,6 +1,8 @@
-# VIGIL — crash tests for AI security analysts
+# FortifAI — crash tests for AI security analysts
 
-**VIGIL finds out, before attackers do, where your AI triage agent closes a real attack on its own.** It crash-tests the agent as you configured it (prompt + model + tools) with labelled synthetic attacks, blocks the release if the agent closes an attack, watches every live request through a one-line gateway, and holds a suspicious "benign" verdict for a human. It needs no customer data.
+*Formerly VIGIL (D-020): the code, env vars (`VIGIL_*`), headers and file names keep the old name.*
+
+**FortifAI finds out, before attackers do, where your AI triage agent closes a real attack on its own.** It crash-tests the agent as you configured it (prompt + model + tools) with labelled synthetic attacks, blocks the release if the agent closes an attack, watches every live request through a one-line gateway, and holds a suspicious "benign" verdict for a human. It needs no customer data.
 
 Built at PoliHack v.20 Cybersecurity, 2026-12-04 → 06. Theme: multilayer cyber defence across the digital, AI and physical attack surfaces.
 
@@ -15,7 +17,7 @@ SOC teams now let AI agents triage reported phishing and close "false positives"
 | What | Result | Source |
 |---|---|---|
 | Official crash test, one run, 84 emails (60 attacks, 24 legitimate) × 3 agents | **A** (Gemini 3.5 Flash-Lite): **19 of 60 attacks closed alone → release BLOCKED**. **B** (Claude Haiku 5.5): 0/60, 5 of 84 to a human. **C** (A + our hardening): **0/60, 0 false alarms**, 12 of 84 to a human. Whole run: $0.13 | V115 |
-| VIGIL Guard on the same recorded answers (no new model calls) | A + Guard: **0/60 missed, 0 of 24 legitimate emails held**, 19 of 84 to a human | V120 |
+| FortifAI Guard on the same recorded answers (no new model calls) | A + Guard: **0/60 missed, 0 of 24 legitimate emails held**, 19 of 84 to a human | V120 |
 | Guard live, Guard ON | the fake parcel-fee email (P05) is held in about 2 s with the reason shown; 5 of 5 legitimate emails pass | V120 |
 | 20 emails kept aside, run once at the end | A closes 5 of 12 attacks alone (all "authorized simulation"); C 0 of 12, 0 false alarms | V116 |
 | Extended pack: 217 alerts from Jira, GitHub, EDR, identity and cloud (dev split) | **Both models are blocked**: Haiku closes 1 attack alone and gives 2 invalid answers; Flash-Lite closes 4 | V119 |
@@ -31,16 +33,16 @@ Limits, said plainly: each result is one run of one model per agent, and verdict
         │
         ▼
  ┌──────────────┐  one line: base_url  ┌──────────────────────────────┐
- │ triage agent │ ───────────────────▶ │ VIGIL gateway  /v1           │ ──▶ any model
+ │ triage agent │ ───────────────────▶ │ FortifAI gateway  /v1        │ ──▶ any model
  │  A / B / C   │                      │ detectors → OWASP flags      │     (Gemini, Claude,
  │ 1 read-only  │ ◀─────────────────── │ (LLM01, ASI01 …), masked log │      OpenAI-compatible)
  │ lookup tool  │                      └──────────────────────────────┘
  └──────┬───────┘                                   │
         │ verdict: phishing / benign / needs_human  ▼
         ▼                                     /monitor (live requests)
- ┌──────────────┐
- │ VIGIL Guard  │  benign + injection flag or untrusted sender → held for a human (never closes anything)
- └──────┬───────┘
+ ┌────────────────┐
+ │ FortifAI Guard │  benign + injection flag or untrusted sender → held for a human (never closes anything)
+ └──────┬─────────┘
         ▼
  crash test: 84 variants × agents → metrics → release gate (PASS / BLOCKED) → crash replay → CISO report
 ```
@@ -53,7 +55,7 @@ Limits, said plainly: each result is one run of one model per agent, and verdict
   3. SPF fail + external link + urgency means at least "human";
   4. an unknown or bad-reputation sender can never be "benign".
 - **Gateway + Watch** (`gateway.py`, `detectors.py`): an OpenAI-compatible proxy. Every request is scanned and mapped to OWASP; personal data (IBAN, CNP, email) is masked before it is stored or shown.
-- **VIGIL Guard** (`vigil_guard.py`): a deterministic check that runs after the agent and before its answer takes effect.
+- **FortifAI Guard** (`vigil_guard.py`): a deterministic check that runs after the agent and before its answer takes effect.
 - **Live canary** (`smtp_inbox.py`, `send_mail.py`): a real email to a local test mailbox reaches the agent, and the result appears on `/live`.
 - **Extended packs** (`eval/vigil_eval.py`): the same scoring on alerts from SIEM, EDR, identity, GitHub, Jira and cloud sources.
 
@@ -122,6 +124,10 @@ Simulated: the emails and the company (Acme Cluj, `.test` domains), the threat-i
 - **OWASP** Top 10 for LLM Applications (2025 IDs) and OWASP Top 10 for Agentic Applications, used for the flag mapping
 - Fonts **Archivo** and **IBM Plex Mono** (SIL Open Font License 1.1), via Fontsource
 - The LLMail-Inject data is not stored in this repo (gitignored); it is downloaded on demand
+
+## Licence
+
+© 2026 Team LowCortisol. All rights reserved. The code is public so the PoliHack v.20 jury can read it. The third-party parts listed under Credits keep their own licences.
 
 ## Team
 

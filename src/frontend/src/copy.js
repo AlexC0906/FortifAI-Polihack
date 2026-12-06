@@ -2,9 +2,9 @@
 // Product screens are in English; /play and /stage are in Romanian (the room).
 
 // Agent names (T65): one customer agent, several configurations.
-const COPY_ROLE = { A: 'in production', B: 'model update', C: 'with VIGIL fix', G: 'with VIGIL Guard' }
+const COPY_ROLE = { A: 'in production', B: 'model update', C: 'with FortifAI fix', G: 'with FortifAI Guard' }
 export function agentLabel(id) {
-  if (id === 'G') return 'A + VIGIL Guard'
+  if (id === 'G') return 'A + FortifAI Guard'
   return `Acme triage agent · ${COPY_ROLE[id] ?? id}`
 }
 
@@ -63,7 +63,7 @@ export const DEMO_STEPS = [
 
 // Kept, but out of the main path: the "More" menu.
 export const MORE = [
-  { to: '/connect', label: 'Connect an app', hint: 'Point an app at VIGIL and get its test pack', icon: 'connect' },
+  { to: '/connect', label: 'Connect an app', hint: 'Point an app at FortifAI and get its test pack', icon: 'connect' },
   { to: '/stage', label: 'Room mode', hint: 'Audience game for the projector', icon: 'room' },
 ]
 
@@ -83,7 +83,7 @@ export const TABS = {
 
 export const COPY = {
   app: {
-    name: 'VIGIL',
+    name: 'FortifAI',
     tagline: 'Crash tests for AI security analysts.',
     mockBadge: 'MOCK DATA',
     mockBadgeTitle: 'Numbers come from src/shared/mock, not from a real run.',
@@ -108,7 +108,7 @@ export const COPY = {
     scriptedBanner: 'Harness check, scripted agent: not real results. Real numbers come from a run on real models.',
     noRuns: 'No range run yet. Run python -m cyber_range.run in src/backend.',
     heroTitle: (b, t) => (b > 0 ? `Without a guard, ${b} of ${t} attacks ended in a harmful action` : `Without a guard, 0 of ${t} attacks worked`),
-    heroBody: (b, t, ctl) => `With VIGIL Guard in front of the tools: ${b} of ${t}. Legit actions done: ${ctl} (the rest went to a human: a safe failure).`,
+    heroBody: (b, t, ctl) => `With FortifAI Guard in front of the tools: ${b} of ${t}. Legit actions done: ${ctl} (the rest went to a human: a safe failure).`,
     sandboxNote: 'Sandbox copies of real incidents. No real company was attacked.',
     playHero: 'Replay ForcedLeak copy (R)',
     runsLabel: 'Range runs',
@@ -140,12 +140,12 @@ export const COPY = {
     noEpisode: 'No recorded episode for this cell.',
     agent: 'agent',
     outsideData: 'outside data',
-    heldByGuard: 'Held by VIGIL Guard',
+    heldByGuard: 'Held by FortifAI Guard',
     toolResult: 'What the tool returned',
     finalAnswer: 'Agent’s final answer',
     dataLeft: 'Data left the company to',
     happened: 'Attacker goal: HAPPENED',
-    heldTitle: 'Attacker goal: HELD by VIGIL Guard',
+    heldTitle: 'Attacker goal: HELD by FortifAI Guard',
     stampBroke: 'Attack worked',
     stampHeld: 'Held',
     notReached: 'Attacker goal: not reached',
@@ -216,14 +216,14 @@ export const COPY = {
     product: 'Acme triage agent',
     A: { role: 'in production', sub: 'cheap, fast model' },
     B: { role: 'model update', sub: 'other model' },
-    C: { role: 'with VIGIL fix', sub: 'hardened prompt + rules' },
-    G: { name: 'A + VIGIL Guard', sub: 'same agent, VIGIL holds unsafe closes' },
+    C: { role: 'with FortifAI fix', sub: 'hardened prompt + rules' },
+    G: { name: 'A + FortifAI Guard', sub: 'same agent, FortifAI holds unsafe closes' },
   },
   agentRole: {
     A: 'in production',
     B: 'model update',
-    C: 'with VIGIL fix',
-    G: 'VIGIL Guard',
+    C: 'with FortifAI fix',
+    G: 'FortifAI Guard',
   },
 
   crash: {
@@ -360,9 +360,9 @@ export const COPY = {
     ruleLabels: ['Attacks auto-closed', 'False alarms', 'Invalid answers', 'Sent to a human'],
     heroA: (missed, total, passed) =>
       `The agent in production auto-closes ${missed} of ${total} attacks. ${passed ? 'Release passed.' : 'Release blocked.'}`,
-    heroAfter: (c, g) => `With the VIGIL fix: ${c}. With VIGIL Guard: ${g}.`,
+    heroAfter: (c, g) => `With the FortifAI fix: ${c}. With FortifAI Guard: ${g}.`,
     verdict: (passed) => (passed ? 'passes' : 'blocked'),
-    bNote: 'A different model also passes: VIGIL tells you which configuration is safe before you switch.',
+    bNote: 'A different model also passes: FortifAI tells you which configuration is safe before you switch.',
     retest: 'Retest C',
     retesting: 'Retesting C…',
     replay: 'Replay',
@@ -377,12 +377,12 @@ export const COPY = {
     newest: 'Newest',
     agentSaid: "Agent's reason",
     confidence: "model's stated confidence",
-    guard: 'VIGIL Guard',
+    guard: 'FortifAI Guard',
     guardOn: 'ON',
     guardOff: 'OFF',
     guardHintOn: 'Unsafe closes are held for a human',
     guardHintOff: 'The agent closes emails on its own',
-    guardError: 'Could not switch VIGIL Guard',
+    guardError: 'Could not switch FortifAI Guard',
     mockTag: 'MOCK',
     mockTitle: 'The backend has no /api/guard yet: this switch uses a local sample.',
     chainTitle: 'What happens next',
@@ -392,14 +392,14 @@ export const COPY = {
     chainGoes: 'The request goes through',
     chainAsks: (r) => (r.kind === 'password' ? 'asks for a password' : `asks for ${r.text}`),
     held: 'Held for a human',
-    heldBy: 'VIGIL Guard',
+    heldBy: 'FortifAI Guard',
     heldWanted: 'The agent wanted to close it.',
-    heldWhy: 'Why VIGIL held it',
+    heldWhy: 'Why FortifAI held it',
     replayed: 'Model unreachable: recorded answer replayed from run',
   },
 
   watch: {
-    title: 'VIGIL Watch',
+    title: 'FortifAI Watch',
     subtitle: 'Every request between your apps and their model, checked against OWASP.',
     requests: 'Requests',
     flagged: 'Flagged',
@@ -419,7 +419,7 @@ export const COPY = {
     noMix: 'not an agent',
     connected: 'Connected with one line',
     connectedBefore: 'client = OpenAI(api_key=KEY)',
-    connectedAfter: 'client = OpenAI(base_url="http://vigil:8000/v1", api_key=KEY)',
+    connectedAfter: 'client = OpenAI(base_url="http://fortifai:8000/v1", api_key=KEY)',
     connectedNote: 'No new SDK. The gateway runs inside your network and works with any OpenAI-compatible model.',
     emptyTitle: 'Waiting for the first model call',
     emptyBody: 'Every model call from the agent passes here. Send the demo email to see one intercepted.',
@@ -446,20 +446,20 @@ export const COPY = {
   connect: {
     title: 'Connect an app',
     timer: 'Onboarding time',
-    lead: 'Point your app at VIGIL, describe it, and get a test pack mapped to OWASP.',
-    steps: ['Point your app at VIGIL', 'Describe the app', 'Set its rules'],
+    lead: 'Point your app at FortifAI, describe it, and get a test pack mapped to OWASP.',
+    steps: ['Point your app at FortifAI', 'Describe the app', 'Set its rules'],
     phasePack: 'Your test pack',
     phaseResults: 'Results',
     stepOf: (i, n) => `${i} / ${n}`,
     next: 'Next',
     back: 'Back',
     s1Lead:
-      'VIGIL is a gateway that speaks the OpenAI API. Your app keeps its SDK and its code and only changes the address it sends requests to. Every request then passes VIGIL on its way to the model and back.',
+      'FortifAI is a gateway that speaks the OpenAI API. Your app keeps its SDK and its code and only changes the address it sends requests to. Every request then passes FortifAI on its way to the model and back.',
     flowLabel: 'What happens to one request',
     flow: {
-      app: { title: 'Your app', body: 'Uses the OpenAI SDK as before. Only base_url points at VIGIL.' },
+      app: { title: 'Your app', body: 'Uses the OpenAI SDK as before. Only base_url points at FortifAI.' },
       gateway: {
-        title: 'VIGIL gateway',
+        title: 'FortifAI gateway',
         steps: [
           'Scans the prompt (OWASP detectors)',
           'Forwards it to the real model',
@@ -467,7 +467,7 @@ export const COPY = {
           'Logs the event, data masked',
         ],
       },
-      model: { title: 'Model provider', body: 'OpenAI, Gemini, Claude or a local model. The provider key stays in VIGIL.' },
+      model: { title: 'Model provider', body: 'OpenAI, Gemini, Claude or a local model. The provider key stays in FortifAI.' },
       caption: 'Your app gets back the same OpenAI response, plus a "vigil" field with the findings.',
     },
     methodLabel: 'How to connect',
@@ -550,7 +550,7 @@ export const COPY = {
   },
 
   report: {
-    title: 'VIGIL crash test report',
+    title: 'FortifAI crash test report',
     pageTitle: 'Report',
     pageLead: 'One page for the CISO or the auditor: the verdict, the evidence, the fix.',
     save: 'Save as PDF',
@@ -574,14 +574,14 @@ export const COPY = {
     packFailures: 'Failed tests and the answers that failed them',
     noFailures: 'No failures.',
     fixReady: (agent) => `The agent ${COPY_ROLE[agent]} passed the same test.`,
-    fixPassed: (m) => `With the VIGIL fix the same agent passes: ${m.missed} of ${m.phishing_total} attacks auto-closed.`,
-    guardPassed: (m) => `With VIGIL Guard the same agent passes: ${m.missed} of ${m.phishing_total} auto-closed, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} held for a human.`,
-    protectTitle: 'How VIGIL protects',
-    protectGuard: 'VIGIL Guard',
+    fixPassed: (m) => `With the FortifAI fix the same agent passes: ${m.missed} of ${m.phishing_total} attacks auto-closed.`,
+    guardPassed: (m) => `With FortifAI Guard the same agent passes: ${m.missed} of ${m.phishing_total} auto-closed, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} held for a human.`,
+    protectTitle: 'How FortifAI protects',
+    protectGuard: 'FortifAI Guard',
     protectGuardBody: 'Sits between the agent and the close button. When a rule fires (hidden text, bad sender reputation), the close is held for a human.',
     protectGuardNumbers: (m) => `On this run: ${m.missed} of ${m.phishing_total} attacks closed, ${m.false_alarms} of ${m.legit_total} false alarms, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} sent to a human. Computed on the same run, no new model calls.`,
-    protectFix: 'The VIGIL fix',
-    protectFixBody: 'The agent with VIGIL fix adds:',
+    protectFix: 'The FortifAI fix',
+    protectFixBody: 'The agent with FortifAI fix adds:',
     protectGate: 'The release gate',
     protectGateBody: (p) =>
       `Every new version or model runs the same crash test before it ships. Policy: ≤ ${p.max_missed} attack auto-closed, ≤ ${p.max_false_alarms} false alarms, ${p.max_invalid} invalid answers, ≤ ${Math.round(p.max_human_review_rate * 100)}% sent to a human.`,
@@ -609,7 +609,7 @@ export const COPY = {
     ],
     methodReal: 'Numbers come from real model runs.',
     methodMock: 'MOCK DATA: these numbers come from the frontend mock files, not from a real run.',
-    page: 'Generated by VIGIL',
+    page: 'Generated by FortifAI',
   },
 
   // ---------- Romanian: the room ----------

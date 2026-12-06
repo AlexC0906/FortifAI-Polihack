@@ -14,6 +14,14 @@
 
 -->
 
+### D-020 · 2026-12-06 · The product is now FortifAI: castle-padlock logo, brand colour #38A2D1
+- Decision: the product name is **FortifAI** (was VIGIL). Logo = a padlock whose body is a castle (files in `docs/design/assets/fortifai-*`); wordmark "Fortif" in ink + "AI" in the brand colour. Brand colour **#38A2D1** replaces Crash Yellow #FFD60A (buttons, focus, logo, hazard stripes). "Sent to a human" moves from blue to violet (`#B18CFF` night, `#6D3FD1` Day) so it is not confused with the brand. Done in the console on branch `design/fortifai-rebrand`; backend code, env vars (`VIGIL_*`), headers (`X-Vigil-*`), canaries and recorded runs keep the old name, so nothing in the demo breaks.
+- Why: the team chose a new name and logo on 2026-12-06 (logos sent by the user, Coleg 2's chat).
+- Alternatives we rejected: renaming backend code and env vars before the demo (risk, no visible gain); using the PNG logos directly (blurry at 16–30 px, fixed background; the light PNG has near-white "Fortif" on white).
+- Still to rename (owners): README, `docs/pitch/story.md`, the deck (Coleg 4), the site (T85, Coleg 2), the pitch script.
+- Owner: Coleg 2 (console); Coleg 4 (deck)
+- Status: active
+
 ### D-019 · 2026-12-06 · Alex's tasks move to Coleg 2 (site) and Coleg 3 (the rest)
 - Decision: from 06:10 Coleg 2 owns the whole frontend and finishes it (T85, plus checking and closing T23/T24/T29/T45; T34 with Coleg 4). Coleg 3 takes Alex's other tasks: T19 names, T66 licence, T80 repo access for the jury, second reader on T72.
 - Why: Alex's AI has no tokens left. Coleg 2 has the most tokens and already ran T82/T84 on the demo setup.

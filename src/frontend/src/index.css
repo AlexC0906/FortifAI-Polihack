@@ -13,16 +13,16 @@
   --border-strong: #353c46;
   --ink: #eef0f3;
   --muted: #9aa3af;
-  --brand: #ffd60a;
+  --brand: #38a2d1;
   --on-brand: #0b0d10;
   --danger: #ff5a4f;
   --danger-soft: #3a1714;
   --on-danger: #0b0d10;
   --success: #2fd27a;
   --on-success: #0b0d10;
-  --human: #5ab0ff;
+  --human: #b18cff;
   --on-human: #0b0d10;
-  --focus: #ffd60a;
+  --focus: #38a2d1;
   --mark-bg: #0b0d10;
   color-scheme: dark;
 }
@@ -36,14 +36,14 @@
   --border-strong: #b9c0c9;
   --ink: #0b0d10;
   --muted: #4b5563;
-  --brand: #ffd60a;
+  --brand: #38a2d1;
   --on-brand: #0b0d10;
   --danger: #c8231a;
   --danger-soft: #fbe5e3;
   --on-danger: #ffffff;
   --success: #0e7a4f;
   --on-success: #ffffff;
-  --human: #1b63c6;
+  --human: #6d3fd1;
   --on-human: #ffffff;
   --focus: #0b0d10;
   --mark-bg: #0b0d10;
@@ -112,6 +112,12 @@ mark {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.wordmark {
+  font-weight: 800;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
@@ -249,7 +255,7 @@ mark {
 
 /* Hazard stripes: only for hidden text and the closed barrier (brand.md) */
 .hazard {
-  background-image: repeating-linear-gradient(-45deg, #ffd60a 0 14px, #0b0d10 14px 28px);
+  background-image: repeating-linear-gradient(-45deg, #38a2d1 0 14px, #0b0d10 14px 28px);
 }
 
 }
@@ -347,6 +353,17 @@ mark {
   }
 }
 
+/* The mark as loading indicator: a slow pulse (a spinning padlock reads as broken) */
+.mark-pulse {
+  animation: mark-pulse 1.1s ease-in-out infinite;
+}
+@keyframes mark-pulse {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+}
+
 .spin {
   animation: spin 1s linear infinite;
 }
@@ -402,7 +419,7 @@ mark {
     --on-danger: #ffffff;
     --success: #0e7a4f;
     --on-success: #ffffff;
-    --human: #1b63c6;
+    --human: #6d3fd1;
     --on-human: #ffffff;
     color-scheme: light;
   }
