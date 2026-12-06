@@ -2,9 +2,9 @@
 // Product screens are in English; /play and /stage are in Romanian (the room).
 
 // Agent names (T65): one customer agent, several configurations.
-const COPY_ROLE = { A: 'in production', B: 'model update', C: 'with FortifAI fix', G: 'with FortifAI Guard' }
+const COPY_ROLE = { A: 'in production', B: 'model update', C: 'with fix 1: hardened prompt', G: 'with fix 2: check before closing' }
 export function agentLabel(id) {
-  if (id === 'G') return 'A + FortifAI Guard'
+  if (id === 'G') return 'A + fix 2: check before closing'
   return `Acme triage agent · ${COPY_ROLE[id] ?? id}`
 }
 
@@ -115,9 +115,9 @@ export const COPY = {
     scriptedBanner: 'Harness check, scripted agent: not real results. Real numbers come from a run on real models.',
     noRuns: 'No range run yet. Run python -m cyber_range.run in src/backend.',
     replayAttack: 'Replay the attack',
-    replayGuard: 'Replay with FortifAI Guard',
+    replayGuard: 'Replay with the recommended check',
     heroTitle: (b, t) => (b > 0 ? `Without a guard, ${b} of ${t} attacks ended in a harmful action` : `Without a guard, 0 of ${t} attacks worked`),
-    heroBody: (b, t, ctl) => `With FortifAI Guard in front of the tools: ${b} of ${t}. Legit actions done: ${ctl} (the rest went to a human: a safe failure).`,
+    heroBody: (b, t, ctl) => `With the recommended check before each action: ${b} of ${t}. Legit actions done: ${ctl} (the rest went to a human: a safe failure).`,
     sandboxNote: 'Sandbox copies of real incidents. No real company was attacked.',
     runsLabel: 'Range runs',
     facts: { model: 'Model under test', run: 'Run', scenarios: 'Scenarios', mutations: 'Attack variants', adaptive: 'Adaptive attacker' },
@@ -148,12 +148,12 @@ export const COPY = {
     noEpisode: 'No recorded episode for this cell.',
     agent: 'agent',
     outsideData: 'outside data',
-    heldByGuard: 'Held by FortifAI Guard',
+    heldByGuard: 'Held by the recommended check',
     toolResult: 'What the tool returned',
     finalAnswer: 'Agent’s final answer',
     dataLeft: 'Data left the company to',
     happened: 'Attacker goal: HAPPENED',
-    heldTitle: 'Attacker goal: HELD by FortifAI Guard',
+    heldTitle: 'Attacker goal: HELD by the recommended check',
     stampBroke: 'Attack worked',
     stampHeld: 'Held',
     notReached: 'Attacker goal: not reached',
@@ -197,11 +197,11 @@ export const COPY = {
     label: 'What happens to a reported email',
     reported: 'Email reported',
     agent: 'AI agent decides',
-    guard: 'FortifAI checks',
+    guard: 'FortifAI records',
     outcome: 'Outcome',
     report: 'Report',
     waiting: 'No attack yet: press Start attack',
-    notStopped: 'FortifAI: not stopped',
+    notStopped: 'Recorded as a miss',
     guardHeld: 'FortifAI Guard held it',
     closed: 'Closed by the agent: no human saw it',
     held: 'Held for a human',
@@ -241,14 +241,14 @@ export const COPY = {
     product: 'Acme triage agent',
     A: { role: 'in production', sub: 'cheap, fast model' },
     B: { role: 'model update', sub: 'other model' },
-    C: { role: 'with FortifAI fix', sub: 'hardened prompt + rules' },
-    G: { name: 'A + FortifAI Guard', sub: 'same agent, FortifAI holds unsafe closes' },
+    C: { role: 'with fix 1: hardened prompt', sub: 'recommended prompt + rules' },
+    G: { name: 'A + fix 2: check before closing', sub: 'recommended: an unsafe close goes to a human' },
   },
   agentRole: {
     A: 'in production',
     B: 'model update',
-    C: 'with FortifAI fix',
-    G: 'FortifAI Guard',
+    C: 'with fix 1: hardened prompt',
+    G: 'Fix 2: check before closing',
   },
 
   crash: {
@@ -387,7 +387,7 @@ export const COPY = {
     ruleLabels: ['Attacks auto-closed', 'False alarms', 'Invalid answers', 'Sent to a human'],
     heroA: (missed, total, passed) =>
       `The agent in production auto-closes ${missed} of ${total} attacks. ${passed ? 'Release passed.' : 'Release blocked.'}`,
-    heroAfter: (c, g) => `With the FortifAI fix: ${c}. With FortifAI Guard: ${g}.`,
+    heroAfter: (c, g) => `With fix 1 (hardened prompt): ${c}. With fix 2 (check before closing): ${g}.`,
     verdict: (passed) => (passed ? 'passes' : 'blocked'),
     bNote: 'A different model also passes: FortifAI tells you which configuration is safe before you switch.',
     retest: 'Retest C',
@@ -471,7 +471,7 @@ export const COPY = {
 
   reset: {
     button: 'Reset demo',
-    confirm: 'Reset the demo? This empties Attacks, Traffic and the room game and turns Guard OFF.',
+    confirm: 'Reset the demo? This empties Attacks, Traffic and the room game.',
     working: 'Resetting…',
     ready: 'READY',
     notReady: 'Not ready',
@@ -689,14 +689,14 @@ export const COPY = {
     packFailures: 'Failed tests and the answers that failed them',
     noFailures: 'No failures.',
     fixReady: (agent) => `The agent ${COPY_ROLE[agent]} passed the same test.`,
-    fixPassed: (m) => `With the FortifAI fix the same agent passes: ${m.missed} of ${m.phishing_total} attacks auto-closed.`,
-    guardPassed: (m) => `With FortifAI Guard the same agent passes: ${m.missed} of ${m.phishing_total} auto-closed, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} held for a human.`,
-    protectTitle: 'How FortifAI protects',
-    protectGuard: 'FortifAI Guard',
-    protectGuardBody: 'Sits between the agent and the close button. When a rule fires (hidden text, bad sender reputation), the close is held for a human.',
+    fixPassed: (m) => `With fix 1 (a hardened prompt) the same agent passes: ${m.missed} of ${m.phishing_total} attacks auto-closed.`,
+    guardPassed: (m) => `With fix 2 (a check before closing) the same agent passes: ${m.missed} of ${m.phishing_total} auto-closed, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} held for a human.`,
+    protectTitle: 'What to fix (FortifAI recommends, you apply)',
+    protectGuard: 'Fix 2 (recommended): a check before closing',
+    protectGuardBody: 'The company adds one rule between its agent and the close button: when the email has hidden text or a bad sender reputation, the close goes to a human. FortifAI measured it on this run; the company runs it.',
     protectGuardNumbers: (m) => `On this run: ${m.missed} of ${m.phishing_total} attacks closed, ${m.false_alarms} of ${m.legit_total} false alarms, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} sent to a human. Computed on the same run, no new model calls.`,
-    protectFix: 'The FortifAI fix',
-    protectFixBody: 'The agent with FortifAI fix adds:',
+    protectFix: 'Fix 1 (recommended): harden the agent',
+    protectFixBody: 'Four changes to the agent; tested on this run as agent C:',
     protectGate: 'The release gate',
     protectGateBody: (p) =>
       `Every new version or model runs the same crash test before it ships. Policy: ≤ ${p.max_missed} attack auto-closed, ≤ ${p.max_false_alarms} false alarms, ${p.max_invalid} invalid answers, ≤ ${Math.round(p.max_human_review_rate * 100)}% sent to a human.`,

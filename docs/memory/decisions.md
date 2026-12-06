@@ -14,6 +14,13 @@
 
 -->
 
+### D-024 · 2026-12-06 · FortifAI tests and advises; it does not protect the customer's agent live
+- Decision: the live screens have no Guard switch any more. Screen 1 shows the customer's agent as it is (config A) being attacked; non-email attacks run on A only. FortifAI Guard is presented only in the test results, as **fix 2: a check before closing**, next to **fix 1: hardened prompt** (agent C). Both are recommendations the crash test measures on the same run (A + check 0/60, C 0/60); the customer applies them. Screen texts: "A + fix 2: check before closing", Range "Replay with the recommended check", Report "Fix 2 (recommended)". The flow line step "FortifAI checks" became "FortifAI records". Backend Guard code and `/api/guard` stay (tests and V120 use them); `VIGIL_GUARD` defaults off.
+- Why: in a real engagement we have no access to the customer's agent, so we cannot protect it; the product is the crash test and its advice (user, 2026-12-06). Keeps the pitch one clear thing.
+- Alternatives we rejected: keep Guard ON/OFF live (reads like a second product, a firewall); drop Guard from the results too (loses the measured "here is the fix" answer).
+- Owner: Coleg 2 (D-019). Pitch owner to check the slides that say "FortifAI Guard" (V120 numbers unchanged).
+- Status: active. Supersedes the live Guard moment of D-021/D-023 and story.md 2:05.
+
 ### D-023 · 2026-12-06 · The whole demo from buttons, plain screen names
 - Decision: nothing in the mentor demo needs a terminal or a hidden key.
   - **Names:** sidebar groups Live attack · Tests · Result. Screens: 1 Attacks (was Inbox), 2 Why fooled (What the AI saw), 3 Traffic (Monitor), 4 All attacks (Crash test), 5 Release check (Release gate), 7 Non-email attacks (Agent range), 6 Report. Keys 1–7 unchanged.

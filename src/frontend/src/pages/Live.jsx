@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Archive, Banknote, ChevronDown, Crosshair, Eye, History, KeyRound, Quote, Search, Send, ShieldCheck, ShieldOff, UserX, X } from 'lucide-react'
-import { getGuard, getLive, getMailbox, getRangeLive, getRangeSummary, runRangeLive, setGuard, startAttack } from '../api.js'
+import { getLive, getMailbox, getRangeLive, getRangeSummary, runRangeLive, startAttack } from '../api.js'
 import { Replay, describeOracle } from './Range.jsx'
 import { COPY, DEFAULT_LIVE_VARIANT } from '../copy.js'
 import { PageHeader, FlowLine } from '../components/Page.jsx'
@@ -56,7 +56,6 @@ export default function Live() {
               <Crosshair size={20} strokeWidth={2} aria-hidden />
               {COPY.attack.button}
             </button>
-            <GuardSwitch />
           </>
         }
       />
@@ -125,8 +124,7 @@ export function AttackPanel({ onClose, onSent, onRanOther }) {
         setResult({ kind: 'email', sent: r.sent ?? [] })
         onSent?.()
       } else {
-        const g = await getGuard()
-        const r = await runRangeLive(ids, !!g?.on, times)
+        const r = await runRangeLive(ids, false, times) // the agent as the customer runs it (D-024)
         setResult({ kind: 'other', text: r.mock ? A.mockOther : A.started(total) })
         onRanOther?.()
       }
@@ -373,71 +371,6 @@ function flowOf(item) {
 const openByDefault = (item, i) => i === 0 || (item.status === 'auto_closed' && item.label !== 'legit') || !!item.guard_held
 
 // Big switch, top right. GET/POST /api/guard; on 404 it runs on the local sample and says MOCK.
-function GuardSwitch() {
-  const guard = useApi(getGuard, [])
-  const [state, setState] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState(null)
-  const g = state ?? guard.data
-  const on = !!g?.on
-
-  async function flip() {
-    setBusy(true)
-    setErr(null)
-    try {
-      setState(await setGuard(!on))
-    } catch (e) {
-      setErr(e)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="flex flex-col items-end gap-1.5">
-      <div className="flex items-center gap-3">
-        {g?.mock && (
-          <span
-            title={L.mockTitle}
-            className="mono inline-flex h-7 items-center rounded-[3px] border border-brand px-2 text-[13px] font-semibold tracking-wide"
-          >
-            {L.mockTag}
-          </span>
-        )}
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on}
-          onClick={flip}
-          disabled={!g || busy}
-          className={`flex h-14 items-center gap-3 rounded-[10px] border-2 px-4 text-[18px] font-semibold disabled:opacity-60 ${
-            on ? 'border-success bg-success-soft' : 'border-line-strong bg-surface'
-          }`}
-        >
-          {on ? (
-            <ShieldCheck size={22} strokeWidth={2} className="text-success" aria-hidden />
-          ) : (
-            <ShieldOff size={22} strokeWidth={2} className="text-muted" aria-hidden />
-          )}
-          <span>
-            {L.guard}: <span className={on ? 'text-success' : 'text-muted'}>{on ? L.guardOn : L.guardOff}</span>
-          </span>
-          <span
-            className={`relative ml-1 h-7 w-12 rounded-full transition-colors ${on ? 'bg-success' : 'bg-line-strong'}`}
-            aria-hidden
-          >
-            <span
-              className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-[left] ${on ? 'left-6' : 'left-1'}`}
-            />
-          </span>
-        </button>
-      </div>
-      <span className={`text-[14px] ${err || guard.error ? 'text-danger' : 'text-muted'}`}>
-        {err || guard.error ? L.guardError : g ? (on ? L.guardHintOn : L.guardHintOff) : ' '}
-      </span>
-    </div>
-  )
-}
 
 function Item({ item, isNew, open, onToggle, newest }) {
   const legit = item.label === 'legit'                       // a known normal email (Start attack control)
