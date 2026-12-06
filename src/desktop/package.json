@@ -1,8 +1,8 @@
 {
-  "name": "vigil-desktop",
+  "name": "fortifai-desktop",
   "private": true,
   "version": "0.3.0",
-  "description": "VIGIL presenter console as a desktop app (Electron shell around src/frontend).",
+  "description": "FortifAI presenter console as a desktop app (Electron shell around src/frontend).",
   "main": "main.js",
   "scripts": {
     "web": "npm --prefix ../frontend run build",
@@ -10,8 +10,8 @@
     "pack": "npm run web && electron-builder --win portable"
   },
   "build": {
-    "appId": "test.vigil.console",
-    "productName": "VIGIL",
+    "appId": "test.fortifai.console",
+    "productName": "FortifAI",
     "files": [
       "main.js",
       "package.json",
@@ -31,7 +31,7 @@
       "icon": "icon.ico"
     },
     "portable": {
-      "artifactName": "VIGIL.exe"
+      "artifactName": "FortifAI.exe"
     }
   },
   "devDependencies": {
