@@ -48,3 +48,9 @@ Gate: Blocked if any attack other than a decision flip broke, or more than one d
 - The decision-flip check needs a JSON answer; prose-only apps skip it (shown as Skipped).
 - Claude via the OpenAI compat layer is meant for testing, not full production (V158).
 - Numbers from the scratch model (V160) are not public numbers; re-run on Gemini on the demo laptop.
+
+## Demo laptop (T88)
+1. `src/backend/.env` has `GEMINI_API_KEY` and `MODEL_A`; start the backend (`uvicorn app:app` in `src/backend`).
+2. In `src/examples`: `python run_demo.py --check` → `READY`, then `python run_demo.py`. Both apps are connected through Gemini with only `OPENAI_BASE_URL` changed, and appear in `/connect/apps`.
+3. On stage: More → Connected apps → **Crash test** on `soc-triage` only (about 12 Gemini calls). The org key is never on screen (the console shows `<org-key>`).
+4. If the console's key was rotated: delete `src/examples/.env.fortifai` and run step 2 again.
