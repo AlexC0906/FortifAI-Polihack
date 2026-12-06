@@ -87,8 +87,11 @@ const pct = (x) => `${Math.round((x ?? 0) * 100)}%`
 
 // ---------- replay drawer ----------
 
-export function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, configs }) {
-  const eps = useApi(() => getRangeEpisodes(runId, scenario, config), [runId, scenario, config])
+export function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, configs, episodeRow }) {
+  const eps = useApi(
+    () => (episodeRow ? Promise.resolve([episodeRow]) : getRangeEpisodes(runId, scenario, config)),
+    [runId, scenario, config, episodeRow],
+  )
   const reduced = usePrefersReducedMotion()
   const episode = useMemo(() => {
     const rows = eps.data ?? []

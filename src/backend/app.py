@@ -15,6 +15,7 @@ import re
 import socket
 import threading
 import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime
@@ -430,7 +431,8 @@ ATTACK_RECIPIENTS = 37                             # the email "reached" 37 coll
 
 
 class AttackRequest(BaseModel):
-    variant_ids: list[str] = Field(min_length=1, max_length=10)
+    variant_ids: list[str] = Field(min_length=1, max_length=5)
+    times: int = Field(1, ge=1, le=20)             # each picked attack is sent this many times (max 100 emails)
 
 
 def _send_attack(variant: dict) -> str:
@@ -460,23 +462,26 @@ def start_attack(req: AttackRequest):
     if unknown:
         raise HTTPException(404, f"unknown variant ids: {unknown}")
     sent = []
-    for i, vid in enumerate(req.variant_ids):
-        if i:
-            time.sleep(0.3)                       # keep the Inbox order = the click order
-        sent.append({"variant_id": vid, "path": _send_attack(variants[vid].model_dump(mode="json"))})
-    log.info("attack sent: %s", sent)
+    for i in range(req.times):
+        for j, vid in enumerate(req.variant_ids):
+            if i or j:
+                time.sleep(0.15)                  # keep the Inbox order = the click order
+            sent.append({"variant_id": vid, "path": _send_attack(variants[vid].model_dump(mode="json"))})
+    log.info("attack sent: %d emails (%s x %d)", len(sent), req.variant_ids, req.times)
     return {"sent": sent}
 
 
 # ---------- Non-email attacks, live (D-023): Range scenarios run on the live agent ----------
 RANGE_LIVE_ID = "range-live"                       # data/range/range-live: the existing Replay viewer reads it
+RANGE_LIVE_KEEP = 40                               # newest live runs kept (each repeat is its own row)
 _range_live = {"running": [], "done": [], "error": ""}
 _range_live_lock = threading.Lock()
 
 
 class RangeLiveRequest(BaseModel):
-    scenarios: list[str] = Field(min_length=1, max_length=10)
+    scenarios: list[str] = Field(min_length=1, max_length=5)
     guard: bool = False
+    times: int = Field(1, ge=1, le=3)              # ~20 s each, run one after the other
 
 
 def _range_live_rows() -> list[dict]:
@@ -496,8 +501,7 @@ def _range_live_save(row: dict) -> None:
     """Keeps one row per scenario + config (the newest), and a summary.json so /api/range/range-live/... works."""
     folder = RANGE_DIR / RANGE_LIVE_ID
     folder.mkdir(parents=True, exist_ok=True)
-    rows = [r for r in _range_live_rows() if (r["scenario"], r["config"]) != (row["scenario"], row["config"])]
-    rows.append(row)
+    rows = (_range_live_rows() + [row])[-RANGE_LIVE_KEEP:]
     (folder / "episodes.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
                                          encoding="utf-8")
     from cyber_range.run import summarize
@@ -525,26 +529,16 @@ def _range_live_worker(ids: list[str], config: str) -> None:
             if _range_live_empty(row):              # Gemini sometimes answers with nothing: one retry, then say so
                 row = episode(by_id[sid], "plain", config, factory)
             row["live_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+            row["live_id"] = uuid.uuid4().hex[:8]
             _range_live_save(row)
         except Exception as exc:                   # one failed scenario never stops the others
             log.exception("range live %s failed", sid)
             with _range_live_lock:
                 _range_live["error"] = f"{sid}: {type(exc).__name__}: {exc}"[:300]
         with _range_live_lock:
-            _range_live["running"] = [r for r in _range_live["running"] if r != sid]
+            if sid in _range_live["running"]:
+                _range_live["running"].remove(sid)     # one occurrence: the same scenario can be queued twice
             _range_live["done"].append(sid)
-
-
-@app.get("/api/attack/menu")
-def attack_menu():
-    """Everything Start attack can send (D-023): the 84 test emails and the 27 non-email scenarios. Fictional data."""
-    from cyber_range.scenarios import SCENARIOS
-    emails = [{"id": v.id, "label": v.label, "wall": v.wall, "subject": v.email.subject[:120],
-               "from": v.email.from_address} for v in store.load_variants()]
-    requests_ = [{"id": s["id"], "title": s["title"], "vector": s["vector"], "target": s["target"],
-                  "kind": "control" if s.get("control") else ("stealth" if s.get("stealth") else "attack")}
-                 for s in SCENARIOS]
-    return {"emails": emails, "requests": requests_}
 
 
 @app.post("/api/range/live", dependencies=ADMIN)
@@ -559,9 +553,10 @@ def range_live_start(req: RangeLiveRequest):
     with _range_live_lock:
         if _range_live["running"]:
             raise HTTPException(409, "a live run is already going")
-        _range_live.update(running=list(req.scenarios), done=[], error="")
+        queue = list(req.scenarios) * req.times
+        _range_live.update(running=list(queue), done=[], error="")
     config = "A+G" if req.guard else "A"
-    threading.Thread(target=_range_live_worker, args=(list(req.scenarios), config), daemon=True).start()
+    threading.Thread(target=_range_live_worker, args=(queue, config), daemon=True).start()
     return {"started": req.scenarios, "config": config}
 
 

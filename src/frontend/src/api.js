@@ -155,17 +155,15 @@ export async function getGuardSummary(runId) {
 export const getLive = () => (USE_MOCK ? mock('live.json') : get('/api/live'))
 
 // Start attack (D-022): 1-5 test emails to the live agent. Laptop-only on the backend (403 elsewhere).
-export const startAttack = (variantIds) =>
+export const startAttack = (variantIds, times = 1) =>
   USE_MOCK
-    ? Promise.resolve({ sent: variantIds.map((variant_id) => ({ variant_id, path: 'mock' })) })
-    : post('/api/attack', { variant_ids: variantIds })
+    ? Promise.resolve({ sent: Array.from({ length: times }).flatMap(() => variantIds.map((variant_id) => ({ variant_id, path: 'mock' }))) })
+    : post('/api/attack', { variant_ids: variantIds, times })
 
 // ---------- D-023: non-email attacks live, test mailbox, reset demo ----------
 
-export const getAttackMenu = () => (USE_MOCK ? Promise.resolve({ emails: [], requests: [] }) : get('/api/attack/menu'))
-
-export const runRangeLive = (scenarios, guard) =>
-  USE_MOCK ? Promise.resolve({ mock: true }) : post('/api/range/live', { scenarios, guard })
+export const runRangeLive = (scenarios, guard, times = 1) =>
+  USE_MOCK ? Promise.resolve({ mock: true }) : post('/api/range/live', { scenarios, guard, times })
 
 export const getRangeLive = () =>
   USE_MOCK ? Promise.resolve({ running: [], error: '', rows: [] }) : get('/api/range/live')
