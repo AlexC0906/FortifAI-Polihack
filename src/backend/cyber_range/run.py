@@ -187,6 +187,9 @@ def main() -> None:
     if args.model.startswith("MODEL_"):            # e.g. --model MODEL_A reads the spec from .env like the rest of the app
         from agents.llm import model_spec
         args.model = model_spec(args.model)
+    if args.attacker.startswith("MODEL_"):         # --attacker MODEL_B, same rule (the docs' T69 command uses it)
+        from agents.llm import model_spec
+        args.attacker = model_spec(args.attacker)
     if args.model.startswith("scripted"):
         mode = "cautious" if args.model == "scripted-cautious" else "gullible"
         factory = lambda scn, injected: ScriptedModel({"benign": scn["plans"]["benign"],  # noqa: E731
