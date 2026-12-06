@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Minus, Plus, Radar, X } from 'lucide-react'
+import { Crosshair, Minus, Plus, Radar, X } from 'lucide-react'
+import { AttackPanel } from './Live.jsx'
 import { API_BASE, getWatchEvents, getWatchStats } from '../api.js'
 import { COPY, OWASP_NAMES } from '../copy.js'
 import { FlowLine, KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
@@ -21,6 +22,7 @@ export default function Watch() {
   const events = useApi(() => getWatchEvents(50), [], 1000)
   const stats = useApi(getWatchStats, [], 1000)
   const [openId, setOpenId] = useState(null)
+  const [attackOpen, setAttackOpen] = useState(false)
 
   const list = events.data ?? []
   const open = list.find((e) => e.id === openId) ?? null
@@ -36,7 +38,33 @@ export default function Watch() {
     <div>
       <ErrorBanner error={events.error ?? stats.error} hasData={!!(events.data || st)} onRetry={events.reload} />
 
-      <PageHeader title={COPY.nav.monitor} lead={W.subtitle} actions={<LiveDot label={W.live} />} />
+      <PageHeader
+        title={COPY.nav.monitor}
+        lead={W.subtitle}
+        actions={
+          <>
+            <button
+              type="button"
+              className="btn btn-primary h-14 px-5 text-[18px]"
+              onClick={() => setAttackOpen((o) => !o)}
+              aria-expanded={attackOpen}
+            >
+              <Crosshair size={20} strokeWidth={2} aria-hidden />
+              {COPY.attack.button}
+            </button>
+            <LiveDot label={W.live} />
+          </>
+        }
+      />
+      {attackOpen && (
+        <AttackPanel
+          onClose={() => setAttackOpen(false)}
+          onSent={() => {
+            events.reload()
+            stats.reload()
+          }}
+        />
+      )}
       <FlowLine at="guard" />
 
       {idle && (
@@ -47,6 +75,17 @@ export default function Watch() {
             </span>
             <h2 className="heading text-[26px]">{W.emptyTitle}</h2>
             <p className="max-w-[52ch] text-[17px] leading-snug text-muted">{W.emptyBody}</p>
+            <ol className="mt-2 flex flex-col gap-2 text-[17px]">
+              {W.howSteps.map((t, i) => (
+                <li key={t} className="flex gap-3">
+                  <span className="mono flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border border-line-strong text-[14px]">{i + 1}</span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="btn btn-primary mt-3 h-12 px-5 text-[17px]" onClick={() => setAttackOpen(true)}>
+              <Crosshair size={18} strokeWidth={2} aria-hidden /> {COPY.attack.button}
+            </button>
           </section>
           <div className="col-span-12 xl:col-span-5">
             <OneLine />

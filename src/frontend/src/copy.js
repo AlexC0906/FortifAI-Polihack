@@ -497,7 +497,7 @@ export const COPY = {
 
   watch: {
     title: 'Traffic',
-    subtitle: 'Every request the AI receives, checked for attacks (OWASP).',
+    subtitle: 'FortifAI sits between the agent and its AI model. Every request the model receives is checked here for attacks (OWASP), with personal data masked.',
     requests: 'Requests',
     flagged: 'Flagged',
     blocked: 'Blocked',
@@ -518,8 +518,13 @@ export const COPY = {
     connectedBefore: 'client = OpenAI(api_key=KEY)',
     connectedAfter: 'client = OpenAI(base_url="http://fortifai:8000/v1", api_key=KEY)',
     connectedNote: 'No new SDK. The gateway runs inside your network and works with any OpenAI-compatible model.',
-    emptyTitle: 'Waiting for the first model call',
-    emptyBody: 'Every model call from the agent passes here. Press Start attack on screen 1 to see one intercepted.',
+    emptyTitle: 'Nothing has reached the AI yet',
+    emptyBody: 'This screen shows what the AI model actually receives. Send an attack and watch it pass through FortifAI:',
+    howSteps: [
+      'The agent reads the attack (an email, a ticket, a calendar invite) and asks its AI model what to do.',
+      'That request passes through FortifAI. Detectors look for hidden orders, fake tool results and data leaks.',
+      'Each request appears below with its OWASP risk and the exact evidence. Click it to see the details.',
+    ],
     heroFlagged: (f, n) => `${f} of ${n} requests flagged by a detector`,
     heroClean: (n) => `${n} requests checked, nothing flagged`,
     heroBody: 'Every prompt and every answer between your apps and their model passes the OWASP detectors. Click a request for the evidence.',

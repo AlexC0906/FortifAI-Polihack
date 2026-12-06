@@ -89,7 +89,7 @@ export default function Live() {
 }
 
 // Start attack (D-022): pick 1-5 test emails, send them to the live agent, results land in the Inbox.
-function AttackPanel({ onClose, onSent, onRanOther }) {
+export function AttackPanel({ onClose, onSent, onRanOther }) {
   const A = COPY.attack
   const [tab, setTab] = useState('email')
   const menu = tab === 'email' ? A.menu : A.otherMenu
