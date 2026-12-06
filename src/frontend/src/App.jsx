@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import Shell from './components/Shell.jsx'
 import { COPY, DEFAULT_LIVE_VARIANT, DEMO_STEPS, LIVE_REPLAY_PATH } from './copy.js'
 import { getLive } from './api.js'
 import CrashTest from './pages/CrashTest.jsx'
 import CaseReplay from './pages/CaseReplay.jsx'
 import Gate from './pages/Gate.jsx'
-import Stage from './pages/Stage.jsx'
-import Play from './pages/Play.jsx'
 import Live from './pages/Live.jsx'
 import Watch from './pages/Watch.jsx'
 import Connect from './pages/Connect.jsx'
@@ -71,9 +69,6 @@ function OldCase() {
 export default function App() {
   const [theme, toggleTheme] = useTheme()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const isPhone = pathname.startsWith('/play')
-  const isRoom = pathname.startsWith('/stage')
 
   // Presenter keys: 1–9 jump through the demo, T switches theme.
   useEffect(() => {
@@ -83,16 +78,12 @@ export default function App() {
         toggleTheme()
         return
       }
-      if (isPhone) return
       const step = DEMO_STEPS.find((s) => s.key === e.key)
       if (step) navigate(step.path)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [navigate, toggleTheme, isPhone])
-
-  if (isPhone) return <Play />
-  if (isRoom) return <Stage />
+  }, [navigate, toggleTheme])
 
   return (
     <Shell theme={theme} onToggleTheme={toggleTheme}>

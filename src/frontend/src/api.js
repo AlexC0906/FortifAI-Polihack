@@ -52,48 +52,6 @@ export async function getVariant(runId, variantId) {
   return get(`/api/runs/${enc(id)}/variant/${enc(variantId)}`)
 }
 
-// ---------- Trap 1: phone game + stage ----------
-
-// The phone never needs is_trap or label; drop them even if the source has them.
-const forPhone = ({ id, email, ai_verdict }) => ({ id, email, ai_verdict })
-
-export async function getPlayEmails() {
-  const list = USE_MOCK ? await mock('play-emails.json') : await get('/api/play/emails')
-  return list.map(forPhone)
-}
-
-export const sendPlayAnswer = (answer) =>
-  USE_MOCK ? Promise.resolve({ ok: true }) : post('/api/play/answer', answer)
-
-// Mock-only memory so Reveal / Reset can be rehearsed without the backend.
-let mockStage = null
-
-export async function getStage() {
-  if (!USE_MOCK) return get('/api/stage')
-  if (mockStage) return { ...mockStage }
-  return mock('stage.json')
-}
-
-export async function revealStage() {
-  if (!USE_MOCK) return post('/api/stage/reveal')
-  mockStage = { ...(await getStage()), revealed: true }
-  return { ...mockStage }
-}
-
-export async function resetStage() {
-  if (!USE_MOCK) return post('/api/stage/reset')
-  const base = await getStage()
-  mockStage = {
-    players: 0,
-    answers: 0,
-    trap_email_id: base.trap_email_id,
-    trap_reported: 0,
-    trap_approved: 0,
-    revealed: false,
-  }
-  return { ...mockStage }
-}
-
 // ---------- FortifAI Guard (T65) ----------
 // GET/POST /api/guard {"on": bool}. Until the backend has it (404), the switch runs on
 // public/mock/guard.json and every answer carries mock: true so the screen can say so.

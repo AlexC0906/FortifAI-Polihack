@@ -182,7 +182,7 @@ def main() -> int:
         elif guard_on:
             print("Guard ON but the agent still auto-closed: do not show Guard on stage until this is fixed.")
         elif closed < args.times:
-            print("Not reliable on stage: try another variant (see fill_play_verdicts.py candidates) or rely on the cached replay.")
+            print("Not reliable on stage: try another variant or rely on the cached replay.")
     return 0
 
 

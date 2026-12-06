@@ -26,7 +26,7 @@ Cars are crash-tested before release; AI analysts are not. Every visual comes fr
 - Words we use: crash test, closed by itself, missed, hidden from humans, evidence, replay, release gate, blocked, passed, sent to a human.
 - Words we avoid: revolutionary, game-changer, seamless, unlock, "AI-powered" as a selling point, hack-proof, 100% secure, guarantee, "first ever".
 - Honesty labels are part of the voice: "MOCK DATA", "reference agents", "fictional companies", "model's stated confidence" (never a percentage).
-- Language: product screens in English (B2B product, EU buyers); `/play` and `/stage` in Romanian (the room). All UI text lives in one file so it can be switched.
+- Language: product screens in English (B2B product, EU buyers); the room screens were removed (D-026). All UI text lives in one file so it can be switched.
 
 ## Colors
 Two themes from the same tokens. **Night** (default, laptop and dark rooms). **Day** for a washed-out projector in a lit hall: switch with key `T` after checking the real projector.

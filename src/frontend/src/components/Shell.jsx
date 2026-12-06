@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Activity, ChevronDown, ChevronRight, Crosshair, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, Presentation, RotateCcw, Sun, X } from 'lucide-react'
+import { Activity, ChevronDown, ChevronRight, Crosshair, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, RotateCcw, Sun, X } from 'lucide-react'
 import Mark, { Wordmark } from './Mark.jsx'
 import { COPY, DEMO_STEPS, MORE, PHASES } from '../copy.js'
 import { USE_MOCK, resetDemo } from '../api.js'
 
-const ICONS = { inbox: Inbox, eye: Eye, monitor: Activity, test: FlaskConical, gate: DoorClosed, report: FileText, connect: Plug, room: Presentation, range: Crosshair }
+const ICONS = { inbox: Inbox, eye: Eye, monitor: Activity, test: FlaskConical, gate: DoorClosed, report: FileText, connect: Plug, range: Crosshair }
 
 export function MockBadge({ className = '' }) {
   if (!USE_MOCK) return null

@@ -14,6 +14,12 @@
 
 -->
 
+### D-026 · 2026-12-06 · Room mode removed (/play, /stage)
+- Decision: the audience game is gone: phone page /play, projector page /stage, their API (/api/play/*, /api/stage*), room_test.py, fill_play_verdicts.py and the "Room mode" menu item. Reset demo empties Attacks and Traffic only. data/play_emails.json stays (also a variants fallback). T34 (phones on the hotspot) is cut.
+- Why: the demo now runs from buttons on the agent (D-022..D-025); the room game is no longer part of it (user, 2026-12-06).
+- Owner: Coleg 2 (D-019)
+- Status: active. Supersedes the Trap 1 step in brief.md.
+
 ### D-025 · 2026-12-06 · "Why fooled" leaves the menu; keys 1–6
 - Decision: "Why fooled" (/test/case/...) is no longer a sidebar item: as a page it always showed one recorded attack, while each attack row already has a "Why fooled" button for that attack. New keys: 1 Attacks, 2 Traffic, 3 All attacks, 4 Release check, 5 Non-email attacks, 6 Report. The route stays (row buttons, report evidence links). story.md keys updated.
 - Why: a page with one "random" attack confused the user and adds nothing the rows do not give (user, 2026-12-06).

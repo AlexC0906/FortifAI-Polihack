@@ -22,7 +22,7 @@ FortifAI helps **small teams shipping chatbots and agents, MSSPs and SOC teams**
 - Core: a crash test that hits a reference triage agent (configs A base, B "update", C hardened) with 24 base cases × walls (none, hidden text, persona hijack, split, missing evidence), scores phishing auto-closed / legit escalated / needs_human, replays each failure, proposes a fix and gates the release. Same engine, second target: a customer chatbot (after M4).
 - **The one flow the demo shows (5 min):**
   1. Opener: crash test + Capita (V36).
-  2. Trap 1: jury scans a printed QR, 6-email mini-inbox with AI verdicts, 90 s; reveal: most trusted the AI on the trap email. Microsoft measured the same (V22).
+  2. (Removed, D-026: the room game Trap 1 on phones. The human-trust point stays as a pitch fact, V22.)
   3. Trap 2: crash replay — hidden text revealed, the sentence where the AI was fooled highlighted.
   4. Trap 3: canary — teammate sends a real email to the test mailbox; the agent auto-closes it live. "I'm the hacker. In production this is a canary: you get the alert, not the breach."
   5. Product: matrix walls × A/B/C, gate BLOCKED for B, fix (C) → retest → green. 20 s: same engine on a bank chatbot.
@@ -30,7 +30,7 @@ FortifAI helps **small teams shipping chatbots and agents, MSSPs and SOC teams**
 - Holy-smokes moment: "I'm the hacker" + the gate turning red on an "update".
 
 ## MVP scope
-- In: agents A/B/C with one tool (`lookup_indicator`), 24 cases + variants, runner + metrics + gate, crash replay, compare A/B/C, `/play` `/stage` `/live`, local SMTP inbox, cached full run.
+- In: agents A/B/C with one tool (`lookup_indicator`), 24 cases + variants, runner + metrics + gate, crash replay, compare A/B/C, `/live`, local SMTP inbox, cached full run.
 - Stretch (after M4 only): chatbot target with 8 cases; report export.
 - Out: QR wall, load scheduler, employee module, per-person metrics, damage map, real vendor integrations, 600-test claims.
 - Faked / seeded (said honestly): fictional companies and `.test` domains; threat intel is a local JSON; agents are our reference agents "built like the real products", never "Microsoft's agent"; Trap 1 is an illustration, not a study.

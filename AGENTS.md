@@ -109,5 +109,5 @@ Plugins every teammate gets (declared in `.claude/settings.json`, installed when
 - Code layout: the brief's `vigil/backend` and `vigil/frontend` live at `src/backend/` and `src/frontend/` (§2 map wins). API keys only in `.env`, never in git.
 - Run locally (planned): `uvicorn app:app --reload` in `src/backend`; `npm run dev` in `src/frontend` (port 5173); `smtp_inbox.py` listens on `0.0.0.0:1025`.
 - Test / check: `python test_5_cases.py` in `src/backend` (runs the first 5 cases through agent A). Labels are set and checked by humans, never by an LLM.
-- Deploy / demo URL: everything runs on one laptop; judges' phones reach it over the same hotspot (laptop IP) or `cloudflared tunnel --url http://localhost:5173` as plan B.
+- Deploy / demo URL: everything runs on one laptop; the demo is shown from the laptop on the projector (room mode removed, D-026).
 - Demo safety rules: only fictional companies and `.test` domains, no real brands impersonated, no real malicious links, the agent takes no real actions, emails go only to our local SMTP, nothing per person is ever shown (room/team totals only).

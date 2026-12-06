@@ -72,7 +72,7 @@ pip install -r requirements.txt -r agents/requirements.txt
 cp .env.example .env                                  # put your keys here; .env is never committed
 uvicorn app:app --host 0.0.0.0 --port 8000
 
-# frontend (port 5173): /test, /test/gate, /test/range, /monitor, /live, /report, /connect; audience: /play, /stage
+# frontend (port 5173): /test, /test/gate, /test/range, /monitor, /live, /report, /connect
 cd src/frontend
 npm ci && npm run dev                                 # npm ci installs the exact versions in package-lock.json
 
@@ -88,8 +88,7 @@ python send_mail.py --to <demo IP> --variant P05-hidden_text --watch
 Checks (from `src/backend`; none of them call a model unless noted):
 
 ```bash
-python reset_demo.py         # before every rehearsal (or the Reset demo button): empties Attacks, Traffic, the room game, Guard OFF, checks the official run -> READY
-python room_test.py          # 40 phones on /play: /stage counts right, the rate limit lets the room through
+python reset_demo.py         # before every rehearsal (or the Reset demo button): empties Attacks and Traffic, Guard OFF, checks the official run -> READY
 python check_backend.py      # end-to-end against a running server (one live email: a few model calls)
 python check_data.py         # data, detectors, secrets scan
 python check_gateway.py      # gateway routing and masking
@@ -104,7 +103,7 @@ cd eval && python vigil_eval.py run --pack vigil-email-100 --agent C --split dev
 - **Least privilege:** the agent has one read-only lookup tool and can take no action; it only gives a verdict. Any error or malformed answer goes to a human.
 - **Zero customer data:** fictional companies, `.test` domains only, no real brands or malicious links. Emails go only to our local SMTP inbox. The runner is designed to run inside the customer's network.
 - **Admin routes** (start a run, reset the stage, live ingest, Guard switch) accept only the demo laptop, checked on the real peer IP. `X-Forwarded-For` is never trusted.
-- **Abuse limits:** request body capped at 256 KB, per-client rate limits, Watch previews masked and cut to 200 characters. The audience phones see room totals only, never individual answers.
+- **Abuse limits:** request body capped at 256 KB, per-client rate limits, Watch previews masked and cut to 200 characters.
 - **Secrets:** keys live only in `.env`, and `scan_secrets.py` checks the repo and its history.
 - **Defence in depth:** detectors + hardened agent + Guard + release gate. No single layer is trusted alone.
 

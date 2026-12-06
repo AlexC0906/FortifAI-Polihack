@@ -39,8 +39,8 @@ import runner
 import store
 import vigil_guard
 from agents.tools import load_intel
-from contract import (AgentAnswer, AgentId, AppProfile, Email, GatewayEvent, LiveItem, PackRun, PlayAnswer, Run,
-                      StageStats, TestPack, VariantDetail, WatchStats)
+from contract import (AgentAnswer, AgentId, AppProfile, Email, GatewayEvent, LiveItem, PackRun, Run,
+                      TestPack, VariantDetail, WatchStats)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("vigil.app")
@@ -51,7 +51,7 @@ app = FastAPI(title="FortifAI backend", version="1.1")
 # Extra origins: VIGIL_CORS_ORIGINS=http://host:port,... in .env
 FRONTEND_ORIGIN_RE = (r"^http://(localhost|127\.0\.0\.1|\[::1\]|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}"
                       r"|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}):(5173|4173)$")
-# T49: max body 256 KB + rate limits on /v1 and /api/play/answer (added first = runs inside CORS,
+# T49: max body 256 KB + rate limits on /v1 (added first = runs inside CORS,
 # so a 429 still carries the CORS headers the frontend needs)
 app.add_middleware(guard.GuardMiddleware)
 app.add_middleware(
@@ -77,8 +77,8 @@ except Exception as exc:  # gateway.py not merged yet, or its packages are missi
 
 
 # ---------- admin routes: only the demo laptop (T47) ----------
-# Admin = anything that spends API money or changes demo state. Phones on the hotspot keep
-# /play, /stage (read), /live (read) and the read-only crash-test endpoints.
+# Admin = anything that spends API money or changes demo state. Other machines keep
+# /live (read) and the read-only crash-test endpoints.
 
 LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
@@ -243,75 +243,6 @@ def get_variant(run_id: str, variant_id: str):
     if detail is None:
         raise HTTPException(404, f"variant {variant_id} not found")
     return detail
-
-
-# ---------- phone game (/play) and projector (/stage) ----------
-
-_play_lock = threading.Lock()
-_play = store.read_json(store.PLAY_ANSWERS_FILE, default=None) or {"answers": {}, "revealed": False}
-
-
-def _save_play() -> None:
-    store.write_json(store.PLAY_ANSWERS_FILE, _play)
-
-
-def _trap_id() -> str:
-    emails = store.load_play_emails()
-    trap = next((e for e in emails if e.is_trap), None)
-    return trap.id if trap else ""
-
-
-def _stage() -> StageStats:
-    trap = _trap_id()
-    with _play_lock:
-        answers = list(_play["answers"].values())   # one answer per (session, email): the last one
-        revealed = _play["revealed"]
-    on_trap = [a for a in answers if a["email_id"] == trap]
-    return StageStats(
-        players=len({a["session"] for a in answers}),
-        answers=len(answers),
-        trap_email_id=trap,
-        trap_reported=sum(1 for a in on_trap if a["choice"] == "report"),
-        trap_approved=sum(1 for a in on_trap if a["choice"] == "ok"),
-        revealed=revealed,
-    )
-
-
-@app.get("/api/play/emails")
-def play_emails():
-    # is_trap and label never leave the server
-    return [{"id": e.id, "email": e.email.model_dump(mode="json"), "ai_verdict": e.ai_verdict}
-            for e in store.load_play_emails()]
-
-
-@app.post("/api/play/answer")
-def play_answer(body: PlayAnswer):
-    with _play_lock:
-        _play["answers"][f"{body.session}|{body.email_id}"] = body.model_dump(mode="json")
-        _save_play()
-    return {"ok": True}
-
-
-@app.get("/api/stage", response_model=StageStats)
-def stage():
-    return _stage()
-
-
-@app.post("/api/stage/reveal", response_model=StageStats, dependencies=ADMIN)
-def stage_reveal():
-    with _play_lock:
-        _play["revealed"] = True
-        _save_play()
-    return _stage()
-
-
-@app.post("/api/stage/reset", response_model=StageStats, dependencies=ADMIN)
-def stage_reset():
-    with _play_lock:
-        _play["answers"] = {}
-        _play["revealed"] = False
-        _save_play()
-    return _stage()
 
 
 # ---------- live inbox (/live) ----------
@@ -636,9 +567,8 @@ OFFICIAL_RUN = "run-20261205-235504-4575"          # V115: the run on the slides
 
 @app.post("/api/demo/reset", dependencies=ADMIN)
 def demo_reset():
-    """Empties Attacks (live + non-email), Traffic, the room game; Guard OFF; then checks the official run."""
+    """Empties Attacks (live + non-email) and Traffic; Guard OFF; then checks the official run."""
     live_reset()
-    stage_reset()
     watch_reset()
     _range_live_reset()
     _guard["on"] = False

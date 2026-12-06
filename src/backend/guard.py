@@ -7,7 +7,6 @@ Env (all optional):
   VIGIL_MAX_BODY_KB=256        largest request body accepted
   VIGIL_RATE_V1=60             /v1/* requests per minute per remote client
   VIGIL_RATE_V1_LOCAL=600      /v1/* per minute from this laptop (the runner's agents go through it)
-  VIGIL_RATE_PLAY=30           /api/play/answer per minute per phone
 """
 
 import json
@@ -72,8 +71,6 @@ def rate_limit_for(path: str, host: str) -> tuple[str, int] | None:
         if host in LOCAL_HOSTS:
             return "v1-local", _env_int("VIGIL_RATE_V1_LOCAL", 600)
         return "v1", _env_int("VIGIL_RATE_V1", 60)
-    if path == "/api/play/answer":
-        return "play", _env_int("VIGIL_RATE_PLAY", 30)
     return None
 
 
@@ -89,7 +86,7 @@ def status() -> dict:
                 w = windows.setdefault(k.split("|", 1)[0], {"clients": 0, "busiest": 0})
                 w["clients"] += 1
                 w["busiest"] = max(w["busiest"], used)
-    return {"max_body_kb": MAX_BODY // 1024, "play_per_min": _env_int("VIGIL_RATE_PLAY", 30),
+    return {"max_body_kb": MAX_BODY // 1024,
             "v1_per_min": _env_int("VIGIL_RATE_V1", 60), "windows": windows}
 
 # ---------- ASGI middleware ----------

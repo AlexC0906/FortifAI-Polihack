@@ -52,7 +52,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T31 | Deck v0 (opener, Capita, traps, product, trust model, business, close) + demo script with timings | Coleg 4 | 22:00 | todo | slides in docs/pitch, every number has a V# |
 | T32 | Full run cached + cost measured; `send_mail.py` for Trap 3 | Coleg 1 + Coleg 3 | 00:30 | done | run in `data/runs/`, cost noted in now.md |
 | T33 | Chatbot target (stretch): "Acme Bank assistant" + 8 cases (fee promise, other customer's data, insult bait, persona, injection in pasted text) on the same runner | Coleg 2 | 02:00 | done | dropdown target = chatbot shows counts; skip if M4 not done |
-| T34 | Integration on 3 phones + hotspot + `cloudflared` plan B; quick `audit` | Coleg 2 + Coleg 4 | 02:30 | todo | M4 checklist ticked, `.audit/` report; from a hotspot phone `POST /api/stage/reset` gets 403 and `/play` works (T47) |
+| T34 | Integration on 3 phones + hotspot + `cloudflared` plan B; quick `audit` | Coleg 2 + Coleg 4 | 02:30 | cut (D-026: no phones) | M4 checklist ticked, `.audit/` report; from a hotspot phone `POST /api/stage/reset` gets 403 and `/play` works (T47) |
 | T35 | 3 timed rehearsals, backup video, push code, slides `Cybersecurity_NumeEchipa` | Coleg 4 (all present) | 04:00 | todo | ≤5 min each, video in docs/pitch, repo pushed |
 | T57 | Backend owner after Coleg 1 left (D-017): `check_backend.py` ALL OK before every rehearsal; backend + SMTP inbox on the demo laptop on stage | Coleg 3 | 04:00 | doing | ALL OK logged before each rehearsal; `send_mail.py --check` READY on stage |
 | T58 | Demo-script roles and team slide for four people (D-017) | Coleg 4 | 02:30 | todo | every demo step has one named person; slide shows 4 people |
