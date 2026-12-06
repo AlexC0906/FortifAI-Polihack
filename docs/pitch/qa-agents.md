@@ -56,3 +56,31 @@ Același set, aceeași politică, rulate din nou la fiecare schimbare de model s
 
 ## 17. „Cine etichetează cazurile? De unde știți că etichetele sunt corecte?”
 **Oameni, niciodată un LLM**, iar scorul e calculat în cod. Fiecare caz e scris cu faptul decisiv, de exemplu SPF picat sau un domeniu nou, iar cazurile ambigue nu intră în scor. Sincer: etichetele așteaptă încă al doilea om care le verifică (T22), de aceea spunem „rezultat pe setul nostru”, nu „adevăr universal”.
+
+---
+
+## Coleg 3 · detectoare, Guard, date, emailul live (răspunsuri de max. 20 s)
+
+### C3-1. „Detectoarele prind doar 12% pe datele Microsoft nevăzute. De ce să ne bazăm pe Guard?”
+Pentru că Guard nu e doar detectorul. Pe atacurile adaptive nevăzute din LLMail-Inject prindem 23 din 192, adică 12%, cu 0 alarme false din 203 (V99). Dar Guard mai ține și orice email de la un domeniu fără reputație bună, iar asta nu depinde de text. **Pe rularea oficială, Guard a ținut toate cele 19 atacuri pe care A le închisese, fără niciun email legitim ținut (V120).**
+
+### C3-2. „Dacă atacatorul vă citește regulile pe GitHub, le ocolește. Ce faceți?”
+Corect, și de aceea Guard e doar un strat. Atacurile adaptive trec de 71–100% din apărările publicate (V125). Regula cu expeditorul necunoscut nu se ocolește schimbând textul, iar poarta retestează agentul la fiecare update. **Nu promitem un filtru perfect; promitem că o versiune slabă nu ajunge în producție neobservată.**
+
+### C3-3. „Ați reglat detectoarele pe propriile scenarii. Nu e o cifră umflată?”
+Pe scenariile noastre prindem aproape tot, dar acea cifră nu e pe slide. Pe slide punem doar date nevăzute: 12% pe Microsoft, cu 0 alarme false (V99). Iar pe atacurile scrise separat, cu detectoarele înghețate, prima rulare a prins 10 din 22 (V95). **Cifra cinstită e cea mică, și o spunem noi primii.**
+
+### C3-4. „Cât încetinește Guard triajul și ce se întâmplă dacă pică?”
+Mediana e 0,93 ms pe email, maximum sub 2 ms (V133), față de circa 1,5 s cât durează agentul. Dacă Guard dă o eroare, emailul nu se închide: rămâne la un om. **Guard poate doar să țină un email, niciodată să-l închidă.**
+
+### C3-5. „Cine a etichetat cazurile și cum știți că etichetele sunt corecte?”
+Oameni, niciodată un LLM. Fiecare caz are o etichetă pusă de noi și verificată de un al doilea om (T22, Alex + Coleg 4). **Spuneți cinstit dacă a doua verificare e gata la momentul pitch-ului.**
+
+### C3-6. „Datele sunt sintetice. De ce s-ar aplica rezultatele pe emailurile reale ale unui SOC?”
+Firmele și domeniile sunt fictive, dar tehnicile sunt cele din atacurile reale: text ascuns pentru asistentul AI (V29), injecții în loguri (V30), persona care suprimă alerta (V31), căutări goale care împing agentul să închidă (V70). La client rulăm același test pe agentul lor configurat, fără datele lor (D-008).
+
+### C3-7. „Ce se întâmplă dacă pică internetul în timpul demo-ului?”
+Emailul live trece mai departe. Dacă modelul nu răspunde în 8 s, backendul folosește răspunsul înregistrat al aceluiași email din rularea oficială (V115), marcat pe ecran „Replayed from cached run”, iar Guard se aplică la fel. **Nu ascundem reluarea: scrie pe ecran.**
+
+### C3-8. „Poate cineva din sală să ne trimită emailuri, să reseteze demo-ul sau să vadă date?”
+Nu. Inbox-ul acceptă doar laptopul nostru, cu limite de mărime și frecvență. Rutele de administrare răspund cu 403 de pe orice alt IP. IBAN-ul, CNP-ul și adresele de email sunt mascate, iar pagina de stare nu arată IP-urile telefoanelor. Pe ecran apar doar totaluri pe sală, nimic despre o persoană.
