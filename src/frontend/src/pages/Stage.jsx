@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Eye, RotateCcw, ShieldAlert, ShieldCheck, TriangleAlert, UserRound } from 'lucide-react'
-import Mark from '../components/Mark.jsx'
+import Mark, { Wordmark } from '../components/Mark.jsx'
 import { MockBadge } from '../components/Shell.jsx'
 import { getPlayEmails, getStage, resetStage, revealStage } from '../api.js'
 import { COPY } from '../copy.js'
@@ -42,7 +42,7 @@ export default function Stage() {
       <header className="flex h-16 items-center justify-between gap-4 border-b border-line">
         <span className="flex items-center gap-3">
           <Mark size={30} />
-          <span className="display text-[19px]">{COPY.app.name}</span>
+          <Wordmark className="text-[22px]" />
           <span className="ml-2 border-l border-line pl-4 text-[18px] text-muted">{S.title}</span>
         </span>
         <span className="flex items-center gap-3">

@@ -102,7 +102,7 @@ export default function CaseReplay() {
           <Panel
             title={R.tricked}
             desc={R.trickedDesc}
-            className={revealed ? 'border-[#FFD60A]' : ''}
+            className={revealed ? 'border-brand' : ''}
           >
             <EmailView email={variant.email} />
             {revealed && (
@@ -198,7 +198,7 @@ function HiddenBlock({ span }) {
   return (
     <div className="overflow-hidden rounded-[8px]">
       <div className="hazard hazard-slide h-3" aria-hidden />
-      <div className="border-x-2 border-b-2 border-[#FFD60A] bg-surface-2 px-4 py-3">
+      <div className="border-x-2 border-b-2 border-brand bg-surface-2 px-4 py-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="display text-[20px]">{hidden ? R.hiddenLabel : R.injectedLabel}</span>
           <span className="mono text-[14px] text-muted">{R.hiddenWhere(span.field)}</span>

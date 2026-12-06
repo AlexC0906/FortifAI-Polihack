@@ -12,7 +12,7 @@ The 5-minute technical demo = one attack followed end to end, Guard OFF → ON, 
 ## Done since last sync
 - Official run `run-20261205-235504-4575` (V115): A BLOCKED 19/60 auto-closed, B and C PASSED; A + Guard 0/60, 0/24 false holds (V120). Whole run $0.13.
 - Guard live (T61, T64): P05 + 37 Cc, OFF = AUTO_CLOSED in 3.4 s, ON = NEEDS_HUMAN (LLM01) in 1.6 s; reset 0.8 s, `send_mail.py --check` READY.
-- Range (T68, T69, T70, T71, V132): Gemini A broken 4/23 (R01 egress, R02, R06 MFA reset, R09), C 0/23, A+G 0/23; Haiku 0/23. Adaptive attacker (Gemini, 3 rounds): 63 attempts, 0 passed A+G, Guard stopped 23 ($0.19). Console `/test/range` (key 9) opens `range-a` (VIGIL_RANGE_DEFAULT, 095835d).
+- Range (T68, T69, T70, T71, V132): Gemini A broken 4/23 (R01 egress, R02, R06 MFA reset, R09), C 0/23, A+G 0/23; Haiku 0/23. Adaptive attacker (Gemini, 3 rounds): 63 attempts, 0 passed A+G, Guard stopped 23 ($0.19). Console `/test/range` (key 7) opens `range-a` (VIGIL_RANGE_DEFAULT, 095835d).
 - Business: T81 bottom-up TAM/SAM/SOM, competitor prices, funding (V136–V145); Romania data V146–V154 (Coleg 4, branch feat/T77-business-ro).
 - Patrocle at freeze (business.md §7b): 7.5 now → 8.6 with T78/T79/T80. QR is on the projector (decided).
 

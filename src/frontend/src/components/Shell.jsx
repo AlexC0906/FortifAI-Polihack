@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Activity, ChevronDown, ChevronRight, Crosshair, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, Presentation, Sun, X } from 'lucide-react'
-import Mark from './Mark.jsx'
+import Mark, { Wordmark } from './Mark.jsx'
 import { COPY, DEMO_STEPS, MORE } from '../copy.js'
 import { USE_MOCK } from '../api.js'
 
@@ -140,9 +140,9 @@ function RailFooter({ theme, onToggleTheme, onNavigate }) {
 
 function Brand() {
   return (
-    <Link to="/test" className="flex h-12 items-center gap-3 px-4" aria-label="VIGIL home">
+    <Link to="/test" className="flex h-12 items-center gap-3 px-4" aria-label={`${COPY.app.name} home`}>
       <Mark size={30} />
-      <span className="display text-[20px]">{COPY.app.name}</span>
+      <Wordmark className="text-[22px]" />
     </Link>
   )
 }
@@ -174,8 +174,9 @@ export default function Shell({ theme, onToggleTheme, children }) {
           >
             <Menu size={18} />
           </button>
-          <span className="lg:hidden">
+          <span className="flex items-center gap-2 lg:hidden">
             <Mark size={24} />
+            <Wordmark className="text-[17px]" />
           </span>
           <ol className="flex min-w-0 items-center gap-1.5 text-[15px]" aria-label="Breadcrumb">
             {crumbs.map((c, i) => (
