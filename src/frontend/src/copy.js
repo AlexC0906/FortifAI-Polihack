@@ -565,6 +565,7 @@ export const COPY = {
     connectedBefore: 'client = OpenAI(api_key=KEY)',
     connectedAfter: 'client = OpenAI(base_url="http://fortifai:8000/v1", api_key=KEY)',
     connectedNote: 'No new SDK. The gateway runs inside your network and works with any OpenAI-compatible model.',
+    sentNote: 'Sent. Each attack now reaches the agent, and the agent asks its AI model: the requests appear below in a few seconds. Red = a detector fired; click a row for the evidence.',
     emptyTitle: 'Nothing has reached the AI yet',
     emptyBody: 'This screen shows what the AI model actually receives. Send an attack and watch it pass through FortifAI:',
     howSteps: [
