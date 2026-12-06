@@ -37,9 +37,7 @@ def main() -> int:
         return 1
     print(f"backend {BASE} | latest run {res['latest_run']} | Attacks, Traffic, room game emptied | Guard OFF")
     if res["problems"]:
-        print("NOT READY:
-  - " + "
-  - ".join(res["problems"]))
+        print("NOT READY:\n  - " + "\n  - ".join(res["problems"]))
         return 1
     print("READY")
     return 0
