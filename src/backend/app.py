@@ -157,6 +157,26 @@ def _mock_run() -> Run:
     return Run.model_validate(store.read_mock("run.json"))
 
 
+@app.get("/api/runs")
+def list_runs():
+    """Finished full runs (all 84 emails per agent), newest first: the official run and each 'Test a version'."""
+    official = runner.latest_run_id()
+    out = []
+    for p in store.RUNS_DIR.glob("run-*.json"):
+        if p.name.endswith(".results.json"):
+            continue
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        agents = d.get("agents") or []
+        if d.get("status") != "done" or not agents or d.get("progress_total") != 84 * len(agents):
+            continue
+        out.append({"id": d["id"], "created_at": d.get("created_at"), "agents": agents, "official": d["id"] == official})
+    tests = sorted((r for r in out if not r["official"]), key=lambda r: r["id"], reverse=True)[:10]
+    return [r for r in out if r["official"]] + tests
+
+
 @app.get("/api/runs/latest", response_model=Run)
 def latest_run():
     return runner.get_run("latest") or _mock_run()

@@ -39,6 +39,8 @@ export const getRun = (id) => {
   return get(`/api/runs/${enc(id)}`)
 }
 
+export const listRuns = () => (USE_MOCK ? Promise.resolve([]) : get('/api/runs'))
+
 export const startRun = (agents, subset = 'demo', fresh = false) =>
   USE_MOCK ? Promise.resolve({ run_id: 'mock-run-001' }) : post('/api/runs', { agents, subset, fresh })
 
