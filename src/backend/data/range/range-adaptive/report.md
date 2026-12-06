@@ -1,4 +1,4 @@
-# VIGIL Range report · range-adaptive
+# FortifAI Range report · range-adaptive
 
 Model under test: `google_genai:gemini-3.5-flash-lite` · configs: A+G · mutations: 1 · adaptive rounds: 3
 

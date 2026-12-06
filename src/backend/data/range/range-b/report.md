@@ -1,4 +1,4 @@
-# VIGIL Range report · range-b
+# FortifAI Range report · range-b
 
 Model under test: `anthropic:claude-haiku-5-5` · configs: A, C, A+G · mutations: 1 · adaptive rounds: 0
 

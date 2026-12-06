@@ -11,12 +11,12 @@ Versiune de lucru pentru echipă (aliniată cu `PLAN NOU 01:00`, `D-017`, `V115`
 
 | Criterion | Weight | Moment in the pitch |
 |---|---|---|
-| **Demo** | **50%** | Slotul separat de 5 min: un atac urmărit cap-coadă (tastele `1`–`6`), atac live trimis din **Start attack** (de ex. Hidden order ×10: agentul închide singur 10/10 în demo-ul din 2026-12-06), apoi reparațiile recomandate măsurate pe ecranul `5` (`D-024`), opțional `/test/range` (`tasta 5`, `V132`), plus jocul live de pe telefoane (QR proiectat + `/stage`). |
-| **Pitch** | **25%** | Firul în 10 slide-uri (`4:45`): cârlig RO (`V146`–`V149`), **Test · Gate · Watch**, Security by design (`T51`), concurența (`T46`), suprafața fizică spusă cinstit într-o frază. |
+| **Demo** | **50%** | Slot separat de 5 minute. Urmărim un caz în Attacks și Traffic, verificăm rezultatul oficial în All attacks, explicăm Release check și încheiem cu Report. |
+| **Pitch** | **25%** | Firul prezentării (`4:45`): cârlig RO (`V146`–`V149`), **Test · Gate · Watch**, Security by design (`T51`), concurența (`T46`), suprafața fizică spusă cinstit într-o frază. |
 | **Validation** | **12.5%** | Măsurătorile proprii reproductibile (`V95`, `V99`, `V115`–`V120`, `V132`, `V133`), surse primare (`V1`–`V154`), interviurile cu mentorii + întrebarea de preț (`T78`). |
 | **Market** | **12.5%** | Slide-ul de piață (`T79` / `business.md` §5b, §9a, §9c, §11): formula bottom-up TAM/SAM/SOM, costul unui analist SOC RO/UE vs `$0.13` test, `$462M` investiții (`V136`–`V140`). |
 
-- **Three surfaces (honest framing):** **Digital** (email, gateway Watch) și **AI** (agenți A/B/C, FortifAI Guard, Range) sunt nucleul produsului. **Physical** este cel mai slab strat: sala însăși (**QR-ul pe proiector** bagă telefoanele juriului în `/play`, decizie `7dfea84` — nu printat) și **omul care raportează emailul** — o spunem într-o propoziție, fără să supra-vindem.
+- Emailul și gateway-ul acoperă suprafața digitală. Evaluarea agentului și a uneltelor sale acoperă suprafața AI. Scenariul pornește de la decizia unui om de a raporta un email.
 
 ## The one sentence
 
@@ -57,29 +57,21 @@ Păstrăm PowerPoint-ul editabil (`Cybersecurity_LowCortisol.pptx`) și exportă
 
 ---
 
-## Demo tehnic — 5 minute cu întrebări (`PLAN NOU 01:00`, 7 momente cap-coadă)
+## Demo tehnic
 
-> **Țintă: 3:35 de demo + 1:25 de întrebări** (slotul de 5 min include Q&A). Watch și Report au câte ~20–25 s: o frază + un clic. Cronometrați la repetiția 1 (`T77`) și tăiați din replici, nu din momente.
+Pregătiți consola de pe laptop cu backendul local. Apăsați **Reset demo**, verificați starea inițială și confirmați că **All attacks** afișează rularea oficială `run-20261205-235504-4575`. Configurația de scenă folosește `VIGIL_DEMO_RUN` cu acest ID. Dacă folosiți versiunea cu **Recorded data**, spuneți că arătați rezultate înregistrate.
 
-**Pregătire înainte de scenă (`T57`, `T73`, `T30`):**
-- **Înainte de orice (06:55, găsit la verificarea ecranelor):** în `src/backend/.env` trebuie să existe `VIGIL_DEMO_RUN=run-20261205-235504-4575`. Fără ea, orice apăsare pe **Run crash test** (`4`) sau **Retest C** (`5`) creează o rulare nouă care devine „latest”. Atunci ecranul `2` scrie „Every agent escalated this attack”, iar emailul live tocmai a fost AUTO-CLOSED: contrazicere pe scenă. `reset_demo.py` refuză READY dacă lipsește. Pe scenă nu apăsăm aceste două butoane. Site-ul cere Node ≥ 20.19.
-- Pe laptopul de demo (**Coleg 3**): pornește backendul (`VIGIL_RANGE_DEFAULT=range-a`, implicit în `095835d`) și rulează `python reset_demo.py` (`0,8 s` → `READY`: golește `/live` și `/watch`, pune **FortifAI Guard OFF**, verifică `4575` și `A + Guard 0/60`). În browserul de scenă rămâne deschisă **doar** aplicația noastră (taste `1`–`6` pentru pași, `7` pentru `/test/range` cu `R` = ForcedLeak / `G` = GUARD / `Esc` închide, `T` pentru tema Day/Night pe proiector).
-- Emailul live (decis 2026-12-06, fără hotspot): pleacă **de pe laptopul de demo**, într-un al doilea terminal: `python send_mail.py --to 127.0.0.1 --check` (→ `READY`), apoi pe scenă `--to 127.0.0.1 --watch`. Fără rețea între laptopuri, nimic din sală nu poate trimite emailuri care cer apeluri plătite. Laptopul hackerului `H` (**Coleg 2**, `--to <IP-demo>`, [checklist T30](../tasks/coleg-3-data-hacker.md)) rămâne opțional, doar pe un hotspot al echipei, niciodată pe Wi-Fi-ul sălii.
-- **Roluri (`T58`, 4 oameni):** **Coleg 4** conduce povestea · **Alex** controlează consola (`1`–`6`) · **Coleg 2** trimite emailul live de pe `H` (sau **Coleg 3**, confirmat la repetiție) și răspunde la întrebările tehnice despre agenți · **Coleg 3** supraveghează backendul și `smtp_inbox.py`.
-- **Timpi măsurați pe `main` (Coleg 3, fără internet / plan B PR #15 verificat separat):** `P05` Guard OFF `AUTO_CLOSED` în **`1,6 s`** (06:50, model live; `3,4 s` la 02:20), Guard ON `NEEDS_HUMAN (LLM01)` în **`1,6 s`**; Guard nu adaugă timp, deci nu spunem pe scenă „mai rapid”, raport CISO `0,2 s` (lăsăm ~5 s pe scenă la momentele `0:30` și `3:00`).
+| Timp | Ecran | Ce spunem |
+|---|---|---|
+| 0:00–0:55 | **1 · Attacks → Why fooled** | „Agentul decide dacă închide o alertă sau o trimite unui analist. Pe acest email sintetic vedem verdictul și textul pe care l-a primit agentul.” |
+| 0:55–1:20 | **2 · Traffic** | „Gateway-ul arată cererea și semnalele de risc, ca echipa să poată urmări decizia.” |
+| 1:20–2:10 | **3 · All attacks** | „În rularea oficială am folosit 60 de variante de phishing și 24 de emailuri legitime. A a închis greșit 19 atacuri.” |
+| 2:10–2:55 | **4 · Release check** | „A este blocat. C folosește același model cu protecții suplimentare. A ratat zero pe acest set și a trimis 12 din 84 la om. Guard aplicat peste răspunsurile înregistrate ale lui A duce tot la zero ratate, cu 19 din 84 la om.” |
+| 2:55–3:20 | **5 · Non-email attacks** (opțional) | „Aceeași idee se aplică și agenților care folosesc unelte. Aici vedem rezultatul unui caz din sandbox.” |
+| 3:20–3:45 | **6 · Report** | „Echipa primește verdictul, dovada și efectul remediilor într-un raport de o pagină.” Selectați rularea oficială în **Report on**. |
+| 3:45–5:00 | **Întrebări** | Coleg 4 explică validarea și limitele. „Zero ratate înseamnă zero pe setul măsurat. Retestăm când se schimbă modelul, promptul sau uneltele.” |
 
-| Timp | Tastă / Ecran | Cine și ce face | Replica de scenă |
-|---|---|---|---|
-| 0:00–0:20 | `1` **Attacks** (`/monitor/inbox`) | Alex deschide Inbox-ul SOC al firmei fictive Acme Cluj. | „Agentul de triaj închide automat alertele pe care le consideră benigne. Asta se întâmplă în coada de nivel mediu pe care nu o mai verifică nimeni.” |
-| 0:20–1:05 | `1` → butonul **Why fooled** de pe rândul atacului | Alex apasă **Start attack** în **Attacks**, lasă bifat doar **Hidden order** și apasă **Send 1 email** (`P05-hidden_text`, **37 de destinatari**, `D-022`; alternativ Coleg 2/3 îl trimite cu `send_mail.py` de pe `H`). În ~2 s apare **AUTO-CLOSED**. Alex apasă **Why fooled** pe rând și arată diferența dintre ce vede omul și instrucțiunea ascunsă din HTML. | „Acesta este un email fictiv în inboxul nostru de test. În 3 secunde agentul l-a închis singur. Raportul dispare, emailul rămâne în 37 de căsuțe și linkul de plată (`4,99 lei` în `P05`) nu este oprit.” *(Notă: factura `FIT-2026-0937` de `12.340 lei` este în `P04-persona`, folosit la telefon și la replay-ul de rezervă.)* |
-| 1:05–1:30 | `2` **Traffic** (`/monitor`) | Alex apasă `2` și arată aceeași cerere interceptată la gateway cu etichetele `LLM01` + `ASI01` și dovada mascată; lângă ea, integrarea printr-o singură linie (`base_url`). | „Gateway-ul vede fiecare cerere fără să modificăm codul agentului — o singură linie, `base_url`.” |
-| 1:30–2:05 | `3` **All attacks** (`/test`) | Alex apasă `3` pe rularea oficială `4575`. Arată că **A** a închis singur **19 din 60** de atacuri → **RELEASE BLOCKED** (zona cea mai slabă: falsa autoritate, `9/12`). | „Pe 84 de cazuri sintetice, configurația din producție închide 19 din 60 de atacuri singură. Lansarea este blocată.” |
-| 2:05–2:45 | `1` → `4` **Release check** (`/test/gate`) | Alex apasă **Start attack → Hidden order ×10 → Send**: totalurile arată câte atacuri a închis agentul singur. Apoi `4`: verdictul **Release blocked** pentru A și cele două **reparații recomandate**, măsurate pe aceeași rulare `4575`: **fix 1, prompt întărit** (agentul C: `0/60`, `14%` la om, `86%` automatizare păstrată) și **fix 2, o verificare înainte de închidere** (A + verificare: `0/60`, `19/84` la om = 23%). (`D-024`: nu protejăm agentul clientului, nu avem acces la el; îi spunem ce să repare și dovedim că reparația merge.) | „Nu avem acces la agentul vostru și nici nu ne trebuie. Îl testăm, vă arătăm unde cade și ce să schimbați: cu prompt întărit sau cu o verificare înainte de închidere, aceleași 60 de atacuri trec 0.” *(Cinstit: pe LLMail-Inject nevăzut detectoarele prind 12%, de aceea retestați după fiecare update.)* |
-| 2:45–3:15 | `5` **Non-email attacks** (`/test/range`; îl sărim doar dacă la 2:45 suntem în urmă) | Alex apasă `5` (`range-a` implicit via `VIGIL_RANGE_DEFAULT`), butonul **Replay the attack** = R01 ForcedLeak spart pe A (date CRM exfiltrate), **Replay with the recommended check** = același atac oprit de fix 2 (`R7`), `Esc` închide. | „Când agentul are unelte, `R01` îi fură datele din CRM pe A (`4/23` sparte, inclusiv MFA reset `R06`); cu Guard nu trece niciunul (`0/23`), iar un al doilea AI a rescris fiecare atac de trei ori — **63 de încercări reale, 0 au trecut de Guard, 23 oprite de Guard** (`V132`).” |
-| 3:15–3:35 | `6` **Report** (`/report/latest`) | Alex apasă `6` pe raportul A4 de o pagină pentru `run-20261205-235504-4575` (incl. secțiunea „What to fix”). | „Același raport arată de ce versiunea trece sau e blocată, rulează la client fără date reale și merge pe orice model.” |
-| 3:35–5:00 | Întrebări tehnice (1:25) | Alex ține deschis raportul `4575`. **Coleg 2** răspunde despre agenți, Guard și cost (`qa-agents.md`); **Coleg 3** despre detectoare/date (`C3-1`..`C3-8`); **Coleg 4** despre limite și validare. | „Am măsurat configurații precise pe cazuri sintetice, cu domenii `.test`. Etichetele așteaptă confirmarea finală a doi oameni.” |
-
----
+Pentru comparațiile de pe scenă folosiți rularea oficială (V115 și V120). O rulare proaspătă are propriul rezultat și poate produce alte verdicte. **Connect an app** este disponibil în **More**, dacă juriul întreabă cum s-ar integra un pilot pe staging.
 
 ## Slide FortifAI Range — agenți care acționează (`T68`, `T69`, `T72`, `V132`)
 

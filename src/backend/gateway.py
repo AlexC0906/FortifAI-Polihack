@@ -1,7 +1,7 @@
 """FortifAI Watch gateway (D-011): an OpenAI-compatible endpoint between an app and its model.
 
     app.include_router(gateway.router)          # Coleg 1, in app.py
-    client = OpenAI(base_url="http://<vigil>:8000/v1", api_key="any")   # a customer's one-line integration
+    client = OpenAI(base_url="http://<fortifai-host>:8000/v1", api_key="any")   # a customer's one-line integration
 
 POST /v1/chat/completions: scan the input with detectors.scan_input, forward to the real model
 (through agents.llm, so Gemini / Claude / Kimi / OpenAI all work), scan the answer with
