@@ -14,6 +14,12 @@
 
 -->
 
+### D-030 · 2026-12-06 · Closing page: contact is only "Vezi codul"; fonts served locally; wording checked
+- Decision: the GitHub-issue button and the team cards are removed; the contact block keeps the ask (staging endpoint + 30 min with an analyst) and one "Vezi codul" button. Fonts (Archivo, IBM Plex Mono, OFL) are served from `src/contact/fonts/`, so the page makes no third-party requests. Wording re-checked against V115, V120, V132, V146, V148 and `contract.py` (max 1 attack closed alone), with the adaptive-attacker limit added to "Ce nu pretindem".
+- Why: user feedback 2026-12-06: the team cards said nothing useful; the page must leave nothing for the jury to pick at.
+- Owner: Alex
+- Status: active. Supersedes the contact-block part of D-029.
+
 ### D-029 · 2026-12-06 · Closing page on Vercel, rewritten as a one-page summary
 - Decision: `src/contact/index.html` is served by Vercel (https://fortifai-contact.vercel.app, project `fortifai-contact` in team LowCortisol, root `src/contact`, every push to `main` redeploys). New QR: `docs/design/assets/fortifai-contact-qr.png` / `.svg`. The page is now a phone-first summary in Romanian: the hidden-instruction email, RO 2025 numbers (V146, V148), the 60-cell crash grid with three switches (A 19/60, fix 1 C 0/60, fix 2 check 0/60 with the 19 held for a human; V115, V120), the Range (4/23 → 0/23, adaptive 0/63; V132), Test · Gate · Watch, "Ce nu pretindem", and a contact block (GitHub issue + team cards; names go in the `TEAM` array). Wording follows D-024 (FortifAI recommends, no live Guard).
 - Why: the user wants a QR the jury and public can scan to a page that is pleasant to read and ends with a way to contact us (2026-12-06).
