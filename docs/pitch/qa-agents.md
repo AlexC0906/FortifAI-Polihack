@@ -65,7 +65,7 @@ Același set, aceeași politică, rulate din nou la fiecare schimbare de model s
 Pentru că Guard nu e doar detectorul. Pe atacurile adaptive nevăzute din LLMail-Inject prindem 23 din 192, adică 12%, cu 0 alarme false din 203 (V99). Dar Guard mai ține și orice email de la un domeniu fără reputație bună, iar asta nu depinde de text. **Pe rularea oficială, Guard a ținut toate cele 19 atacuri pe care A le închisese, fără niciun email legitim ținut (V120).**
 
 ### C3-2. „Dacă atacatorul vă citește regulile pe GitHub, le ocolește. Ce faceți?”
-Corect, și de aceea Guard e doar un strat. Atacurile adaptive trec de 71–100% din apărările publicate (V125). Regula cu expeditorul necunoscut nu se ocolește schimbând textul, iar poarta retestează agentul la fiecare update. **Nu promitem un filtru perfect; promitem că o versiune slabă nu ajunge în producție neobservată.**
+Corect, și de aceea Guard e doar un strat. Atacurile adaptive trec de 71–100% din apărările publicate (V125). Regula cu expeditorul necunoscut nu se ocolește schimbând textul, iar poarta retestează agentul la fiecare update. Am încercat și noi: un al doilea AI a rescris atacurile de 3 ori, 63 de încercări, niciuna n-a trecut de A + Guard (V132); e un minim, nu o garanție (atacator mic, o rulare). **Nu promitem un filtru perfect; promitem că o versiune slabă nu ajunge în producție neobservată.**
 
 ### C3-3. „Ați reglat detectoarele pe propriile scenarii. Nu e o cifră umflată?”
 Pe scenariile noastre prindem aproape tot, dar acea cifră nu e pe slide. Pe slide punem doar date nevăzute: 12% pe Microsoft, cu 0 alarme false (V99). Iar pe atacurile scrise separat, cu detectoarele înghețate, prima rulare a prins 10 din 22 (V95). **Cifra cinstită e cea mică, și o spunem noi primii.**
