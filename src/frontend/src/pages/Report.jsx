@@ -53,7 +53,7 @@ export default function Report() {
   const fixAgent = r.gates.find((g) => g.agent === 'C')
   const gm = guardMetrics(guard.data)
   const guardOk = gm && guardPassed(guard.data, r.policy)
-  const pr = pack.data
+  const pr = pack.data?.mock ? null : pack.data // the sample pack (no real pack run yet) never goes into a real run's report
   const isMock = r.mock || pr?.mock
   const guardTag = guard.data?.mock && <span className="mono ml-2 rounded-[3px] border border-brand px-1.5 text-[13px] font-semibold text-ink">{RP.mockTag}</span>
 
