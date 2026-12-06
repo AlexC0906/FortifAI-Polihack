@@ -354,12 +354,14 @@ Target: 5–10 real people from the target group. Log each one right after the c
 
 | # | Date | Who (role, not name) | Last time it happened | What they did about it | What it cost them | Current tool / workaround | Commitment signal | Key quote |
 |---|---|---|---|---|---|---|---|---|
-| I1 | | | | | | | none / time / money / intro | |
+| I1 | 2026-12-05 ~17:40 | Industry mentor (M4) | Discussed how teams would bring agent testing into their existing workflow | Asked for easy onboarding, monitoring, version comparisons and a report | Not discussed | Microsoft Foundry came up as a comparison | Feedback and time | Paraphrase. Attribution permission unrecorded. |
+| I2 | 2026-12-05 afternoon | Industry mentor (M5) | Discussed barriers for smaller customers that buy AI through providers | Suggested a test endpoint with synthetic data and distribution through builders or MSSPs | Not discussed | Builders and MSSPs as distribution channels | Feedback and time | Paraphrase. Attribution permission unrecorded. |
+| I3 | 2026-12-05 ~19:30 | Industry mentor (M6) | Described how people review high-priority alerts while classifiers handle lower-priority alerts | Recommended least privilege and checking for regressions after updates | Not discussed | Human review and classifiers | Feedback and time | Paraphrase. Attribution and volume figure require permission. |
 
 VIGIL interviews: priority the Bitdefender mentor. End every interview with: "Who signed the last purchase of a SOC/AI tool, roughly what did it cost, and would you give a test endpoint (not data) to an outside tester?"
 
 Patterns so far:
-- Desk research only (no interviews yet). First-hand quotes found online: see section 4 notes and `docs/research/raw/`.
+- The team documented qualitative feedback on integration, access and regression testing. Price and pilot commitment are unconfirmed. See M4–M6 in [the mentor feedback notes](../pitch/mentor-feedback.md).
 
 ## 4. Competitors and alternatives
 Include "do nothing" and spreadsheets/WhatsApp groups — those are the real competitors.
