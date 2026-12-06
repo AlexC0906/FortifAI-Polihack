@@ -98,10 +98,46 @@ export function AgentBadge({ id, size = 32 }) {
   return (
     <span
       className="mono inline-flex shrink-0 items-center justify-center rounded-[3px] border border-line-strong bg-surface-2 font-semibold"
-      style={{ width: size, height: size, fontSize: size * 0.55 }}
-      aria-label={`Agent ${id}`}
+      style={{ width: size, height: size, fontSize: size * (String(id).length > 1 ? 0.4 : 0.55) }}
+      aria-hidden
     >
       {id}
+    </span>
+  )
+}
+
+// The real model name from /api/agents; hidden when the backend runs its offline stand-in.
+export function realModel(info) {
+  const m = info?.model
+  return m && !/fake|no api|\(MODEL_/i.test(m) ? m : null
+}
+
+// "Acme triage agent · in production" + its subtitle; the letter stays a small label.
+export function AgentName({ id, info, size = 'md', showSub = true, className = '' }) {
+  const a = COPY.agents[id] ?? {}
+  const model = realModel(info)
+  const big = size === 'lg'
+  return (
+    <span className={`flex min-w-0 items-center gap-2.5 ${className}`}>
+      <AgentBadge id={id === 'G' ? 'A+' : id} size={big ? 30 : 24} />
+      <span className="min-w-0 leading-tight">
+        <span className={`block font-semibold text-ink ${big ? 'text-[18px]' : 'text-[15px]'}`}>
+          {id === 'G' ? (
+            a.name
+          ) : (
+            <>
+              <span className="text-muted">{COPY.agents.product} · </span>
+              {a.role}
+            </>
+          )}
+        </span>
+        {showSub && (
+          <span className="block truncate text-[13px] font-normal text-muted">
+            {a.sub}
+            {model && <span className="mono ml-2">{model}</span>}
+          </span>
+        )}
+      </span>
     </span>
   )
 }

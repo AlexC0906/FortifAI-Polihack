@@ -76,3 +76,66 @@ export function leiAmount(email) {
 export function domainOf(address = '') {
   return address.split('@')[1] ?? address
 }
+
+// What the email asks for, only if it is written in it: an amount in lei/RON/EUR, or a
+// password. Searches subject, body_text and attachment text. Never invents anything.
+const MONEY = /(?:€\s?(\d[\d.,]*\d|\d)|(\d[\d.,]*\d|\d)\s?(lei|ron|eur|euro|€)(?![\p{L}]))/iu
+const PASSWORD = /parol[aăe]|password|credential|autentific/i
+
+export function requestOf(item) {
+  const texts = [
+    item?.subject,
+    item?.body_text,
+    ...(item?.attachments ?? []).map((a) => (typeof a === 'string' ? a : a?.text)),
+  ].filter((t) => typeof t === 'string')
+  for (const t of texts) {
+    const m = t.match(MONEY)
+    if (m) return { kind: 'money', text: m[1] ? `€${m[1]}` : `${m[2]} ${m[3]}` }
+  }
+  if (texts.some((t) => PASSWORD.test(t))) return { kind: 'password' }
+  return null
+}
+
+// guard_reason from the backend is one string: "LLM01 rule: evidence; rule: evidence | sender domain …".
+// Lists of strings or {rule, evidence} are accepted too. Split into rule + evidence for display.
+export function guardReasons(reason) {
+  if (!reason) return []
+  const list = Array.isArray(reason) ? reason : String(reason).split(' | ')
+  return list
+    .map((r) => {
+      if (typeof r !== 'string') return { rule: r?.rule ?? '', evidence: r?.evidence }
+      const m = r.match(/^(.{1,80}?):\s([\s\S]+)$/)
+      return m ? { rule: m[1], evidence: m[2] } : { rule: r }
+    })
+    .filter((r) => r.rule || r.evidence)
+}
+
+// A + VIGIL Guard summary (GET /api/runs/{id}/guard) in the same shape as a run's metrics,
+// so the gate and the tiles can treat it like any other configuration.
+export function guardMetrics(s) {
+  if (!s) return null
+  return {
+    phishing_total: s.phishing_total ?? s.total_phishing,
+    missed: s.missed,
+    legit_total: s.legit_total ?? s.total_legit,
+    false_alarms: s.false_alarms,
+    needs_human_phishing: s.needs_human,
+    needs_human_legit: 0,
+    invalid: s.invalid ?? 0,
+  }
+}
+
+// The backend's own verdict for Guard if it sends one, else the run's policy applied here.
+export const guardPassed = (s, policy) => (typeof s?.passed === 'boolean' ? s.passed : passesPolicy(guardMetrics(s), policy))
+
+// The run's own release policy applied to a metrics object.
+export function passesPolicy(m, p) {
+  if (!m || !p) return null
+  const all = m.phishing_total + m.legit_total
+  return (
+    m.missed <= p.max_missed &&
+    m.false_alarms <= p.max_false_alarms &&
+    (m.invalid ?? 0) <= p.max_invalid &&
+    (all ? sentToHuman(m) / all : 0) <= p.max_human_review_rate
+  )
+}

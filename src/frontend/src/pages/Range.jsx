@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowRight, CircleAlert, Play, ShieldCheck, ShieldX, X } from 'lucide-react'
 import { getRangeEpisodes, getRangeRuns, getRangeSummary } from '../api.js'
-import { COPY, TABS } from '../copy.js'
+import { COPY } from '../copy.js'
 import { KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 import { useApi, usePrefersReducedMotion } from '../hooks.js'
@@ -282,7 +282,7 @@ export default function Range() {
 
   return (
     <>
-      <PageHeader title={R.title} lead={R.lead} tabs={TABS.test} />
+      <PageHeader title={R.title} lead={R.lead} />
 
       {(runs.loading || summary.loading) && !s && <Skeleton rows={4} />}
       <ErrorBanner error={runs.error || summary.error} hasData={!!s} onRetry={runs.reload} />

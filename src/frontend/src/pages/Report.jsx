@@ -1,16 +1,18 @@
 import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { PageHeader } from '../components/Page.jsx'
-import { Printer, ShieldCheck } from 'lucide-react'
-import { getAgents, getPackRun, getRun, getVariant } from '../api.js'
+import { DoorClosed, Printer, ShieldCheck, Wrench } from 'lucide-react'
+import { getAgents, getGuardSummary, getPackRun, getRun, getVariant } from '../api.js'
 import { COPY, WALL_NAMES, WALL_OWASP } from '../copy.js'
 import { useApi } from '../hooks.js'
-import { dateOf } from '../format.js'
+import { dateOf, guardMetrics, guardPassed } from '../format.js'
 import Mark from '../components/Mark.jsx'
 import { OwaspChip, Stamp, StatusPill } from '../components/Status.jsx'
 import { ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
 const RP = COPY.report
+// The replay per wall where the agent in production is fooled (same map as the crash test, V96/V107).
+const FOOLED_A = { persona: 'P04-persona', hidden_text: 'P01-hidden_text' }
 
 export default function Report() {
   const { runId } = useParams()
@@ -20,7 +22,9 @@ export default function Report() {
   const pack = useApi(() => getPackRun('latest').catch(() => null), [])
 
   const r = run.data
-  const candidate = r ? (r.metrics.B ? 'B' : r.agents[r.agents.length - 1]) : null
+  // The story: the agent in production is the one under test.
+  const candidate = r ? (r.metrics.A ? 'A' : r.agents[0]) : null
+  const guard = useApi(() => (r ? getGuardSummary(r.id) : Promise.resolve(null)), [r?.id])
 
   // Worst walls for the release candidate (the "none" row is the control).
   const worstCells = useMemo(() => {
@@ -33,7 +37,7 @@ export default function Report() {
 
   const worstAttack = worstCells.find((c) => c.wall !== 'none') ?? worstCells[0]
   const evidenceId = worstAttack
-    ? (r.changed_a_to_b.find((v) => v.endsWith(`-${worstAttack.wall}`)) ?? worstAttack.variant_ids[0])
+    ? (FOOLED_A[worstAttack.wall] ?? worstAttack.variant_ids[0])
     : null
   const evidence = useApi(
     () => (r && evidenceId ? getVariant(r.id, evidenceId).catch(() => null) : Promise.resolve(null)),
@@ -47,8 +51,11 @@ export default function Report() {
   const cm = r.metrics[candidate]
   const cg = r.gates.find((g) => g.agent === candidate)
   const fixAgent = r.gates.find((g) => g.agent === 'C')
+  const gm = guardMetrics(guard.data)
+  const guardOk = gm && guardPassed(guard.data, r.policy)
   const pr = pack.data
   const isMock = r.mock || pr?.mock
+  const guardTag = guard.data?.mock && <span className="mono ml-2 rounded-[3px] border border-brand px-1.5 text-[13px] font-semibold text-ink">{RP.mockTag}</span>
 
   return (
     <div>
@@ -99,10 +106,19 @@ export default function Report() {
                 {!cg.passed && worstAttack && RP.fixFirst(RP.fixWhat[worstAttack.wall], WALL_OWASP[worstAttack.wall][0])}
               </p>
             )}
-            {fixAgent?.passed && candidate !== 'C' && (
+            {fixAgent?.passed && candidate !== 'C' && r.metrics.C && (
               <p className="mt-3 flex items-start gap-2 text-[18px] text-success">
                 <ShieldCheck size={20} className="mt-1 shrink-0" aria-hidden />
-                {RP.fixReady('C')}
+                {RP.fixPassed(r.metrics.C)}
+              </p>
+            )}
+            {guardOk && (
+              <p className="mt-2 flex items-start gap-2 text-[18px] text-success">
+                <ShieldCheck size={20} className="mt-1 shrink-0" aria-hidden />
+                <span>
+                  {RP.guardPassed(gm)}
+                  {guardTag}
+                </span>
               </p>
             )}
           </div>
@@ -171,17 +187,33 @@ export default function Report() {
           </Section>
         )}
 
-        {/* How we fixed it */}
-        {info.C && (
-          <Section title={RP.fixTitle}>
-            <p>{RP.fixLead('C', info.C.name)}</p>
-            <ul className="mt-2 list-disc space-y-1 pl-6">
-              {info.C.hardening.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-          </Section>
-        )}
+        {/* How VIGIL protects: Guard, the fix, the gate */}
+        <Section title={RP.protectTitle}>
+          <ul className="space-y-4">
+            <Protect Icon={ShieldCheck} title={RP.protectGuard}>
+              <p>{RP.protectGuardBody}</p>
+              {gm && (
+                <p className="mt-1 text-muted">
+                  {RP.protectGuardNumbers(gm)}
+                  {guardTag}
+                </p>
+              )}
+            </Protect>
+            {info.C && (
+              <Protect Icon={Wrench} title={RP.protectFix}>
+                <p>{RP.protectFixBody}</p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-6">
+                  {info.C.hardening.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              </Protect>
+            )}
+            <Protect Icon={DoorClosed} title={RP.protectGate}>
+              <p>{RP.protectGateBody(r.policy)}</p>
+            </Protect>
+          </ul>
+        </Section>
 
         {/* Method */}
         <Section title={RP.methodTitle}>
@@ -199,6 +231,20 @@ export default function Report() {
         </footer>
       </article>
     </div>
+  )
+}
+
+function Protect({ Icon, title, children }) {
+  return (
+    <li className="avoid-break flex items-start gap-3">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-strong" aria-hidden>
+        <Icon size={16} strokeWidth={1.9} />
+      </span>
+      <div className="min-w-0">
+        <h3 className="text-[17px] font-semibold">{title}</h3>
+        {children}
+      </div>
+    </li>
   )
 }
 
@@ -273,7 +319,7 @@ function Evidence({ detail }) {
         <div key={i} className="mt-2">
           <div className="hazard h-1.5 rounded-t-[2px]" aria-hidden />
           <p className="mono border-x border-b border-line px-3 py-2 text-[14px]">
-            <span className="font-sans font-semibold">{RP.hiddenText}: </span>
+            <span className="font-sans font-semibold">{s.field === 'body_html' ? RP.hiddenText : RP.injectedText}: </span>
             {s.text}
           </p>
         </div>

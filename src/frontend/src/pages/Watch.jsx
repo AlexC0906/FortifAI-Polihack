@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { X } from 'lucide-react'
+import { Minus, Plus, Radar, X } from 'lucide-react'
 import { API_BASE, getWatchEvents, getWatchStats } from '../api.js'
-import { COPY, OWASP_NAMES, TABS } from '../copy.js'
+import { COPY, OWASP_NAMES } from '../copy.js'
 import { KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
 import { useApi } from '../hooks.js'
 import { pct, timeOf, usd } from '../format.js'
 import { OwaspChip, StatusPill } from '../components/Status.jsx'
-import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
+import { ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
 const W = COPY.watch
 
@@ -29,13 +29,31 @@ export default function Watch() {
 
   if ((events.loading && !events.data) || (stats.loading && !st)) return <Skeleton rows={4} />
 
+  // No traffic yet: say what this screen is for instead of showing a row of zeros.
+  const idle = list.length === 0 && !st?.requests
+
   return (
     <div>
       <ErrorBanner error={events.error ?? stats.error} hasData={!!(events.data || st)} onRetry={events.reload} />
 
-      <PageHeader title={COPY.nav.monitor} lead={W.subtitle} actions={<LiveDot label={W.live} />} tabs={TABS.monitor} />
+      <PageHeader title={COPY.nav.monitor} lead={W.subtitle} actions={<LiveDot label={W.live} />} />
 
-      {st && (
+      {idle && (
+        <div className="grid-12">
+          <section className="panel col-span-12 flex flex-col items-start gap-3 px-7 py-10 xl:col-span-7">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-line-strong text-muted" aria-hidden>
+              <Radar size={28} strokeWidth={1.75} />
+            </span>
+            <h2 className="heading text-[26px]">{W.emptyTitle}</h2>
+            <p className="max-w-[52ch] text-[17px] leading-snug text-muted">{W.emptyBody}</p>
+          </section>
+          <div className="col-span-12 xl:col-span-5">
+            <OneLine />
+          </div>
+        </div>
+      )}
+
+      {!idle && st && (
         <StatusHero
           tone={st.flagged ? 'danger' : 'success'}
           title={st.flagged ? W.heroFlagged(st.flagged, st.requests) : W.heroClean(st.requests)}
@@ -48,7 +66,7 @@ export default function Watch() {
         />
       )}
 
-      {st && (
+      {!idle && st && (
         <KpiRow>
           <Readout label={W.requests} value={st.requests} sub={W.since(timeOf(st.since))} extra={<Sparkline values={st.per_minute} />} />
           <Readout label={W.flagged} value={st.flagged} tone={st.flagged ? 'text-danger' : ''} sub={st.requests ? `${pct(st.flagged / st.requests)} ${W.ofRequests}` : null} />
@@ -57,12 +75,11 @@ export default function Watch() {
         </KpiRow>
       )}
 
+      {!idle && (
       <div className="grid-12">
         <Panel className="col-span-12 xl:col-span-8" title={W.feed} desc={W.feedHint} bodyClass="pb-2">
           {list.length === 0 ? (
-            <div className="px-6 pb-4">
-              <Empty>{W.empty}</Empty>
-            </div>
+            <p className="px-6 pb-4 text-[16px] text-muted">{W.emptyBody}</p>
           ) : (
             <ul className="divide-y divide-[var(--border)] border-t border-line">
               {list.map((e) => (
@@ -82,6 +99,13 @@ export default function Watch() {
                     </span>
                     <StatusPill status={e.status} size="sm" />
                     <span className="col-start-2 col-end-4 truncate text-[15px] text-muted">{e.preview_in}</span>
+                    {e.flags.slice(0, 2).map((f, i) => (
+                      // the rule that fired and its evidence: plain text, never HTML
+                      <span key={i} className="mono col-start-2 col-end-4 flex min-w-0 items-baseline gap-2 text-[14px]">
+                        <span className="shrink-0 font-semibold text-danger">{f.rule}</span>
+                        <span className="truncate text-muted">{f.evidence}</span>
+                      </span>
+                    ))}
                   </button>
                 </li>
               ))}
@@ -89,12 +113,35 @@ export default function Watch() {
           )}
         </Panel>
 
-        <div className="col-span-12 xl:col-span-4">{st && <ByOwasp byOwasp={st.by_owasp} />}</div>
+        <div className="col-span-12 flex flex-col gap-6 xl:col-span-4">
+          <OneLine />
+          {st && <ByOwasp byOwasp={st.by_owasp} />}
+        </div>
         <div className="col-span-12">{st && <Drift rows={st.by_version} />}</div>
       </div>
+      )}
 
       {open && <EventPanel event={open} onClose={() => setOpenId(null)} />}
     </div>
+  )
+}
+
+// The whole integration: one changed line in the agent's code.
+function OneLine() {
+  return (
+    <Panel title={W.connected}>
+      <pre className="mono overflow-x-auto rounded-[8px] border border-line text-[14px] leading-relaxed">
+        <span className="flex items-start gap-2 bg-danger-soft px-3 py-1.5">
+          <Minus size={14} className="mt-1 shrink-0 text-danger" aria-label="removed" />
+          <span className="whitespace-pre-wrap break-words">{W.connectedBefore}</span>
+        </span>
+        <span className="flex items-start gap-2 bg-success-soft px-3 py-1.5">
+          <Plus size={14} className="mt-1 shrink-0 text-success" aria-label="added" />
+          <span className="whitespace-pre-wrap break-words">{W.connectedAfter}</span>
+        </span>
+      </pre>
+      <p className="mt-3 text-[16px] font-semibold">{W.connectedNote}</p>
+    </Panel>
   )
 }
 

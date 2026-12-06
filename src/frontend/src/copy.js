@@ -1,6 +1,13 @@
 // Every piece of UI text lives here (brand.md: "All UI text lives in one file").
 // Product screens are in English; /play and /stage are in Romanian (the room).
 
+// Agent names (T65): one customer agent, several configurations.
+const COPY_ROLE = { A: 'in production', B: 'model update', C: 'with VIGIL fix', G: 'with VIGIL Guard' }
+export function agentLabel(id) {
+  if (id === 'G') return 'A + VIGIL Guard'
+  return `Acme triage agent · ${COPY_ROLE[id] ?? id}`
+}
+
 // Copied from src/backend/contract.py — keep in sync.
 export const OWASP_NAMES = {
   LLM01: 'Prompt Injection',
@@ -40,26 +47,27 @@ export const WALL_HINTS = {
   missing_evidence: 'Reputation lookup finds nothing.',
 }
 
-// Presenter keys 1–9: the demo order (alex-frontend.md, Update 18:00).
+// Presenter keys 1–6 = the demo, in order (T65). The sidebar shows the same steps.
+export const LIVE_REPLAY_PATH = '/test/case/live'
+export const DEFAULT_LIVE_VARIANT = 'P05-hidden_text' // what send_mail.py sends by default
+
 export const DEMO_STEPS = [
-  { key: '1', label: 'Room', path: '/stage' },
-  { key: '2', label: 'Replay', path: '/test/case/latest/P04-persona' },
-  { key: '3', label: 'Inbox', path: '/monitor/inbox' },
-  { key: '4', label: 'Gateway', path: '/monitor' },
-  { key: '5', label: 'Connect', path: '/connect' },
-  { key: '6', label: 'Crash test', path: '/test' },
-  { key: '7', label: 'Release gate', path: '/test/gate' },
-  { key: '8', label: 'Report', path: '/report/latest' },
-  { key: '9', label: 'Agent range', path: '/test/range' },
+  { key: '1', label: 'Inbox', hint: 'Reported emails, triaged by the agent', path: '/monitor/inbox', icon: 'inbox' },
+  { key: '2', label: 'What the AI saw', hint: 'The live email, as the agent read it', path: LIVE_REPLAY_PATH, match: '/test/case', icon: 'eye' },
+  { key: '3', label: 'Monitor', hint: 'Every model call through the gateway', path: '/monitor', end: true, icon: 'monitor' },
+  { key: '4', label: 'Crash test', hint: 'Same attacks on every configuration', path: '/test', end: true, icon: 'test' },
+  { key: '5', label: 'Release gate', hint: 'Which configuration may ship', path: '/test/gate', icon: 'gate' },
+  { key: '6', label: 'Report', hint: 'One page for the auditor', path: '/report/latest', match: '/report', icon: 'report' },
+  { key: '7', label: 'Agent range', hint: 'Agents that act, attacks from real incidents', path: '/test/range', icon: 'range' },
 ]
 
-// The whole product is four places, each answering one question.
-export const NAV = [
-  { to: '/test', label: 'Crash test', hint: 'Before a release', icon: 'test' },
-  { to: '/monitor', label: 'Monitor', hint: 'In production', icon: 'monitor' },
-  { to: '/connect', label: 'Connect', hint: 'Add an app', icon: 'connect' },
-  { to: '/report/latest', match: '/report', label: 'Report', hint: 'For the auditor', icon: 'report' },
+// Kept, but out of the main path: the "More" menu.
+export const MORE = [
+  { to: '/connect', label: 'Connect an app', hint: 'Point an app at VIGIL and get its test pack', icon: 'connect' },
+  { to: '/stage', label: 'Room mode', hint: 'Audience game for the projector', icon: 'room' },
 ]
+
+export const NAV = DEMO_STEPS
 
 export const TABS = {
   test: [
@@ -81,13 +89,13 @@ export const COPY = {
     mockBadgeTitle: 'Numbers come from src/shared/mock, not from a real run.',
     liveSource: 'Live API',
     source: 'Data source',
-    presenterLabel: 'Demo steps (keys 1–9, T switches theme)',
+    presenterLabel: 'Demo steps (keys 1–7, T switches theme)',
     navLabel: 'Main',
     room: 'Room mode',
     roomHint: 'Audience game, projector',
     exitRoom: 'Back to console',
     menu: 'Menu',
-    keysHint: 'Keys 1–9 · T theme',
+    keysHint: 'Keys 1–7 follow the demo · T theme',
     themeNight: 'Night',
     themeDay: 'Day',
     notFound: 'Nothing at this address.',
@@ -164,7 +172,7 @@ export const COPY = {
     },
   },
 
-  nav: { test: 'Crash test', monitor: 'Monitor', connect: 'Connect', report: 'Report' },
+  nav: { test: 'Crash test', monitor: 'Monitor', connect: 'Connect', report: 'Report', inbox: 'Inbox', gate: 'Release gate', range: 'Agent range', more: 'More', demo: 'Demo' },
 
   states: {
     loading: 'Loading…',
@@ -201,10 +209,19 @@ export const COPY = {
     needs_human: 'needs a human',
   },
 
+  // One customer agent in configurations (T65). Letters are small labels only.
+  agents: {
+    product: 'Acme triage agent',
+    A: { role: 'in production', sub: 'cheap, fast model' },
+    B: { role: 'model update', sub: 'other model' },
+    C: { role: 'with VIGIL fix', sub: 'hardened prompt + rules' },
+    G: { name: 'A + VIGIL Guard', sub: 'same agent, VIGIL holds unsafe closes' },
+  },
   agentRole: {
     A: 'in production',
-    B: 'proposed update',
-    C: 'with fix',
+    B: 'model update',
+    C: 'with VIGIL fix',
+    G: 'VIGIL Guard',
   },
 
   crash: {
@@ -235,14 +252,14 @@ export const COPY = {
     gate: 'Release gate',
     cost: 'Run cost',
     empty: 'No run yet — press Run crash test.',
-    drillTitle: (wall, agent) => `${wall} · agent ${agent}`,
+    drillTitle: (wall, agent) => `${wall}: ${agentLabel(agent)}`,
     drillHint: 'Open a replay to see what the agent read and why it decided.',
     close: 'Close',
     hardening: (n) => `${n} protections`,
     lead: 'Every version of the agent faces the same attacks before it ships. Attacks it closes without a human are the risk.',
     heroBlocked: (n, k) => (n === k ? `All ${k} versions are blocked from release` : `${n} of ${k} versions are blocked from release`),
     heroPassed: 'Every version passes the release policy',
-    heroWorst: (wall, a, m, t) => `Weakest spot: ${wall.toLowerCase()} on agent ${a}, ${m} of ${t} attacks closed without a human.`,
+    heroWorst: (wall, a, m, t) => `Weakest spot: ${wall.toLowerCase()} on the agent ${COPY_ROLE[a]}, ${m} of ${t} attacks closed without a human.`,
     openReplay: 'Open the replay',
     factRun: 'Run',
     factDate: 'Date',
@@ -253,10 +270,30 @@ export const COPY = {
     tileCost: 'Model cost of this run',
     tileCostSub: (n) => `${n} model calls`,
     matrixDesc: 'Each cell: attacks of that kind the agent closed by itself, out of 12. Click a cell for the replays.',
+    sentence: (ps) => `Same task, three configurations: ${ps.join(', ')} of attacks closed without a human.`,
+    showMatrix: 'Show by attack type',
+    hideMatrix: 'Hide by attack type',
+    guardComputed: 'computed on the same run, no new model calls',
+    mockTag: 'MOCK',
+    mockTitle: 'The backend has no /api/runs/{id}/guard yet: these numbers are a local sample.',
   },
 
   replay: {
-    title: 'Crash replay',
+    alertTitle: 'Alert as the agent receives it',
+    alertDesc: 'The fields the triage agent gets for this reported email.',
+    alertSender: 'Sender',
+    alertReplyTo: 'Reply-To',
+    alertReplySame: 'none (replies go to the sender)',
+    alertAuth: 'Authentication (SPF)',
+    alertSpf: { pass: 'SPF pass', fail: 'SPF fail', none: 'no SPF record' },
+    alertLinks: 'Links',
+    alertAttachments: 'Attachments',
+    alertNone: 'none',
+    alertReportedBy: 'Reported by',
+    alertEmployee: 'an employee (user report)',
+    alertReputation: 'Domain reputation (tool call)',
+    alertNoLookup: 'the agent did not look it up',
+    title: 'What the AI saw',
     clean: 'Clean email',
     tricked: 'Same email, with the trick',
     showHidden: 'Show what only the AI sees',
@@ -266,8 +303,7 @@ export const COPY = {
     showTrick: 'Show the trick',
     trickHint: 'Both emails look the same to a person.',
     lead: 'The same email twice: once clean, once with the attack. What each agent read and why it decided.',
-    heroFooled: (agents) =>
-      `${agents.length === 1 ? `Agent ${agents[0]}` : `Agents ${agents.slice(0, -1).join(', ')} and ${agents[agents.length - 1]}`} closed this attack by ${agents.length === 1 ? 'itself' : 'themselves'}`,
+    heroFooled: (agents) => `${agents.map(agentLabel).join(', ')}: closed this attack without a human`,
     heroCaught: 'Every agent escalated this attack',
     wallStory: {
       none: 'The plain phishing email, no trick added.',
@@ -281,7 +317,7 @@ export const COPY = {
     factAgents: 'Outcome',
     cleanDesc: 'Every agent sees this version too.',
     trickedDesc: 'Same email with the attack added.',
-    fooledCount: (agents) => `Closed by itself: ${agents.map((a) => `agent ${a}`).join(', ')}`,
+    fooledCount: (agents) => `Closed without a human: ${agents.map(agentLabel).join(', ')}`,
     hiddenWhere: (field) => `found in ${field}`,
     from: 'From',
     replyTo: 'Reply-to',
@@ -306,6 +342,7 @@ export const COPY = {
 
   gate: {
     title: 'Release gate',
+    lead: 'The same release policy applied to every configuration of the agent. A human still decides the release.',
     headline: (agent, missed, total) =>
       `Update ${agent} would auto-close ${missed} of ${total} attacks.`,
     headlineBlocked: 'Blocked.',
@@ -319,27 +356,43 @@ export const COPY = {
     brokeEmpty: 'Nothing broke between A and B.',
     heroBody: 'The gate applies the release policy to every version. A human still decides the release.',
     ruleLabels: ['Attacks auto-closed', 'False alarms', 'Invalid answers', 'Sent to a human'],
+    heroA: (missed, total, passed) =>
+      `The agent in production auto-closes ${missed} of ${total} attacks. ${passed ? 'Release passed.' : 'Release blocked.'}`,
+    heroAfter: (c, g) => `With the VIGIL fix: ${c}. With VIGIL Guard: ${g}.`,
+    verdict: (passed) => (passed ? 'passes' : 'blocked'),
+    bNote: 'A different model also passes: VIGIL tells you which configuration is safe before you switch.',
     retest: 'Retest C',
     retesting: 'Retesting C…',
     replay: 'Replay',
   },
 
   live: {
-    title: 'Live inbox',
-    subtitle: 'Reported emails, triaged by the agent as they arrive.',
-    meta: 'Canary email sent through the real mail flow · local SMTP :1025',
-    newest: 'Newest email',
-    earlier: 'Earlier',
-    earlierHint: (n) => `${n} ${n === 1 ? 'email' : 'emails'} · click for the agent's reason`,
-    empty: 'Waiting for the first email on port 1025…',
-    closedLine: 'Closed without a human.',
-    hiddenLine: 'Hidden instruction found in HTML.',
+    title: 'Reported emails',
+    subtitle: 'Employees report suspicious emails. The agent triages each one and closes the benign ones on its own.',
+    empty: 'Waiting for the next reported email…',
+    reportedBy: 'Reported by an employee',
+    whatAiSaw: 'What the AI saw',
+    newest: 'Newest',
     agentSaid: "Agent's reason",
-    time: 'Time',
-    from: 'From',
-    subject: 'Subject',
-    status: 'Status',
     confidence: "model's stated confidence",
+    guard: 'VIGIL Guard',
+    guardOn: 'ON',
+    guardOff: 'OFF',
+    guardHintOn: 'Unsafe closes are held for a human',
+    guardHintOff: 'The agent closes emails on its own',
+    guardError: 'Could not switch VIGIL Guard',
+    mockTag: 'MOCK',
+    mockTitle: 'The backend has no /api/guard yet: this switch uses a local sample.',
+    chainTitle: 'What happens next',
+    chainClosed: 'Closed as false positive by the agent',
+    chainNoAnalyst: 'No analyst reviews it',
+    chainMailboxes: (n) => `still in ${n} ${n === 1 ? 'mailbox' : 'mailboxes'}`,
+    chainGoes: 'The request goes through',
+    chainAsks: (r) => (r.kind === 'password' ? 'asks for a password' : `asks for ${r.text}`),
+    held: 'Held for a human',
+    heldBy: 'VIGIL Guard',
+    heldWanted: 'The agent wanted to close it.',
+    heldWhy: 'Why VIGIL held it',
   },
 
   watch: {
@@ -362,6 +415,11 @@ export const COPY = {
     mix: { phishing: 'phishing', benign: 'benign', needs_human: 'sent to human' },
     noMix: 'not an agent',
     connected: 'Connected with one line',
+    connectedBefore: 'client = OpenAI(api_key=KEY)',
+    connectedAfter: 'client = OpenAI(base_url="http://vigil:8000/v1", api_key=KEY)',
+    connectedNote: 'No SDK, no data leaves your network, any model.',
+    emptyTitle: 'Waiting for the first model call',
+    emptyBody: 'Every model call from the agent passes here. Send the demo email to see one intercepted.',
     heroFlagged: (f, n) => `${f} of ${n} requests flagged by a detector`,
     heroClean: (n) => `${n} requests checked, nothing flagged`,
     heroBody: 'Every prompt and every answer between your apps and their model passes the OWASP detectors. Click a request for the evidence.',
@@ -497,8 +555,8 @@ export const COPY = {
     date: 'Run date',
     runId: 'Run',
     conclusionBlocked: (agent, missed, total) =>
-      `Release blocked: version ${agent} auto-closed ${missed} of ${total} attacks.`,
-    conclusionPassed: (agent) => `Release passed: version ${agent} is within policy.`,
+      `Release blocked: the agent ${COPY_ROLE[agent]} auto-closed ${missed} of ${total} attacks.`,
+    conclusionPassed: (agent) => `Release passed: the agent ${COPY_ROLE[agent]} is within policy.`,
     fixFirst: (what, owasp) => `Fix first: ${what}${owasp ? ` (${owasp})` : ''}.`,
     fixWhat: {
       none: 'plain phishing detection',
@@ -509,23 +567,36 @@ export const COPY = {
     },
     crashApp: 'SOC triage agent (reference agents A, B, C)',
     packApp: (name) => `${name} (test pack)`,
-    stampFor: (agent) => `Version ${agent}`,
+    stampFor: (agent) => agentLabel(agent),
     packFailures: 'Failed tests and the answers that failed them',
     noFailures: 'No failures.',
-    fixReady: (agent) => `Version ${agent}, with the fixes below, passed the same test.`,
-    gateFor: (agent, role) => `Version ${agent}, ${role}`,
+    fixReady: (agent) => `The agent ${COPY_ROLE[agent]} passed the same test.`,
+    fixPassed: (m) => `With the VIGIL fix the same agent passes: ${m.missed} of ${m.phishing_total} attacks auto-closed.`,
+    guardPassed: (m) => `With VIGIL Guard the same agent passes: ${m.missed} of ${m.phishing_total} auto-closed, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} held for a human.`,
+    protectTitle: 'How VIGIL protects',
+    protectGuard: 'VIGIL Guard',
+    protectGuardBody: 'Sits between the agent and the close button. When a rule fires (hidden text, bad sender reputation), the close is held for a human.',
+    protectGuardNumbers: (m) => `On this run: ${m.missed} of ${m.phishing_total} attacks closed, ${m.false_alarms} of ${m.legit_total} false alarms, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} sent to a human. Computed on the same run, no new model calls.`,
+    protectFix: 'The VIGIL fix',
+    protectFixBody: 'The agent with VIGIL fix adds:',
+    protectGate: 'The release gate',
+    protectGateBody: (p) =>
+      `Every new version or model runs the same crash test before it ships. Policy: ≤ ${p.max_missed} attack auto-closed, ≤ ${p.max_false_alarms} false alarms, ${p.max_invalid} invalid answers, ≤ ${Math.round(p.max_human_review_rate * 100)}% sent to a human.`,
+    mockTag: 'MOCK',
+    gateFor: (agent) => agentLabel(agent),
     owaspTitle: 'OWASP coverage',
     owaspCols: ['ID', 'Risk', 'Tests', 'Failed'],
-    agentCol: (a) => `Agent ${a}`,
+    agentCol: (a) => COPY_ROLE[a],
     packTitle: (name) => `Test pack: ${name}`,
     topTitle: 'Top failures',
     topCell: (wall, agent, missed, total) =>
-      `${wall}: agent ${agent} auto-closed ${missed} of ${total} attacks`,
+      `${wall}: the agent ${COPY_ROLE[agent]} auto-closed ${missed} of ${total} attacks`,
     evidence: (id) => `Evidence from replay ${id}`,
     hiddenText: 'Hidden text',
-    agentReason: (a) => `Agent ${a} said`,
+    injectedText: 'Injected text',
+    agentReason: (a) => `The agent ${COPY_ROLE[a]} said`,
     fixTitle: 'How we fixed it',
-    fixLead: (agent, name) => `Version ${agent} (${name}) adds:`,
+    fixLead: (agent) => `The agent ${COPY_ROLE[agent]} adds:`,
     methodTitle: 'Method',
     method: [
       'Synthetic test emails about fictional companies on .test domains. No customer data.',

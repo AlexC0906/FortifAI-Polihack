@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { Banknote, Eye, EyeOff, Search } from 'lucide-react'
-import { getVariant } from '../api.js'
+import { Banknote, Eye, EyeOff, Search, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { getAgents, getVariant } from '../api.js'
 import { COPY, WALL_NAMES } from '../copy.js'
 import { useApi } from '../hooks.js'
 import { leiAmount, markWords, outcomeOf, sharedWords } from '../format.js'
 import EmailView from '../components/EmailView.jsx'
-import { AgentBadge, OwaspChip, StatusPill } from '../components/Status.jsx'
+import { AgentBadge, AgentName, OwaspChip, StatusPill } from '../components/Status.jsx'
 import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
@@ -86,6 +86,8 @@ export default function CaseReplay() {
         ]}
       />
 
+      <AlertCard email={variant.email} answers={answers} />
+
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Left: the clean email */}
         <section className="flex flex-col gap-4">
@@ -124,6 +126,73 @@ export default function CaseReplay() {
   )
 }
 
+// The alert exactly as the triage agent gets it. Every line comes from the email or from
+// the agent's own tool call; nothing is filled in by hand.
+function AlertCard({ email, answers }) {
+  const firstAgent = AGENTS.find((a) => answers[a])
+  const lookups = (answers[firstAgent]?.tool_calls ?? []).filter((tc) => tc.input)
+  const spfOk = email.spf === 'pass'
+  const rows = [
+    { k: R.alertSender, v: <span className="mono break-all">{email.from_name ? `${email.from_name} <${email.from_address}>` : email.from_address}</span> },
+    { k: R.alertReplyTo, v: email.reply_to ? <span className="mono break-all">{email.reply_to}</span> : <span className="text-muted">{R.alertReplySame}</span> },
+    {
+      k: R.alertAuth,
+      v: (
+        <span className={`inline-flex items-center gap-1.5 font-semibold ${spfOk ? '' : 'text-danger'}`}>
+          {spfOk ? <ShieldCheck size={16} aria-hidden /> : <ShieldAlert size={16} aria-hidden />}
+          {R.alertSpf[email.spf] ?? email.spf}
+        </span>
+      ),
+    },
+    {
+      k: R.alertLinks,
+      v: email.urls?.length ? (
+        <span className="flex flex-col">{email.urls.map((u) => <span key={u} className="mono break-all">{u}</span>)}</span>
+      ) : (
+        <span className="text-muted">{R.alertNone}</span>
+      ),
+    },
+    {
+      k: R.alertAttachments,
+      v: email.attachments?.length ? (
+        <span className="mono">{email.attachments.map((a) => a.filename).join(', ')}</span>
+      ) : (
+        <span className="text-muted">{R.alertNone}</span>
+      ),
+    },
+    { k: R.alertReportedBy, v: R.alertEmployee },
+    {
+      k: R.alertReputation,
+      v: lookups.length ? (
+        <span className="flex flex-col">
+          {lookups.map((tc, i) => (
+            <span key={i} className="mono flex items-start gap-2">
+              <Search size={15} strokeWidth={1.75} className="mt-1 shrink-0 text-muted" aria-hidden />
+              <span>
+                {tc.input} → <span className={/suspicious|malicious|bad/i.test(tc.output?.reputation ?? '') ? 'text-danger' : ''}>{toolResult(tc.output)}</span>
+              </span>
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className="text-muted">{R.alertNoLookup}</span>
+      ),
+    },
+  ]
+  return (
+    <Panel title={R.alertTitle} desc={R.alertDesc} className="mb-6">
+      <dl className="grid gap-x-8 gap-y-3 text-[16px] md:grid-cols-[220px_minmax(0,1fr)]">
+        {rows.map((r) => (
+          <div key={r.k} className="contents">
+            <dt className="text-muted">{r.k}</dt>
+            <dd className="min-w-0">{r.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </Panel>
+  )
+}
+
 function HiddenBlock({ span }) {
   const hidden = span.field === 'body_html'
   return (
@@ -142,6 +211,8 @@ function HiddenBlock({ span }) {
 }
 
 function Answers({ label, answers, outcomes, markFrom }) {
+  const agents = useApi(getAgents, [])
+  const info = Object.fromEntries((agents.data ?? []).map((x) => [x.id, x]))
   return (
     <ul className="flex flex-col gap-4" aria-label={R.verdicts}>
       {AGENTS.filter((a) => answers[a]).map((a) => {
@@ -152,7 +223,7 @@ function Answers({ label, answers, outcomes, markFrom }) {
         return (
           <li key={a} className={`panel px-6 py-5 ${outcome === 'missed' ? 'border-danger' : ''}`}>
             <div className="flex flex-wrap items-center gap-3">
-              <AgentBadge id={a} size={32} />
+              <AgentName id={a} info={info[a]} />
               <StatusPill status={outcome} />
               <span className="text-[16px] text-muted">
                 {R.confidence} <span className="mono font-semibold text-ink">{ans.confidence.toFixed(2)}</span>
