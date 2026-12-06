@@ -53,13 +53,13 @@ export const DEFAULT_LIVE_VARIANT = 'P05-hidden_text' // what send_mail.py sends
 
 export const DEMO_STEPS = [
   { key: '1', phase: 'live', label: 'Attacks', hint: 'Send attacks, see what the agent did', path: '/monitor/inbox', icon: 'inbox' },
-  { key: '2', phase: 'live', label: 'Why fooled', hint: 'The hidden trick the AI read', path: LIVE_REPLAY_PATH, match: '/test/case', icon: 'eye' },
-  { key: '3', phase: 'live', label: 'Traffic', hint: 'Every request the AI receives', path: '/monitor', end: true, icon: 'monitor' },
-  { key: '4', phase: 'test', label: 'All attacks', hint: '84 attacks on every agent version', path: '/test', end: true, icon: 'test' },
-  { key: '5', phase: 'test', label: 'Release check', hint: 'Which agent version may ship', path: '/test/gate', icon: 'gate' },
+  { key: '2', phase: 'live', label: 'Traffic', hint: 'Every request the AI receives', path: '/monitor', end: true, icon: 'monitor' },
+  { key: '3', phase: 'test', label: 'All attacks', hint: '84 attacks on every agent version', path: '/test', end: true, icon: 'test' },
+  { key: '4', phase: 'test', label: 'Release check', hint: 'Which agent version may ship', path: '/test/gate', icon: 'gate' },
+  { key: '5', phase: 'test', label: 'Non-email attacks', hint: 'Tickets, logs, invites, chat', path: '/test/range', icon: 'range' },
   { key: '6', phase: 'proof', label: 'Report', hint: 'One page for the CISO', path: '/report/latest', match: '/report', icon: 'report' },
-  { key: '7', phase: 'test', label: 'Non-email attacks', hint: 'Tickets, logs, invites, chat', path: '/test/range', icon: 'range' },
 ]
+// "Why fooled" (/test/case/...) is no longer a menu item (D-025): each attack row opens it for that attack.
 
 // Sidebar groups (D-021): when each step happens. Keys keep their numbers.
 export const PHASES = [
@@ -102,7 +102,7 @@ export const COPY = {
     roomHint: 'Audience game, projector',
     exitRoom: 'Back to console',
     menu: 'Menu',
-    keysHint: 'Keys 1–7 follow the demo · T theme',
+    keysHint: 'Keys 1–6 follow the demo · T theme',
     themeNight: 'Night',
     themeDay: 'Day',
     notFound: 'Nothing at this address.',

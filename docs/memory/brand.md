@@ -16,7 +16,7 @@ Cars are crash-tested before release; AI analysts are not. Every visual comes fr
 - **Danger bar** (D-021: a plain thin red bar, no stripes) = only where something dangerous is exposed: the hidden text.
 - **Verdict label** (D-021, was a rotated rubber stamp) = verdict moments, flat, one line, sentence case: Auto-closed / Release blocked (red), Passed / Held for a human (green).
 - **Flow line** (D-021) = under the title of the live screens: Email reported → AI agent decides → FortifAI checks → Outcome → Report, the current stage lit.
-- **Sidebar phases** (D-021, names D-023) = Live attack (1 Attacks, 2 Why fooled, 3 Traffic) · Tests (4 All attacks, 5 Release check, 7 Non-email attacks) · Result (6 Report). Names say what the screen does, nothing clever.
+- **Sidebar phases** (D-021, names D-023) = Live attack (1 Attacks, 2 Traffic) · Tests (3 All attacks, 4 Release check, 5 Non-email attacks) · Result (6 Report); D-025. Names say what the screen does, nothing clever.
 - **Instrument readouts** = all numbers in mono, like a lab measurement.
 
 ## Voice

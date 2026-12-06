@@ -14,6 +14,12 @@
 
 -->
 
+### D-025 · 2026-12-06 · "Why fooled" leaves the menu; keys 1–6
+- Decision: "Why fooled" (/test/case/...) is no longer a sidebar item: as a page it always showed one recorded attack, while each attack row already has a "Why fooled" button for that attack. New keys: 1 Attacks, 2 Traffic, 3 All attacks, 4 Release check, 5 Non-email attacks, 6 Report. The route stays (row buttons, report evidence links). story.md keys updated.
+- Why: a page with one "random" attack confused the user and adds nothing the rows do not give (user, 2026-12-06).
+- Owner: Coleg 2 (D-019)
+- Status: active. Supersedes the key numbers of D-023.
+
 ### D-024 · 2026-12-06 · FortifAI tests and advises; it does not protect the customer's agent live
 - Decision: the live screens have no Guard switch any more. Screen 1 shows the customer's agent as it is (config A) being attacked; non-email attacks run on A only. FortifAI Guard is presented only in the test results, as **fix 2: a check before closing**, next to **fix 1: hardened prompt** (agent C). Both are recommendations the crash test measures on the same run (A + check 0/60, C 0/60); the customer applies them. Screen texts: "A + fix 2: check before closing", Range "Replay with the recommended check", Report "Fix 2 (recommended)". The flow line step "FortifAI checks" became "FortifAI records". Backend Guard code and `/api/guard` stay (tests and V120 use them); `VIGIL_GUARD` defaults off.
 - Why: in a real engagement we have no access to the customer's agent, so we cannot protect it; the product is the crash test and its advice (user, 2026-12-06). Keeps the pitch one clear thing.

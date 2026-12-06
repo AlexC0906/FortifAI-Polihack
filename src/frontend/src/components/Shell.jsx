@@ -25,7 +25,7 @@ function crumbsOf(pathname) {
   const [section, sub, ...rest] = pathname.split('/').filter(Boolean)
   if (section === 'test') {
     if (sub === 'gate') return [{ label: COPY.nav.gate }]
-    if (sub === 'case') return [{ label: DEMO_STEPS[1].label }, { label: decodeURIComponent(rest[1] ?? ''), mono: true }]
+    if (sub === 'case') return [{ label: COPY.live.whatAiSaw }, { label: decodeURIComponent(rest[1] ?? ''), mono: true }]
     if (sub === 'range') return [{ label: COPY.nav.range }]
     return [{ label: COPY.nav.test }]
   }
