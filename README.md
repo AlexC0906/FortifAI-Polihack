@@ -59,19 +59,20 @@ Limits, said plainly: each result is one run of one model per agent, and verdict
 
 ## Run it locally
 
-Requirements: Python 3.11+, Node 20+, and a Gemini and/or Anthropic API key. With no key, `USE_FAKE_AGENT=1` runs everything offline, and the official run replays from `data/runs/cache.json` at cost 0.
+Requirements: Python 3.11+, Node 20+, and a Gemini and/or Anthropic API key. With no key, `USE_FAKE_AGENT=1` runs everything offline, and the official run replays from `data/runs/cache.json` at cost 0. Without a key a live email still gets an answer: the agent's recorded answer is replayed and labelled as such.
 
 ```bash
-# backend (port 8000)
+# backend (port 8000: keep it, the frontend always calls the backend on :8000)
 cd src/backend
-python -m venv .venv && .venv/Scripts/activate        # macOS/Linux: source .venv/bin/activate
+python -m venv .venv
+source .venv/Scripts/activate                         # Git Bash. PowerShell: .venv\Scripts\Activate.ps1 · cmd: .venv\Scripts\activate · macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt -r agents/requirements.txt
 cp .env.example .env                                  # put your keys here; .env is never committed
 uvicorn app:app --host 0.0.0.0 --port 8000
 
-# frontend (port 5173): /test, /test/gate, /monitor, /live, /report, /connect; audience: /play, /stage
+# frontend (port 5173): /test, /test/gate, /test/range, /monitor, /live, /report, /connect; audience: /play, /stage
 cd src/frontend
-npm install && npm run dev
+npm ci && npm run dev                                 # npm ci installs the exact versions in package-lock.json
 
 # live email (optional): the inbox runs on the demo laptop, the sender on any laptop
 cd src/backend
