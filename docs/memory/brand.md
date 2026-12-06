@@ -1,9 +1,10 @@
-# Brand — VIGIL
+# Brand — FortifAI
 
+> Renamed from VIGIL by D-020 (2026-12-06): name, logo, brand colour, human colour. The rest of this file still holds.
 > How we look and sound. Every screen, slide and post follows this. Changes only through `decisions.md` (set by D-010).
 
 ## Name
-- Name: VIGIL (fixed at kickoff; Latin "watchful", a night watch).
+- Name: FortifAI (D-020; was VIGIL). Written as one word, "AI" in the brand colour in the logo.
 - Tagline (≤ 7 words): **Crash tests for AI security analysts.**
 - Pitch question: "Before your AI closes it, who tested the AI?"
 - Positioning line: independent, vendor-neutral release gate for AI triage agents. Vendors (Expel, V87) guard their own model; we test the customer's agent, before every change.
@@ -11,8 +12,8 @@
 
 ## Concept: the crash-test lab
 Cars are crash-tested before release; AI analysts are not. Every visual comes from a crash-test lab, used sparingly:
-- **Crash-test target** (circle, yellow/black quadrants) = logo, favicon, loading spinner.
-- **Hazard stripes** (yellow/black, 45°) = only where something dangerous is exposed: the hidden text reveal and the closed release barrier.
+- **Castle padlock** (D-020, `docs/design/assets/fortifai-mark.svg`) = logo, favicon, loading indicator (pulses, never spins).
+- **Hazard stripes** (brand blue/black, 45°) = only where something dangerous is exposed: the hidden text reveal and the closed release barrier.
 - **Boom barrier** = the release gate. Blocked: arm down, striped. Passed: arm lifts.
 - **Rubber stamp** = verdict moments: AUTO-CLOSED (red), RELEASE BLOCKED (red), PASSED (green).
 - **Instrument readouts** = all numbers in mono, like a lab measurement.
@@ -39,10 +40,10 @@ Two themes from the same tokens. **Night** (default, laptop and dark rooms). **D
 | Border strong | `#3A414C` | `#B4BBC5` | inputs, buttons, hover |
 | Ink | `#F2F4F7` | `#0B0D10` | text (17.7:1) |
 | Ink muted | `#9AA3AF` | `#4B5563` | secondary text (≥ 6.8:1) |
-| Brand / action — Crash Yellow | `#FFD60A` | `#FFD60A` as fill only | primary button, logo, focus ring, hazard stripes. ≤ 10% of a screen. Text on yellow is always `#0B0D10` (13.8:1). Never yellow text on Day background |
+| Brand / action — FortifAI Blue (D-020) | `#38A2D1` | `#38A2D1` as fill only | primary button, logo, focus ring (night), hazard stripes. ≤ 10% of a screen. Text on blue is always `#0B0D10` (6.6:1); never white on blue (2.9:1). Blue text only in the logo |
 | Danger — missed / auto-closed / blocked | `#FF5A4F` | `#C8231A` | the error we sell |
 | Success — caught / escalated / passed | `#2FD27A` | `#0E7A4F` | |
-| Human — sent to a human | `#5AB0FF` | `#1B63C6` | needs_human, calm, not an error |
+| Human — sent to a human (violet, D-020) | `#B18CFF` | `#6D3FD1` | needs_human, calm, not an error |
 
 Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG AA). State is never shown by color alone: always color + icon + word.
 

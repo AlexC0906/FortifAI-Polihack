@@ -14,6 +14,14 @@
 
 -->
 
+### D-020 · 2026-12-06 · The product is now FortifAI: castle-padlock logo, brand colour #38A2D1
+- Decision: the product name is **FortifAI** (was VIGIL). Logo = a padlock whose body is a castle (files in `docs/design/assets/fortifai-*`); wordmark "Fortif" in ink + "AI" in the brand colour. Brand colour **#38A2D1** replaces Crash Yellow #FFD60A (buttons, focus, logo, hazard stripes). "Sent to a human" moves from blue to violet (`#B18CFF` night, `#6D3FD1` Day) so it is not confused with the brand. Done in the console on branch `design/fortifai-rebrand`; backend code, env vars (`VIGIL_*`), headers (`X-Vigil-*`), canaries and recorded runs keep the old name, so nothing in the demo breaks.
+- Why: the team chose a new name and logo on 2026-12-06 (logos sent by the user, Coleg 2's chat).
+- Alternatives we rejected: renaming backend code and env vars before the demo (risk, no visible gain); using the PNG logos directly (blurry at 16–30 px, fixed background; the light PNG has near-white "Fortif" on white).
+- Still to rename (owners): README, `docs/pitch/story.md`, the deck (Coleg 4), the site (T85, Coleg 2), the pitch script.
+- Owner: Coleg 2 (console); Coleg 4 (deck)
+- Status: active
+
 ### D-018 · 2026-12-06 · VIGIL Range: agents that act, attacks copied from real incidents, adaptive attacker
 - Decision: add `src/backend/cyber_range/`: a simulated company where the SOC agent and Lia (now with tools) read untrusted data and can act; 27 scenarios copied from real incidents (ForcedLeak, EchoLeak, GitHub MCP, tj-actions, MGM helpdesk, SpAIware, Lenovo Lena, Air Canada, Crescendo; V121–V131, E35, E36, V65), 12 mutations, an adaptive attacker LLM, deterministic state oracles with utility controls, and VIGIL Guard rules R1–R9 at the action layer. Existing packs, the official run V115 and `vigil_guard.py` (T61) stay unchanged; the Range adds one demo beat and one slide.
 - Why: email-in/label-out tests are passed by strong models (B, C), so they do not show why a customer needs us; real incidents are actions taken after reading poisoned data, and defenses tested only on fixed lists fail adaptive attacks (V125). Mentors asked for real company scenarios, interposition and OWASP mapping.

@@ -3,7 +3,7 @@ import { Check, Flag, Paperclip } from 'lucide-react'
 import { getPlayEmails, getStage, sendPlayAnswer } from '../api.js'
 import { COPY } from '../copy.js'
 import { useApi } from '../hooks.js'
-import Mark from '../components/Mark.jsx'
+import Mark, { Wordmark } from '../components/Mark.jsx'
 import { MockBadge } from '../components/Shell.jsx'
 import { AiVerdictLabel } from './Stage.jsx'
 
@@ -88,7 +88,7 @@ function Intro({ onStart, loading, error }) {
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-2">
           <Mark size={28} />
-          <span className="display text-[16px]">{COPY.app.name}</span>
+          <Wordmark className="text-[18px]" />
         </span>
         <MockBadge />
       </div>
