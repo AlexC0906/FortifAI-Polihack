@@ -156,6 +156,23 @@ Design partners: the first 2–3 MSSPs get it free in exchange for feedback and 
 | Team | custom packs from onboarding, Watch dashboard, reports, version drift, CI gate | €49 per app per month | ~1/25 of PTaaS for one web app ($1,275/month, V61) |
 | MSSP | all client tenants, white-label reports | per tenant, to discover | none found |
 
+### 5b. Market size, bottom-up (B1, hypotheses; every input has a V#)
+
+Who buys: an organisation (or its MSSP) that runs an AI agent on alert or phishing triage. Price per buyer = the continuous gate for one agent, €500–1,500/month = **€6k–18k/year** (section 5, hypothesis).
+
+| Step | Romania | EU | Source |
+|---|---|---|---|
+| Organisations under NIS2 | ~10,000 expected (4,000+ registered) | ~160,000 (estimate, low confidence) | V52, V145 |
+| × share that already run AI SOC agents | 1–5% | 1–5% | V26 (Gartner: 1–5% market penetration) |
+| = buyers today | **100–500** | **1,600–8,000** | |
+| × €6k–18k per year | **€0.6M–9M / year (SAM, Romania first)** | **€9.6M–144M / year (TAM today)** | section 5 |
+| Growth driver | 70% of large SOCs pilot AI agents by 2028; only 15% improve without structured evaluation | same | V27 |
+| SOM, year 1 (goal, not a forecast) | 2–3 MSSP design partners free, then 10 paid gates = **~€60k–180k ARR** | — | section 5 |
+
+How to say it: "In the EU today, 1,600 to 8,000 organisations already run AI SOC agents. At one gate per agent that is up to €144M a year, inside an agentic-AI-security market of $1.25–1.83B in 2025 (V134)." Say "estimate", show the formula, never one big number alone.
+
+Not counted yet: MSSPs as a separate channel (no reliable count of MSSPs in Romania or the EU was found; one site claims 4,000+ in Europe without a method, not used), and buyers with several agents.
+
 ## 6. Go-to-market (Romania first, then EU)
 
 1. **This weekend**: Bitdefender mentor and the other mentors. Six questions before showing the idea, plus the money question (`evidence.md` §3). Ask for one intro to an MSSP.
@@ -231,6 +248,31 @@ Why lower than the 9.2 in the team brief: that score assumed interviews done and
 
 **Answer to "why not Promptfoo / Check Point?":** "Use them to check your agent can't be jailbroken. They don't know whether an email is phishing, so they can't tell you how many real attacks your agent closes by itself. We can, and we're not owned by a model or firewall vendor."
 
+
+### 9a. Public prices of competitors and free alternatives (B2)
+
+| Product | Public price | What it means for us | Source |
+|---|---|---|---|
+| PyRIT (Microsoft), garak (NVIDIA) | free, open source (MIT, Apache-2.0) | the free entry point exists; our free tier must match it | V143 |
+| Promptfoo | Community free (10k probes/month); Enterprise on quote | same | V143 |
+| Lakera Guard (Check Point) | free Community tier; paid on quote | sites disagree on paid prices, do not quote one | V143 |
+| Prisma AIRS (Palo Alto) | not public: bought with NGFW credits | big-platform buyers only | V144 |
+| Microsoft Sentinel | per GB ingested, region-dependent; tiers save up to 52% | the SIEM bill is per data, not per alert | V144 |
+| Dropzone AI (AI SOC analyst) | last public list price **$36,000/year for 4,000 investigations** (~$9 each); now on quote | the agent we test costs ~$36k/year; our gate at €6k–18k/year is 17–50% of that | V142 |
+| Prophet Security | not public | — | — |
+
+### 9c. Money flowing into the market, 2025–2026 (B3)
+
+| Who | What | How much | When | Source |
+|---|---|---|---|---|
+| 7AI | Series A (agentic security operations) | $130M | 2025-12-04 | V136 |
+| Torq | Series D at $1.2B valuation (AI SOC) | $140M | 2026-01-11 | V139 |
+| Zenity | Series C (security for AI agents) | $125M | 2026-08-03 | V140 |
+| Dropzone AI | Series B (AI SOC analyst) | $37M | 2025-07-28 | V137 |
+| Prophet Security | Series A (agentic AI SOC) | $30M | 2025-07-29 | V138 |
+| SentinelOne ← Prompt Security | acquisition (GenAI security) | ~$250–300M reported, not disclosed | 2025-08-05 | V141 |
+
+Sum of the five rounds: **$462M in 13 months** for AI SOC agents and the security of AI agents. Earlier deals (Promptfoo, Lakera, Protect AI, SPLX, Noma) are in V80–V83. Not checked: Noma's 2025–2026 rounds beyond V83.
 
 ### 9b. Microsoft Foundry and the frameworks (D-011)
 
