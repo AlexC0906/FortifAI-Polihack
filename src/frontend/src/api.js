@@ -154,6 +154,12 @@ export async function getGuardSummary(runId) {
 
 export const getLive = () => (USE_MOCK ? mock('live.json') : get('/api/live'))
 
+// Start attack (D-022): 1-5 test emails to the live agent. Laptop-only on the backend (403 elsewhere).
+export const startAttack = (variantIds) =>
+  USE_MOCK
+    ? Promise.resolve({ sent: variantIds.map((variant_id) => ({ variant_id, path: 'mock' })) })
+    : post('/api/attack', { variant_ids: variantIds })
+
 // ---------- VIGIL Watch (gateway), D-011 ----------
 
 export const getWatchEvents = (limit = 50) =>

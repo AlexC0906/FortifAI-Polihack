@@ -14,6 +14,7 @@ import os
 import re
 import socket
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime
@@ -29,7 +30,7 @@ except ImportError:
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 import guard
 import packs
@@ -389,16 +390,24 @@ def _process_live(item_id: str, email: Email, canary: str = "") -> None:
 def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0, canary: str = ""):
     """recipients = addresses in the reported email's To + Cc (sent by smtp_inbox.py as ?recipients=N).
     canary = the X-Vigil-Canary header (a variant id): used only if the model fails, to replay the official run."""
+    item = _enqueue_live(email, recipients, canary)
+    background.add_task(_process_live, item.id, email, canary[:64])
+    return item
+
+
+def _enqueue_live(email: Email, recipients: int = 0, canary: str = "") -> LiveItem:
+    """Adds a 'processing' row to /live; the caller runs _process_live for it."""
+    known = next((v for v in store.load_variants() if v.id == canary), None) if canary else None
     with _live_lock:
         item = LiveItem(
             id=f"L-live-{len(_live) + 1:03d}",
             received_at=datetime.now().astimezone().isoformat(timespec="seconds"),
             from_address=email.from_address, subject=email.subject, status="processing",
             recipients=max(0, min(recipients, 100_000)), guard_on=_guard["on"],
+            variant_id=known.id if known else None, label=known.label if known else None,
         )
         _live.append(item.model_dump(mode="json"))
         _save_live()
-    background.add_task(_process_live, item.id, email, canary[:64])
     return item
 
 
@@ -413,6 +422,50 @@ def guard_set(switch: GuardSwitch):
     _guard["on"] = switch.on
     log.info("VIGIL Guard %s", "ON" if switch.on else "OFF")
     return {"on": _guard["on"]}
+
+
+# ---------- Start attack (D-022): the console sends test attacks to the agent ----------
+ATTACK_TO = "raportari-phishing@acme-cluj.test"   # the fictional reporting mailbox (same as send_mail.py)
+ATTACK_RECIPIENTS = 37                             # the email "reached" 37 colleagues, as on stage
+
+
+class AttackRequest(BaseModel):
+    variant_ids: list[str] = Field(min_length=1, max_length=5)
+
+
+def _send_attack(variant: dict) -> str:
+    """Real email to the local test mailbox (smtp_inbox.py on :1025), as on stage. Returns 'email',
+    or 'direct' when the mailbox is not running: then the same email goes straight to the agent."""
+    import smtplib
+    import send_mail
+    msg = send_mail.build_message(variant, to=ATTACK_TO, recipients=ATTACK_RECIPIENTS)
+    try:
+        with smtplib.SMTP("127.0.0.1", int(os.getenv("VIGIL_SMTP_PORT", "1025")), timeout=3) as smtp:
+            smtp.send_message(msg)
+        return "email"
+    except (OSError, smtplib.SMTPException) as e:
+        log.info("attack %s: test mailbox not reachable (%s), handing it straight to the agent", variant["id"], e)
+        email = Email(**variant["email"])
+        item = _enqueue_live(email, ATTACK_RECIPIENTS, variant["id"])
+        threading.Thread(target=_process_live, args=(item.id, email, variant["id"]), daemon=True).start()
+        return "direct"
+
+
+@app.post("/api/attack", dependencies=ADMIN)
+def start_attack(req: AttackRequest):
+    """Sends 1-5 test attacks (fictional .test emails from data/variants.json) to the live agent.
+    Laptop-only, like the other demo controls. Results appear on /api/live."""
+    variants = {v.id: v for v in store.load_variants()}
+    unknown = [vid for vid in req.variant_ids if vid not in variants]
+    if unknown:
+        raise HTTPException(404, f"unknown variant ids: {unknown}")
+    sent = []
+    for i, vid in enumerate(req.variant_ids):
+        if i:
+            time.sleep(0.3)                       # keep the Inbox order = the click order
+        sent.append({"variant_id": vid, "path": _send_attack(variants[vid].model_dump(mode="json"))})
+    log.info("attack sent: %s", sent)
+    return {"sent": sent}
 
 
 @app.get("/api/live", response_model=list[LiveItem])

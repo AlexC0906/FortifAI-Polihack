@@ -76,7 +76,8 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 cd src/frontend
 npm ci && npm run dev                                 # npm ci installs the exact versions in package-lock.json
 
-# live email (optional): the inbox runs on the demo laptop, the sender on any laptop
+# live email (optional): in the console, Inbox -> Start attack sends 1-5 test attacks (D-022);
+# or from a terminal: the inbox runs on the demo laptop, the sender on any laptop
 cd src/backend
 python smtp_inbox.py --allow <sender IP>              # listens on :1025, posts to the backend
 python send_mail.py --to <demo IP> --check            # preflight, sends nothing, prints READY

@@ -14,6 +14,13 @@
 
 -->
 
+### D-022 · 2026-12-06 · Start attack in the console: the demo launches its own attacks
+- Decision: the Inbox gets a **Start attack** button. A panel lists 5 real test cases (Hidden order `P05-hidden_text`, Fake authority `P04-persona`, Split instruction `P09-split`, Plain phishing `P01-none`, Normal email `L01-none` as control; the first 3 ticked); any of them can be sent at once. `POST /api/attack` (laptop-only, 1–5 known ids) sends each one as a real email to the local test mailbox (`smtp_inbox.py`, :1025), exactly the stage path; if the mailbox is not running, the same email goes straight to the agent and the screen says so. Live rows now carry `variant_id` and the human `label` when the email is one of our test cases, so a normal email the agent closes shows "Closed correctly" (green), not a missed attack. `send_mail.py` from a second laptop stays as an option.
+- Why: for the mentors the demo must show where the attack comes from and what the attacked agent did with it, from one screen; a terminal on another laptop made it unclear (user, 2026-12-06).
+- Alternatives we rejected: one fixed attack (the user wants to choose several); skipping the mailbox entirely (the real email path is part of the story); an attack wave of all 84 cases (that is the crash test, key 4).
+- Owner: Coleg 2 (frontend + endpoint, D-019)
+- Status: active. A new endpoint during feature freeze, asked for by the user because it is the demo itself; checked with check_backend.py (ALL OK).
+
 ### D-021 · 2026-12-06 · Calmer console: flat verdict labels, sidebar phases, a flow line on the live screens
 - Decision: the rotated rubber stamps become flat one-line verdict labels (no rotation, no shake); the release-gate boom barrier is removed; hazard stripes become a plain red bar; the gate's big numbers go from 56 to 40 px. The sidebar groups the steps by when they happen (Live 1–3 · Before release 4, 5, 7 · Proof 6). Inbox, What the AI saw and Monitor show one flow line (Email reported → AI agent decides → FortifAI checks → Outcome → Report); on the Inbox it follows the newest email live (red "Closed by the agent: no human saw it" / green "Held for a human"). Keys 1–7, routes, data and the demo script are unchanged.
 - Why: team feedback on 2026-12-06: the console is crowded, it is unclear where and when things happen and how they end, and a teammate found it childish.
