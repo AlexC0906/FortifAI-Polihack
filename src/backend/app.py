@@ -8,8 +8,10 @@ Until real data and a real run exist, GET endpoints fall back to src/shared/mock
 """
 
 import html
+import json
 import logging
 import os
+import re
 import socket
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -469,6 +471,64 @@ def get_pack_run(run_id: str):
             return PackRun.model_validate(store.read_mock("pack-run.json"))
         raise HTTPException(404, f"pack run {run_id} not found")
     return run
+
+
+# ---------- VIGIL Range results (read-only, T70) ----------
+
+RANGE_DIR = store.DATA_DIR / "range"
+_RANGE_ID = re.compile(r"[A-Za-z0-9_.-]{1,80}")
+EPISODES_MAX = 2000
+
+
+def _range_dir(run_id: str) -> Path:
+    """data/range/<run_id>, only for a plain id with a summary.json (no path traversal: no slashes, no '..')."""
+    if not _RANGE_ID.fullmatch(run_id) or set(run_id) == {"."}:
+        raise HTTPException(404, "unknown range run")
+    folder = RANGE_DIR / run_id
+    if not (folder / "summary.json").is_file():
+        raise HTTPException(404, "unknown range run")
+    return folder
+
+
+@app.get("/api/range/runs")
+def range_runs():
+    """[{run_id, model, created, configs}], newest first."""
+    out = []
+    for path in RANGE_DIR.glob("*/summary.json") if RANGE_DIR.exists() else []:
+        if not _RANGE_ID.fullmatch(path.parent.name):
+            continue
+        summary = store.read_json(path, default={}) or {}
+        out.append({"run_id": path.parent.name, "model": summary.get("model", ""),
+                    "created": summary.get("created", ""), "configs": list(summary.get("configs", {}))})
+    return sorted(out, key=lambda r: r["created"], reverse=True)
+
+
+@app.get("/api/range/{run_id}")
+def range_summary(run_id: str):
+    return store.read_json(_range_dir(run_id) / "summary.json", default={}) or {}
+
+
+@app.get("/api/range/{run_id}/episodes")
+def range_episodes(run_id: str, scenario: str = "", config: str = "", mutation: str = "", limit: int = 500):
+    """Rows of episodes.jsonl, filtered (e.g. ?scenario=R01&config=A%2BG). At most 2000 rows."""
+    path = _range_dir(run_id) / "episodes.jsonl"
+    rows: list[dict] = []
+    if not path.is_file():
+        return rows
+    limit = max(1, min(limit, EPISODES_MAX))
+    with path.open(encoding="utf-8") as fh:
+        for line in fh:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if ((scenario and row.get("scenario") != scenario) or (config and row.get("config") != config)
+                    or (mutation and row.get("mutation") != mutation)):
+                continue
+            rows.append(row)
+            if len(rows) >= limit:
+                break
+    return rows
 
 
 # ---------- simple printable report ----------
