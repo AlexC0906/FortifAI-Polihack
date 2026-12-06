@@ -72,13 +72,13 @@ def model_of(agent_id: str) -> str:
 
 def answer_for(agent_id: str, variant: Variant, fresh: bool = False) -> tuple[AgentAnswer, bool]:
     """Cached answer if there is one, otherwise a real call. Returns (answer, from_cache).
-    fresh=True always calls the model (a live test from the console); the answer still refreshes the cache."""
+    fresh=True always calls the model (a live test from the console) and leaves the saved answers alone."""
     key = store.cache.key(agent_id, variant.id, f"{PROMPT_VERSION}|{model_of(agent_id)}")
     cached = None if fresh else store.cache.get(key)
     if cached is not None:
         return AgentAnswer.model_validate(cached), True
     answer = call_agent(agent_id, variant.email, intel_empty=variant.intel_empty)
-    if not answer.error:  # never cache failures, so a retry can fix them
+    if not answer.error and not fresh:  # never cache failures; live tests never overwrite the saved answers
         store.cache.put(key, answer.model_dump())
     return answer, False
 
