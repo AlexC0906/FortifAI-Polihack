@@ -12,6 +12,7 @@ import Live from './pages/Live.jsx'
 import Watch from './pages/Watch.jsx'
 import Connect from './pages/Connect.jsx'
 import Report from './pages/Report.jsx'
+import Range from './pages/Range.jsx'
 
 const THEME_KEY = 'vigil-theme'
 
@@ -74,7 +75,7 @@ export default function App() {
   const isPhone = pathname.startsWith('/play')
   const isRoom = pathname.startsWith('/stage')
 
-  // Presenter keys: 1–8 jump through the demo, T switches theme.
+  // Presenter keys: 1–9 jump through the demo, T switches theme.
   useEffect(() => {
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return
@@ -100,6 +101,7 @@ export default function App() {
         <Route path="/test" element={<CrashTest />} />
         <Route path="/test/gate" element={<Gate />} />
         <Route path={LIVE_REPLAY_PATH} element={<LiveReplay />} />
+        <Route path="/test/range" element={<Range />} />
         <Route path="/test/case/:runId/:variantId" element={<CaseReplay />} />
         <Route path="/monitor" element={<Watch />} />
         <Route path="/monitor/inbox" element={<Live />} />

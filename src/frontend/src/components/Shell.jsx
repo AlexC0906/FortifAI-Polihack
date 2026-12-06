@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Activity, ChevronDown, ChevronRight, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, Presentation, Sun, X } from 'lucide-react'
+import { Activity, ChevronDown, ChevronRight, Crosshair, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, Presentation, Sun, X } from 'lucide-react'
 import Mark from './Mark.jsx'
 import { COPY, DEMO_STEPS, MORE } from '../copy.js'
 import { USE_MOCK } from '../api.js'
 
-const ICONS = { inbox: Inbox, eye: Eye, monitor: Activity, test: FlaskConical, gate: DoorClosed, report: FileText, connect: Plug, room: Presentation }
+const ICONS = { inbox: Inbox, eye: Eye, monitor: Activity, test: FlaskConical, gate: DoorClosed, report: FileText, connect: Plug, room: Presentation, range: Crosshair }
 
 export function MockBadge({ className = '' }) {
   if (!USE_MOCK) return null
@@ -26,6 +26,7 @@ function crumbsOf(pathname) {
   if (section === 'test') {
     if (sub === 'gate') return [{ label: COPY.nav.gate }]
     if (sub === 'case') return [{ label: DEMO_STEPS[1].label }, { label: decodeURIComponent(rest[1] ?? ''), mono: true }]
+    if (sub === 'range') return [{ label: COPY.nav.range }]
     return [{ label: COPY.nav.test }]
   }
   if (section === 'monitor') return [{ label: sub === 'inbox' ? COPY.nav.inbox : COPY.nav.monitor }]

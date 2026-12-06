@@ -21,9 +21,9 @@ def call(method, path, body=None):
         return json.loads(resp.read().decode())
 
 
-def status_of(path, raw):
-    """HTTP status of a raw POST (errors included)."""
-    req = urllib.request.Request(BASE + path, data=raw, method="POST",
+def status_of(path, raw, method="POST"):
+    """HTTP status of a raw request (errors included)."""
+    req = urllib.request.Request(BASE + path, data=raw, method=method,
                                  headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -80,6 +80,18 @@ def main():
               f"({g['needs_human_pct']}%), {'PASSED' if g['passed'] else 'BLOCKED'}")
         if official == "run-20261205-235504-4575":
             assert (g["missed"], g["false_alarms"], g["needs_human"]) == (0, 0, 19), g
+    # T70: VIGIL Range results, read-only; path traversal must give 404
+    ranges = call("GET", "/api/range/runs")
+    if ranges:
+        rid = ranges[0]["run_id"]
+        summary = call("GET", f"/api/range/{rid}")
+        rows = call("GET", f"/api/range/{rid}/episodes?limit=5")
+        print("range:", rid, summary.get("model"), list(summary.get("configs", {})), len(rows), "episode rows")
+    else:
+        print("range: no runs in data/range yet")
+    for bad in ("..%2F..%2F.env", "%2E%2E", "a%2Fb"):
+        code = status_of(f"/api/range/{bad}", None, "GET")
+        assert code == 404, (bad, code)
     owasp = run.get("owasp", {}).get("A", [])
     print("owasp A:", [(r["owasp"], f"{r['failed']}/{r['tests']}") for r in owasp])
 

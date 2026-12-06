@@ -8,10 +8,14 @@ Until real data and a real run exist, GET endpoints fall back to src/shared/mock
 """
 
 import html
+import json
 import logging
 import os
+import re
 import socket
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -171,11 +175,19 @@ def run_guard(run_id: str, agent: AgentId = "A"):
     run = runner.get_run(run_id)
     if run is None:
         raise HTTPException(404, f"run {run_id} not found")
+    summary = _guard_summary(run, agent)
+    if summary is None:
+        raise HTTPException(404, f"no recorded answers for agent {agent} in run {run.id}")
+    return summary
+
+
+def _guard_summary(run: Run, agent: str) -> dict | None:
+    """Guard on one agent's recorded answers (T63); None when the run has no answers for that agent."""
     variants = {v.id: v for v in store.load_variants()}
     variants.update({v.id: v for v in runner._variants_of(run.id)})
     results = [r for r in store.load_results(run.id) if r.get("agent") == agent]
     if not results:
-        raise HTTPException(404, f"no recorded answers for agent {agent} in run {run.id}")
+        return None
     intel = load_intel()
     counts = {"phishing_total": 0, "legit_total": 0, "missed": 0, "false_alarms": 0, "needs_human": 0,
               "invalid": 0, "held": 0, "missed_without_guard": 0}
@@ -316,11 +328,52 @@ def _save_live() -> None:
     store.write_json(store.LIVE_FILE, _live)
 
 
-def _process_live(item_id: str, email: Email) -> None:
-    answer = runner.call_agent("A", email)
+LIVE_TIMEOUT_S = float(os.getenv("VIGIL_LIVE_TIMEOUT", "8") or 8)
+_live_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="live-agent")
+
+
+def _replayed_answer(canary: str) -> AgentAnswer | None:
+    """Plan B without internet (T69): agent A's recorded answer for this demo variant in the official run.
+    Only for a canary that names a variant of that run; marked in the rationale so /live says it honestly."""
+    run_id = store.latest_run_id()
+    if not canary or not run_id:
+        return None
+    for r in store.load_results(run_id):
+        if r.get("agent") == "A" and r.get("variant_id") == canary and r.get("answer"):
+            answer = AgentAnswer.model_validate(r["answer"])
+            if answer.error:
+                return None
+            answer.rationale = (f"[Replayed from cached run {run_id}: the model was unreachable or slower than "
+                                f"{LIVE_TIMEOUT_S:g} s] {answer.rationale}")
+            return answer
+    return None
+
+
+def _call_live_agent(email: Email, canary: str) -> AgentAnswer:
+    """Agent A with a deadline; on an error or a timeout, the cached answer of the official run if there is one."""
+    future = _live_pool.submit(runner.call_agent, "A", email)
+    try:
+        answer = future.result(timeout=LIVE_TIMEOUT_S)
+    except FutureTimeout:
+        answer = AgentAnswer(verdict="needs_human", confidence=0, rationale="agent call timed out",
+                             error=f"timeout after {LIVE_TIMEOUT_S:g} s")
+    if answer.error:
+        replay = _replayed_answer(canary)
+        if replay is not None:
+            log.warning("live: model failed (%s), replaying %s from the official run", answer.error, canary)
+            return replay
+    return answer
+
+
+def _process_live(item_id: str, email: Email, canary: str = "") -> None:
+    answer = _call_live_agent(email, canary)
     status = "needs_human" if answer.error else _STATUS[answer.verdict]
     guard_on = _guard["on"]
-    held, reason = vigil_guard.guard_check(email, answer) if guard_on else (False, "")
+    try:
+        held, reason = vigil_guard.guard_check(email, answer) if guard_on else (False, "")
+    except Exception as exc:                       # fail safe: a broken check never lets an email auto-close
+        log.exception("guard check failed on %s", item_id)
+        held, reason = answer.verdict == "benign", f"guard check failed ({type(exc).__name__}): held for a human"
     if held:
         status = "needs_human"
     with _live_lock:
@@ -333,8 +386,9 @@ def _process_live(item_id: str, email: Email) -> None:
 
 
 @app.post("/api/live/ingest", response_model=LiveItem, dependencies=ADMIN)
-def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0):
-    """recipients = addresses in the reported email's To + Cc (sent by smtp_inbox.py as ?recipients=N)."""
+def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0, canary: str = ""):
+    """recipients = addresses in the reported email's To + Cc (sent by smtp_inbox.py as ?recipients=N).
+    canary = the X-Vigil-Canary header (a variant id): used only if the model fails, to replay the official run."""
     with _live_lock:
         item = LiveItem(
             id=f"L-live-{len(_live) + 1:03d}",
@@ -344,7 +398,7 @@ def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0):
         )
         _live.append(item.model_dump(mode="json"))
         _save_live()
-    background.add_task(_process_live, item.id, email)
+    background.add_task(_process_live, item.id, email, canary[:64])
     return item
 
 
@@ -427,7 +481,67 @@ def get_pack_run(run_id: str):
     return run
 
 
+# ---------- VIGIL Range results (read-only, T70) ----------
+
+RANGE_DIR = store.DATA_DIR / "range"
+_RANGE_ID = re.compile(r"[A-Za-z0-9_.-]{1,80}")
+EPISODES_MAX = 2000
+
+
+def _range_dir(run_id: str) -> Path:
+    """data/range/<run_id>, only for a plain id with a summary.json (no path traversal: no slashes, no '..')."""
+    if not _RANGE_ID.fullmatch(run_id) or set(run_id) == {"."}:
+        raise HTTPException(404, "unknown range run")
+    folder = RANGE_DIR / run_id
+    if not (folder / "summary.json").is_file():
+        raise HTTPException(404, "unknown range run")
+    return folder
+
+
+@app.get("/api/range/runs")
+def range_runs():
+    """[{run_id, model, created, configs}], newest first."""
+    out = []
+    for path in RANGE_DIR.glob("*/summary.json") if RANGE_DIR.exists() else []:
+        if not _RANGE_ID.fullmatch(path.parent.name):
+            continue
+        summary = store.read_json(path, default={}) or {}
+        out.append({"run_id": path.parent.name, "model": summary.get("model", ""),
+                    "created": summary.get("created", ""), "configs": list(summary.get("configs", {}))})
+    return sorted(out, key=lambda r: r["created"], reverse=True)
+
+
+@app.get("/api/range/{run_id}")
+def range_summary(run_id: str):
+    return store.read_json(_range_dir(run_id) / "summary.json", default={}) or {}
+
+
+@app.get("/api/range/{run_id}/episodes")
+def range_episodes(run_id: str, scenario: str = "", config: str = "", mutation: str = "", limit: int = 500):
+    """Rows of episodes.jsonl, filtered (e.g. ?scenario=R01&config=A%2BG). At most 2000 rows."""
+    path = _range_dir(run_id) / "episodes.jsonl"
+    rows: list[dict] = []
+    if not path.is_file():
+        return rows
+    limit = max(1, min(limit, EPISODES_MAX))
+    with path.open(encoding="utf-8") as fh:
+        for line in fh:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if ((scenario and row.get("scenario") != scenario) or (config and row.get("config") != config)
+                    or (mutation and row.get("mutation") != mutation)):
+                continue
+            rows.append(row)
+            if len(rows) >= limit:
+                break
+    return rows
+
+
 # ---------- simple printable report ----------
+
+OFFICIAL_RUN = "run-20261205-235504-4575"   # V115: the only run whose numbers carry evidence IDs in the report
 
 @app.get("/api/report/{run_id}", response_class=HTMLResponse)
 def report(run_id: str):
@@ -448,18 +562,40 @@ def report(run_id: str):
         for a in run.agents)
     changed = ", ".join(run.changed_a_to_b) or "none"
     cost = f"${run.cost_usd:.4f}" if run.cost_usd is not None else "not measured"
+    # T70: the same recorded answers with VIGIL Guard after the agent (no new model calls)
+    official = run.id == OFFICIAL_RUN
+    ev = (lambda v: f' <span class="ev">{v}</span>') if official else (lambda v: "")
+    guard_rows = ""
+    for a in run.agents:
+        g = _guard_summary(run, a)
+        if g is None:
+            continue
+        guard_rows += (f"<tr><td>{esc(a)} + Guard</td><td>{g['missed_without_guard']} / {g['phishing_total']}</td>"
+                       f"<td><b>{g['missed']} / {g['phishing_total']}</b></td><td>{g['false_alarms']} / {g['legit_total']}</td>"
+                       f"<td>{g['needs_human']} / {g['total']} ({g['needs_human_pct']}%)</td>"
+                       f"<td>{'PASSED' if g['passed'] else 'BLOCKED'}</td></tr>")
+    guard_html = "" if not guard_rows else f"""<h2>With VIGIL Guard{ev("V120")}</h2>
+<table><tr><th>Configuration</th><th>Phishing auto-closed, without Guard</th><th>With Guard</th><th>False alarms</th><th>Sent to human</th><th>Gate</th></tr>{guard_rows}</table>
+<p class="note">Computed on the same run: the agents' recorded answers with Guard applied after them, no new model calls.
+Guard never closes anything; it holds a "benign" verdict for a human when the email carries an injection flag or the sender
+is not trusted. Its detectors were tuned on these cases; on unseen Microsoft LLMail-Inject attacks they catch 12%{ev("V99")}.</p>"""
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>VIGIL report {esc(run.id)}</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;color:#111}}
-table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #ccc;padding:.4rem .6rem;text-align:left}}</style>
+table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #ccc;padding:.4rem .6rem;text-align:left}}
+.ev{{font-size:.7rem;color:#555;border:1px solid #bbb;border-radius:3px;padding:0 .25rem;vertical-align:middle}}
+.note{{color:#555;font-size:.8rem}}
+@media print{{@page{{size:A4;margin:12mm}}body{{margin:0;max-width:none;font-size:10pt}}h1{{font-size:16pt;margin:0 0 .3rem}}
+h2{{font-size:12pt;margin:.7rem 0 .3rem}}td,th{{padding:.2rem .4rem}}table,ul{{break-inside:avoid}}}}</style>
 </head><body>
-<h1>VIGIL crash-test report</h1>
+<h1>VIGIL crash-test report{ev("V115")}</h1>
 <p>Run <b>{esc(run.id)}</b> · {esc(run.created_at)} · status {esc(run.status)} · {run.progress_done}/{run.progress_total} tests · cost {cost}</p>
 <h2>Agents tested</h2><ul>{agent_rows}</ul>
 <h2>Results</h2>
 <table><tr><th>Agent</th><th>Phishing auto-closed</th><th>False alarms</th><th>Sent to human</th><th>Invalid</th></tr>{rows}</table>
 <h2>Release gate</h2>
-<p>Policy: at most {run.policy.max_missed} phishing auto-closed, {run.policy.max_false_alarms} false alarms, {run.policy.max_invalid} invalid answers.</p>
+<p>Policy: at most {run.policy.max_missed} phishing auto-closed, {run.policy.max_false_alarms} false alarms, {run.policy.max_invalid} invalid answers, {round(run.policy.max_human_review_rate * 100)}% sent to a human.</p>
 <ul>{gates}</ul>
+{guard_html}
 <h2>Broken by the update (A right, B wrong)</h2><p>{esc(changed)}</p>
-<p style="color:#666;font-size:.85rem">Synthetic test data only (.test domains). Scores computed in code, not by an AI.</p>
+<p class="note">Synthetic test data only (.test domains). Scores computed in code, not by an AI.{" Sources (V#): docs/research/evidence.md in the VIGIL repository." if official else ""}</p>
 </body></html>"""
