@@ -1,4 +1,4 @@
-# VIGIL 100 · test local pentru un clasificator de incidente
+# FortifAI 100 · test local pentru un clasificator de incidente
 
 Python 3.10+, fără pip. Deschide terminalul în folderul dezarhivat. Exemple pentru Windows cu py. Folosește python3 pe Linux/macOS. Fiecare rulare cere un nume nou pentru rezultate ca să nu suprascrii testele anterioare.
 

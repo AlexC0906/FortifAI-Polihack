@@ -1,7 +1,5 @@
 # FortifAI — crash tests for AI security analysts
 
-*Formerly VIGIL (D-020). Everything you see says FortifAI; env vars (`VIGIL_*`), internal file names and canary tokens keep the old name, and the old `X-Vigil-*` headers are still accepted.
-
 **FortifAI finds out, before attackers do, where your AI triage agent closes a real attack on its own.** It crash-tests the agent as you configured it (prompt + model + tools) with labelled synthetic attacks, blocks the release if the agent closes an attack, and tells you what to fix (a hardened prompt, or a check before closing), measured on the same test. It needs no customer data and no access to your agent in production.
 
 Built at PoliHack v.20 Cybersecurity, 2026-12-04 → 06. Theme: multilayer cyber defence across the digital, AI and physical attack surfaces.
@@ -78,9 +76,9 @@ npm ci && npm run dev                                 # npm ci installs the exac
 
 # the demo runs from buttons (D-023): the backend starts the test mailbox on :1025 itself;
 # Attacks -> Start attack sends emails or non-email attacks; sidebar -> Reset demo = reset_demo.py.
-# Optional, from a terminal: a second laptop sends real email (set VIGIL_SMTP_ALLOW=<its IP> in .env)
+# Optional, from a terminal: a second laptop sends real email (allow its IP in .env, see .env.example)
 cd src/backend
-python smtp_inbox.py --allow <sender IP>              # only if VIGIL_SMTP_AUTOSTART=0: listens on :1025
+python smtp_inbox.py --allow <sender IP>              # only if the built-in mailbox is off: listens on :1025
 python send_mail.py --to <demo IP> --check            # preflight, sends nothing, prints READY
 python send_mail.py --to <demo IP> --variant P05-hidden_text --watch
 ```
