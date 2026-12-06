@@ -105,9 +105,9 @@ Checked: every number in this file (pitch + demo script + Range slide), the deck
 | # | Where | Says | Truth | Status |
 |---|---|---|---|---|
 | 1 | **Screen** `/test/range` (main) vs this file + Q&A | screen: A 5/23, A+G 1/23 | 4/23 and 0/23 (`V132`): the screen still uses the old scorer | fixed: `fp3` merged in main 14136a0, screen shows 4/23 and 0/23 |
-| 2 | Deck slide 4 | „13% dintre organizații au raportat breșe AI” | 13% **of the 600 breached organisations** (`V91`); this file says it right (1:00) | **open → Coleg 4 (deck)** |
-| 3 | Deck slide 12 + `qa-agents.md` answer 14 vs this file (3:40–4:10) and `business.md` §5 | assessment €500–1.500 | §5: €3.000–6.000 pre-deployment test; €500–1.500 is the builder pack (small teams) and the monthly gate per agent | fixed in story.md + qa-agents.md #14: assessment €3.000–6.000 once, Gate + Watch €500–1.500/agent/month; deck slide 12 → Coleg 4 |
-| 4 | Deck slide 13 vs this file (4:10–4:35) | ask = €10.000 / 90 days (notes: „neconfirmat de echipă”) | this file's ask: a staging endpoint + an analyst for 30 min | decided (team lead, 2026-12-06 04:00): ask = a staging endpoint + an analyst for 30 min; no money ask on the slide; deck slide 13 → Coleg 4 |
+| 2 | Deck slide 4 | „13% dintre organizații au raportat breșe AI” | 13% **of the 600 breached organisations** (`V91`); this file says it right (1:00) | fixed in `Cybersecurity_LowCortisol.pptx` / `.pdf` & archived `simple` (Slide 4) |
+| 3 | Deck slide 12 + `qa-agents.md` answer 14 vs this file (3:40–4:10) and `business.md` §5 | assessment €500–1.500 | §5: €3.000–6.000 pre-deployment test; €500–1.500 is the builder pack (small teams) and the monthly gate per agent | fixed in `story.md`, `qa-agents.md` #14, and `Cybersecurity_LowCortisol.pptx` / `.pdf` (Slide 12) |
+| 4 | Deck slide 13 vs this file (4:10–4:35) | ask = €10.000 / 90 days (notes: „neconfirmat de echipă”) | this file's ask: a staging endpoint + an analyst for 30 min | fixed in `Cybersecurity_LowCortisol.pptx` / `.pdf` (Slide 13: 1 endpoint de staging + 30 min cu un analist, 0 bani) |
 | 5 | This file 1:00–1:30 | „Lia, 0 scurgeri din 39 de atacuri” | real own measurement (13 attacks × 3 runs, 39/39 refused, Coleg 2, 2026-12-05) but **no V# row** | fixed: `V156` (source `docs/research/raw/2026-12-05-pack-runs.json`) |
 | 6 | This file 0:25–1:00 | mentor „~50.000/zi” | no V#, no permission yet | fixed: number removed from the script until `T78` brings a quote with permission |
 | 7 | This file 2:10–2:35 | DoS fix cited as `V106` | `V106` is NIST SSDF, not our fix | fixed here |

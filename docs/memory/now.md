@@ -19,7 +19,7 @@ The 5-minute technical demo = one attack followed end to end, Guard OFF → ON, 
 ## In progress (who → what → task ID)
 - Alex → merge fix/range-scorer-fp3 (R12/B02 false positives; without it the screen shows A 5/23, A+G 1/23) and feat/T77-business-ro; T80 repo visible + licence; Range in demo yes/no; labels T22 + T72 with Coleg 4.
 - Coleg 2 → T82 fresh-clone README test, T83 number audit, T84 offline drill; T30 hacker laptop on the hotspot.
-- Coleg 4 → T78 mentor quotes as evidence rows, T79 deck (`Cybersecurity_LowCortisol`), T58 team slide, T77 rehearsals + backup video.
+- Coleg 4 → T79/T83 deck updates (`Cybersecurity_LowCortisol.pptx` + `.pdf` + `archive/simple`) ready on local `main` (needs human push + T58 3 first names); remaining: T78 mentor permission/price, T22/T72 label sign-off, T77/T35 rehearsals + backup video.
 - Coleg 3 → backend on the demo laptop (T57), T30 from a second laptop when the hotspot IP is known.
 
 ## Blockers / decisions needed
@@ -31,7 +31,7 @@ The 5-minute technical demo = one attack followed end to end, Guard OFF → ON, 
 ## Next 3 moves
 1. Alex merges fp3 + T77-business-ro; T80.
 2. Rehearsal 1 on main with phones on the hotspot and the email from the second laptop (T77, T30, T34).
-3. T83 number audit closes with 0 mismatches before rehearsal 2.
+3. T83 number audit: 11/11 mismatches closed (`#2–#4` fixed on deck, pending push + T78/T58 human confirmation).
 
 ## Risk to the deadline
 Medium: code is done; risk is rehearsals (none timed with 4 people yet), the hotspot path (T30, T34) and the private repo (T80).
