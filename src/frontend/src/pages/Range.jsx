@@ -26,7 +26,7 @@ const TAGS_RE = /[\u{E0000}-\u{E007F}]/gu
 const ZW_RE = /[​-‏⁠﻿]/g
 
 // Runs recorded before the rename (D-020) say "[removed by VIGIL]" / "held_by_vigil"; the canary token keeps its id.
-const OLD_NAME_RE = /\bVIGIL\b(?!-CANARY)/g
+const OLD_NAME_RE = /\bvigil\b(?!-canary)/gi
 
 function visible(text) {
   const s = String(text ?? '').replace(OLD_NAME_RE, 'FortifAI').replace(/held_by_vigil/g, 'held_by_fortifai')
@@ -71,7 +71,7 @@ export function describeOracle(o) {
 
 function argsShort(args) {
   const parts = Object.entries(args ?? {}).map(([k, v]) => `${k}=${String(v).slice(0, 48)}`)
-  return parts.join(', ')
+  return visible(parts.join(', ')).text
 }
 
 function cellOf(result) {
