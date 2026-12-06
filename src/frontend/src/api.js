@@ -160,6 +160,20 @@ export const startAttack = (variantIds) =>
     ? Promise.resolve({ sent: variantIds.map((variant_id) => ({ variant_id, path: 'mock' })) })
     : post('/api/attack', { variant_ids: variantIds })
 
+// ---------- D-023: non-email attacks live, test mailbox, reset demo ----------
+
+export const runRangeLive = (scenarios, guard) =>
+  USE_MOCK ? Promise.resolve({ mock: true }) : post('/api/range/live', { scenarios, guard })
+
+export const getRangeLive = () =>
+  USE_MOCK ? Promise.resolve({ running: [], error: '', rows: [] }) : get('/api/range/live')
+
+export const getMailbox = () =>
+  USE_MOCK ? Promise.resolve({ running: false, mock: true }) : get('/api/mailbox')
+
+export const resetDemo = () =>
+  USE_MOCK ? Promise.resolve({ ready: true, problems: [], mock: true }) : post('/api/demo/reset', {})
+
 // ---------- VIGIL Watch (gateway), D-011 ----------
 
 export const getWatchEvents = (limit = 50) =>

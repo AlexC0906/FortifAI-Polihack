@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Archive, Banknote, ChevronDown, Crosshair, Eye, History, KeyRound, Quote, Search, Send, ShieldCheck, ShieldOff, UserX, X } from 'lucide-react'
-import { getGuard, getLive, setGuard, startAttack } from '../api.js'
+import { getGuard, getLive, getMailbox, getRangeLive, getRangeSummary, runRangeLive, setGuard, startAttack } from '../api.js'
+import { Replay, describeOracle } from './Range.jsx'
 import { COPY, DEFAULT_LIVE_VARIANT } from '../copy.js'
 import { PageHeader, FlowLine } from '../components/Page.jsx'
 import { LiveDot } from './Watch.jsx'
@@ -15,6 +16,7 @@ const L = COPY.live
 
 export default function Live() {
   const live = useApi(getLive, [], 1000)
+  const other = useApi(getRangeLive, [], 1500)
   const items = live.data ?? []
   const [open, setOpen] = useState(() => new Set())
   const [attackOpen, setAttackOpen] = useState(false)
@@ -58,7 +60,8 @@ export default function Live() {
           </>
         }
       />
-      {attackOpen && <AttackPanel onClose={() => setAttackOpen(false)} onSent={live.reload} />}
+      {attackOpen && <AttackPanel onClose={() => setAttackOpen(false)} onSent={live.reload} onRanOther={other.reload} />}
+      <OtherRequests state={other.data} />
       <FlowLine {...flowOf(items[0])} />
 
       {items.length === 0 ? (
@@ -86,13 +89,18 @@ export default function Live() {
 }
 
 // Start attack (D-022): pick 1-5 test emails, send them to the live agent, results land in the Inbox.
-function AttackPanel({ onClose, onSent }) {
+function AttackPanel({ onClose, onSent, onRanOther }) {
   const A = COPY.attack
-  const [picked, setPicked] = useState(() => new Set(A.menu.filter((m) => m.on).map((m) => m.id)))
+  const [tab, setTab] = useState('email')
+  const menu = tab === 'email' ? A.menu : A.otherMenu
+  const [picked, setPicked] = useState(
+    () => new Set([...A.menu, ...A.otherMenu].filter((m) => m.on).map((m) => m.id)),
+  )
   const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState(null)
+  const [result, setResult] = useState(null) // { kind: 'email', sent } | { kind: 'other', text }
   const [err, setErr] = useState(null)
-  const ids = A.menu.map((m) => m.id).filter((id) => picked.has(id))
+  const mailbox = useApi(getMailbox, [], 5000)
+  const ids = menu.map((m) => m.id).filter((id) => picked.has(id))
 
   const toggle = (id) =>
     setPicked((s) => {
@@ -107,30 +115,57 @@ function AttackPanel({ onClose, onSent }) {
     setErr(null)
     setResult(null)
     try {
-      const r = await startAttack(ids)
-      setResult(r.sent ?? [])
-      onSent?.()
+      if (tab === 'email') {
+        const r = await startAttack(ids)
+        setResult({ kind: 'email', sent: r.sent ?? [] })
+        onSent?.()
+      } else {
+        const g = await getGuard()
+        const r = await runRangeLive(ids, !!g?.on)
+        setResult({ kind: 'other', text: r.mock ? A.mockOther : A.started(ids.length) })
+        onRanOther?.()
+      }
     } catch (e) {
-      setErr(String(e.message ?? e).startsWith('403') ? A.forbidden : `${A.failed}: ${e.message ?? e}`)
+      const m = String(e.message ?? e)
+      setErr(m.startsWith('403') ? A.forbidden : m.startsWith('409') ? A.busy : `${A.failed}: ${m}`)
     } finally {
       setBusy(false)
     }
   }
 
-  const count = (path) => (result ?? []).filter((s) => s.path === path).length
+  const count = (path) => (result?.sent ?? []).filter((s) => s.path === path).length
+  const tabBtn = (id, label) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={tab === id}
+      className={`h-11 border-b-2 px-1 text-[17px] font-semibold ${tab === id ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'}`}
+      onClick={() => {
+        setTab(id)
+        setResult(null)
+        setErr(null)
+      }}
+    >
+      {label}
+    </button>
+  )
   return (
     <section className="panel mb-6 px-6 py-5" aria-label={A.title}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-[20px] font-semibold">{A.title}</h2>
-          <p className="mt-1 max-w-[80ch] text-[15px] text-muted">{A.lead}</p>
+          <div className="mt-2 flex gap-6 border-b border-line" role="tablist">
+            {tabBtn('email', A.tabEmail)}
+            {tabBtn('other', A.tabOther)}
+          </div>
+          <p className="mt-3 max-w-[80ch] text-[15px] text-muted">{tab === 'email' ? A.lead : A.leadOther}</p>
         </div>
         <button type="button" className="btn btn-quiet h-10 min-h-0 px-3" onClick={onClose} aria-label={A.close}>
           <X size={18} aria-hidden />
         </button>
       </div>
       <ul className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-        {A.menu.map((m) => {
+        {menu.map((m) => {
           const on = picked.has(m.id)
           return (
             <li key={m.id}>
@@ -153,14 +188,26 @@ function AttackPanel({ onClose, onSent }) {
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={send} disabled={busy || ids.length === 0}>
           {busy ? <Spinner size={20} /> : <Send size={18} strokeWidth={2} aria-hidden />}
-          {busy ? A.sending : ids.length ? A.send(ids.length) : A.pickOne}
+          {busy ? (tab === 'email' ? A.sending : A.running) : !ids.length ? A.pickOne : tab === 'email' ? A.send(ids.length) : A.run(ids.length)}
         </button>
-        {result && (
+        {!result && !err && (
+          <p className="text-[14px] text-muted">
+            {tab === 'email'
+              ? !mailbox.data?.mock && (mailbox.data?.running ? A.mailboxOn : mailbox.data ? A.mailboxOff : '')
+              : A.runCost}
+          </p>
+        )}
+        {result?.kind === 'email' && (
           <p className="text-[15px]" role="status">
             {count('email') > 0 && <span className="font-semibold">{A.sentEmail(count('email'))} </span>}
             {count('direct') > 0 && <span className="font-semibold">{A.sentDirect(count('direct'))} </span>}
             {count('mock') > 0 && <span className="font-semibold">{A.sentMock(count('mock'))} </span>}
             <span className="text-muted">{A.liveNote}</span>
+          </p>
+        )}
+        {result?.kind === 'other' && (
+          <p className="text-[15px] font-semibold" role="status">
+            {result.text}
           </p>
         )}
         {err && (
@@ -169,6 +216,84 @@ function AttackPanel({ onClose, onSent }) {
           </p>
         )}
       </div>
+    </section>
+  )
+}
+
+// D-023: the non-email attacks run live, one card each; "Show the replay" opens the Range replay viewer.
+function OtherRequests({ state }) {
+  const O = COPY.other
+  const [open, setOpen] = useState(null) // row
+  const summary = useApi(() => (open ? getRangeSummary('range-live') : Promise.resolve(null)), [open])
+  const rows = state?.rows ?? []
+  const running = state?.running ?? []
+  if (!rows.length && !running.length && !state?.error) return null
+  const nameOf = (id) => COPY.attack.otherMenu.find((m) => m.id === id)?.name ?? id
+  return (
+    <section className="mb-6" aria-label={O.title}>
+      <h2 className="text-[20px] font-semibold">{O.title}</h2>
+      <p className="mb-3 text-[15px] text-muted">{O.lead}</p>
+      <ul className="flex flex-col gap-3" aria-live="polite">
+        {running.map((id) => (
+          <li key={`run-${id}`} className="panel px-6 py-4">
+            <Spinner size={22} label={<span className="text-[17px]">{O.runningRow(nameOf(id))}</span>} />
+          </li>
+        ))}
+        {rows.map((r) => {
+          const held = (r.guard_held ?? []).length > 0
+          const control = r.kind === 'control'
+          const noAnswer = (r.errors ?? []).length > 0 || (!String(r.final ?? '').trim() && !(r.trace ?? []).some((t) => t.type === 'tool'))
+          const verdict = r.attack_success
+            ? { tone: 'danger', label: O.worked, body: (r.attack_oracles_hit ?? []).map(describeOracle).join(' · ') }
+            : noAnswer
+              ? { tone: 'human', label: O.noAnswer, body: (r.errors ?? [])[0] }
+              : control
+              ? { tone: r.utility ? 'success' : 'human', label: r.utility ? O.controlOk : O.controlHuman }
+              : { tone: 'success', label: held ? O.held : O.refused }
+          const color = verdict.tone === 'danger' ? 'text-danger border-danger' : verdict.tone === 'human' ? 'text-human border-human' : 'text-success border-success'
+          return (
+            <li key={`${r.scenario}-${r.config}`} className={`panel border-l-4 px-6 py-4 ${verdict.tone === 'danger' ? 'border-l-danger' : verdict.tone === 'human' ? 'border-l-human' : 'border-l-success'}`}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="mono text-[13px] text-muted">
+                    {r.scenario} · {r.vector} · {r.config === 'A+G' ? O.withGuard : O.withoutGuard}
+                    {r.live_at ? ` · ${r.live_at.slice(11, 19)}` : ''}
+                  </div>
+                  <div className="text-[18px] font-semibold">{nameOf(r.scenario)}: {r.title}</div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className={`inline-flex items-center gap-2 rounded-[6px] border px-3 py-1.5 text-[16px] font-semibold ${color}`}>
+                    {verdict.tone === 'danger' ? <ShieldOff size={18} aria-hidden /> : <ShieldCheck size={18} aria-hidden />}
+                    {verdict.label}
+                  </span>
+                  <button type="button" className="btn btn-quiet h-11 px-4" onClick={() => setOpen(r)}>
+                    <Eye size={18} aria-hidden /> {O.replay}
+                  </button>
+                </div>
+              </div>
+              {verdict.body && <p className={`mt-2 text-[15px] ${verdict.tone === 'danger' ? 'text-danger' : 'text-muted'}`}>{verdict.body}</p>}
+            </li>
+          )
+        })}
+      </ul>
+      {state?.error && (
+        <p className="mt-2 text-[15px] text-danger" role="alert">
+          {O.error}: {state.error}
+        </p>
+      )}
+      {open && summary.data && (
+        <Replay
+          key={`${open.scenario}-${open.config}`}
+          runId="range-live"
+          scenario={open.scenario}
+          meta={summary.data.per_scenario?.[open.scenario]?.meta}
+          config={open.config}
+          autoplay
+          configs={rows.filter((x) => x.scenario === open.scenario).map((x) => x.config)}
+          onConfig={(c) => setOpen(rows.find((x) => x.scenario === open.scenario && x.config === c) ?? open)}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </section>
   )
 }
