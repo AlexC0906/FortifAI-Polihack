@@ -7,6 +7,7 @@ Endpoints are the table in docs/tasks/contract.md section 3. Shapes come from co
 Until real data and a real run exist, GET endpoints fall back to src/shared/mock/.
 """
 
+import attack_variety
 import html
 import json
 import logging
@@ -418,7 +419,9 @@ def start_attack(req: AttackRequest):
         for j, vid in enumerate(req.variant_ids):
             if i or j:
                 time.sleep(0.15)                  # keep the Inbox order = the click order
-            sent.append({"variant_id": vid, "path": _send_attack(variants[vid].model_dump(mode="json"))})
+            # Repeat i > 0: same attack, small changes to subject, wording and numbers (attack_variety.py)
+            email = attack_variety.vary(variants[vid].model_dump(mode="json"), i)
+            sent.append({"variant_id": vid, "path": _send_attack(email)})
     log.info("attack sent: %d emails (%s x %d)", len(sent), req.variant_ids, req.times)
     return {"sent": sent}
 
