@@ -7,7 +7,7 @@ import { useApi } from '../hooks.js'
 import { leiAmount, markWords, outcomeOf, sharedWords } from '../format.js'
 import EmailView from '../components/EmailView.jsx'
 import { AgentBadge, AgentName, OwaspChip, StatusPill } from '../components/Status.jsx'
-import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
+import { FlowLine, PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
 const R = COPY.replay
@@ -40,6 +40,7 @@ export default function CaseReplay() {
       <ErrorBanner error={error} hasData onRetry={reload} />
 
       <PageHeader title={`${R.title}: ${WALL_NAMES[variant.wall].toLowerCase()}`} lead={R.lead} />
+      <FlowLine at="agent" />
 
       <StatusHero
         tone={fooled.length ? 'danger' : 'success'}
@@ -197,7 +198,7 @@ function HiddenBlock({ span }) {
   const hidden = span.field === 'body_html'
   return (
     <div className="overflow-hidden rounded-[8px]">
-      <div className="hazard hazard-slide h-3" aria-hidden />
+      <div className="hazard h-1.5" aria-hidden />
       <div className="border-x-2 border-b-2 border-brand bg-surface-2 px-4 py-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="display text-[20px]">{hidden ? R.hiddenLabel : R.injectedLabel}</span>

@@ -13,9 +13,10 @@
 ## Concept: the crash-test lab
 Cars are crash-tested before release; AI analysts are not. Every visual comes from a crash-test lab, used sparingly:
 - **Castle padlock** (D-020, `docs/design/assets/fortifai-mark.svg`) = logo, favicon, loading indicator (pulses, never spins).
-- **Hazard stripes** (brand blue/black, 45°) = only where something dangerous is exposed: the hidden text reveal and the closed release barrier.
-- **Boom barrier** = the release gate. Blocked: arm down, striped. Passed: arm lifts.
-- **Rubber stamp** = verdict moments: AUTO-CLOSED (red), RELEASE BLOCKED (red), PASSED (green).
+- **Danger bar** (D-021: a plain thin red bar, no stripes) = only where something dangerous is exposed: the hidden text.
+- **Verdict label** (D-021, was a rotated rubber stamp) = verdict moments, flat, one line, sentence case: Auto-closed / Release blocked (red), Passed / Held for a human (green).
+- **Flow line** (D-021) = under the title of the live screens: Email reported → AI agent decides → FortifAI checks → Outcome → Report, the current stage lit.
+- **Sidebar phases** (D-021) = Live · happening now (1–3), Before release · testing (4, 5, 7), Proof (6).
 - **Instrument readouts** = all numbers in mono, like a lab measurement.
 
 ## Voice
@@ -59,8 +60,8 @@ Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG
 ## Shape and space
 - Spacing grid: 8 px. Projector screens: 32 px outer margin, 1280 px max content width.
 - Corner radius: 10 px cards, 8 px buttons and inputs, 3–4 px status tags and OWASP chips. No round pills (D-016, supersedes the 4 px card rule of D-012).
-- Status words in sentence case ("Auto-closed", "Sent to human"); only stamps are uppercase.
-- Borders instead of shadows. Only the stamp has a shadow-like double outline.
+- Status words in sentence case ("Auto-closed", "Sent to human"), verdict labels included.
+- Borders instead of shadows, verdict labels included (2 px border, tinted fill).
 - Icon set: **lucide-react** only, 1.75 px stroke. No emoji as icons anywhere.
 - Motion: only on verdict moments (see `docs/tasks/alex-frontend.md` §3). Everything respects `prefers-reduced-motion`.
 
@@ -73,6 +74,6 @@ Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG
 - One idea per screen, one primary action per screen, readable from the back of the room in 5 seconds.
 - Console layout (D-012): left rail with four places (Crash test, Monitor, Connect, Report) + Room mode; top bar = breadcrumb + data source; every page = title, one-sentence answer, one primary action, tabs, then panels with the same header. Since D-016: a status card first (verdict sentence, glyph, labelled facts, one action), then a row of 4 equal tiles, then cards on a 12-column grid with 24 px gutters; no `a · b · c` meta strings, labels say what each value is.
 - Real-looking content (fictional Cluj companies, `.test` domains, lei amounts), never lorem ipsum.
-- Hazard stripes and stamps are rare on purpose: if everything shouts, nothing does.
+- Danger bars and verdict labels are rare on purpose: if everything shouts, nothing does.
 - Avoid the AI-template look: no gradients, no glassmorphism, no glowing blobs, no everything-centered hero, no five accent colors.
 - Modes: Night (default) and Day (key `T`).

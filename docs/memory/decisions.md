@@ -14,6 +14,13 @@
 
 -->
 
+### D-021 · 2026-12-06 · Calmer console: flat verdict labels, sidebar phases, a flow line on the live screens
+- Decision: the rotated rubber stamps become flat one-line verdict labels (no rotation, no shake); the release-gate boom barrier is removed; hazard stripes become a plain red bar; the gate's big numbers go from 56 to 40 px. The sidebar groups the steps by when they happen (Live 1–3 · Before release 4, 5, 7 · Proof 6). Inbox, What the AI saw and Monitor show one flow line (Email reported → AI agent decides → FortifAI checks → Outcome → Report); on the Inbox it follows the newest email live (red "Closed by the agent: no human saw it" / green "Held for a human"). Keys 1–7, routes, data and the demo script are unchanged.
+- Why: team feedback on 2026-12-06: the console is crowded, it is unclear where and when things happen and how they end, and a teammate found it childish.
+- Alternatives we rejected: a full redesign on event day (5+ h, the demo script and rehearsals would change); a separate "How it works" intro screen (one more screen to present).
+- Owner: Coleg 2 (frontend, D-019)
+- Status: active. Updates `brand.md` (concept, typography, motion lines).
+
 ### D-020 · 2026-12-06 · The product is now FortifAI: castle-padlock logo, brand colour #38A2D1
 - Decision: the product name is **FortifAI** (was VIGIL). Logo = a padlock whose body is a castle (files in `docs/design/assets/fortifai-*`); wordmark "Fortif" in ink + "AI" in the brand colour. Brand colour **#38A2D1** replaces Crash Yellow #FFD60A (buttons, focus, logo, hazard stripes). "Sent to a human" moves from blue to violet (`#B18CFF` night, `#6D3FD1` Day) so it is not confused with the brand. Done in the console on branch `design/fortifai-rebrand`; backend code, env vars (`VIGIL_*`), headers (`X-Vigil-*`), canaries and recorded runs keep the old name, so nothing in the demo breaks.
 - Why: the team chose a new name and logo on 2026-12-06 (logos sent by the user, Coleg 2's chat).

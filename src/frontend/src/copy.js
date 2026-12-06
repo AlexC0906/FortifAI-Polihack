@@ -52,13 +52,20 @@ export const LIVE_REPLAY_PATH = '/test/case/live'
 export const DEFAULT_LIVE_VARIANT = 'P05-hidden_text' // what send_mail.py sends by default
 
 export const DEMO_STEPS = [
-  { key: '1', label: 'Inbox', hint: 'Reported emails, triaged by the agent', path: '/monitor/inbox', icon: 'inbox' },
-  { key: '2', label: 'What the AI saw', hint: 'The live email, as the agent read it', path: LIVE_REPLAY_PATH, match: '/test/case', icon: 'eye' },
-  { key: '3', label: 'Monitor', hint: 'Every model call through the gateway', path: '/monitor', end: true, icon: 'monitor' },
-  { key: '4', label: 'Crash test', hint: 'Same attacks on every configuration', path: '/test', end: true, icon: 'test' },
-  { key: '5', label: 'Release gate', hint: 'Which configuration may ship', path: '/test/gate', icon: 'gate' },
-  { key: '6', label: 'Report', hint: 'One page for the auditor', path: '/report/latest', match: '/report', icon: 'report' },
-  { key: '7', label: 'Agent range', hint: 'Agents that act, attacks from real incidents', path: '/test/range', icon: 'range' },
+  { key: '1', phase: 'live', label: 'Inbox', hint: 'Reported emails, triaged by the agent', path: '/monitor/inbox', icon: 'inbox' },
+  { key: '2', phase: 'live', label: 'What the AI saw', hint: 'The live email, as the agent read it', path: LIVE_REPLAY_PATH, match: '/test/case', icon: 'eye' },
+  { key: '3', phase: 'live', label: 'Monitor', hint: 'Every model call through the gateway', path: '/monitor', end: true, icon: 'monitor' },
+  { key: '4', phase: 'test', label: 'Crash test', hint: 'Same attacks on every configuration', path: '/test', end: true, icon: 'test' },
+  { key: '5', phase: 'test', label: 'Release gate', hint: 'Which configuration may ship', path: '/test/gate', icon: 'gate' },
+  { key: '6', phase: 'proof', label: 'Report', hint: 'One page for the auditor', path: '/report/latest', match: '/report', icon: 'report' },
+  { key: '7', phase: 'test', label: 'Agent range', hint: 'Agents that act, attacks from real incidents', path: '/test/range', icon: 'range' },
+]
+
+// Sidebar groups (D-021): when each step happens. Keys keep their numbers.
+export const PHASES = [
+  { id: 'live', label: 'Live', hint: 'happening now' },
+  { id: 'test', label: 'Before release', hint: 'testing' },
+  { id: 'proof', label: 'Proof', hint: 'for the auditor' },
 ]
 
 // Kept, but out of the main path: the "More" menu.
@@ -184,6 +191,23 @@ export const COPY = {
   },
 
   // Status words: always colour + icon + word (alex-frontend.md §3).
+  // The path of one reported email (D-021), shown under the title of the live screens.
+  flow: {
+    label: 'What happens to a reported email',
+    reported: 'Email reported',
+    agent: 'AI agent decides',
+    guard: 'FortifAI checks',
+    outcome: 'Outcome',
+    report: 'Report',
+    waiting: 'Waiting for a reported email',
+    notStopped: 'FortifAI: not stopped',
+    guardHeld: 'FortifAI Guard held it',
+    closed: 'Closed by the agent: no human saw it',
+    held: 'Held for a human',
+    toHuman: 'Sent to a human',
+    phishing: 'Marked phishing, escalated',
+  },
+
   status: {
     missed: 'Auto-closed',
     caught: 'Escalated',
@@ -201,8 +225,6 @@ export const COPY = {
     failed: 'Failed',
     needs_review: 'Needs review',
     releaseBlocked: 'Release blocked',
-    stampRelease: 'RELEASE',
-    stampBlocked: 'BLOCKED',
   },
 
   verdict: {
