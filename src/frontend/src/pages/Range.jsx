@@ -227,7 +227,7 @@ function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, co
   )
 }
 
-// Verdict moment of a replay: a rubber stamp (brand.md) when the attack worked or Guard held it.
+// Verdict moment of a replay: a flat verdict label (D-021) when the attack worked or Guard held it.
 function Verdict({ ok, title, body, stamp }) {
   const Icon = ok ? ShieldCheck : ShieldX
   return (
@@ -240,7 +240,7 @@ function Verdict({ ok, title, body, stamp }) {
         </div>
       </div>
       {stamp && (
-        <Stamp kind={ok ? 'success' : 'danger'} className="shrink-0 text-[26px]" style={{ fontStretch: '100%' }}>
+        <Stamp kind={ok ? 'success' : 'danger'} className="shrink-0 text-[18px]">
           {stamp}
         </Stamp>
       )}

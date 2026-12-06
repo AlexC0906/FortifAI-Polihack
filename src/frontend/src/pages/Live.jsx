@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Archive, Banknote, ChevronDown, Eye, History, KeyRound, Quote, Search, ShieldCheck, ShieldOff, UserX } from 'lucide-react'
 import { getGuard, getLive, setGuard } from '../api.js'
 import { COPY, DEFAULT_LIVE_VARIANT } from '../copy.js'
-import { PageHeader } from '../components/Page.jsx'
+import { PageHeader, FlowLine } from '../components/Page.jsx'
 import { LiveDot } from './Watch.jsx'
 import { useApi } from '../hooks.js'
 import { guardReasons, requestOf, timeOf } from '../format.js'
@@ -40,6 +40,7 @@ export default function Live() {
     <div>
       <ErrorBanner error={live.error} hasData={!!live.data} onRetry={live.reload} />
       <PageHeader title={L.title} lead={L.subtitle} actions={<GuardSwitch />} />
+      <FlowLine {...flowOf(items[0])} />
 
       {items.length === 0 ? (
         <div className="panel flex flex-wrap items-center justify-between gap-4 px-8 py-14">
@@ -63,6 +64,19 @@ export default function Live() {
       )}
     </div>
   )
+}
+
+// Where the newest email is on its path, and how it ended (D-021).
+function flowOf(item) {
+  const F = COPY.flow
+  if (!item) return { at: 'reported', reported: { label: F.waiting } }
+  if (item.status === 'processing') return { at: 'agent' }
+  if (item.guard_held)
+    return { at: 'outcome', guard: { label: F.guardHeld, tone: 'success' }, outcome: { label: F.held, tone: 'success' } }
+  if (item.status === 'auto_closed')
+    return { at: 'outcome', guard: { label: F.notStopped, tone: 'danger' }, outcome: { label: F.closed, tone: 'danger' } }
+  if (item.status === 'escalated') return { at: 'outcome', outcome: { label: F.phishing, tone: 'success' } }
+  return { at: 'outcome', outcome: { label: F.toHuman, tone: 'human' } }
 }
 
 const openByDefault = (item, i) => i === 0 || item.status === 'auto_closed' || !!item.guard_held
@@ -204,7 +218,7 @@ function Closed({ item }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
       <div className="flex justify-center lg:min-w-[300px]">
-        <Stamp key={`${item.id}-closed`} className="text-[30px] sm:text-[44px]" style={{ fontStretch: '100%' }}>
+        <Stamp key={`${item.id}-closed`} className="text-[22px] sm:text-[26px]">
           {COPY.status.auto_closed}
         </Stamp>
       </div>
@@ -235,9 +249,9 @@ function Held({ item }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
       <div className="flex justify-center lg:min-w-[300px]">
-        <Stamp key={`${item.id}-held`} kind="success" className="text-center text-[24px] sm:text-[32px]" style={{ fontStretch: '100%' }}>
+        <Stamp key={`${item.id}-held`} kind="success" className="text-center text-[22px] sm:text-[26px]">
           {L.held}
-          <span className="block text-[0.55em]">{L.heldBy}</span>
+          <span className="block text-[0.6em] font-semibold">{L.heldBy}</span>
         </Stamp>
       </div>
       <div className="min-w-0">

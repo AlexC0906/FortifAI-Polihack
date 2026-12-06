@@ -124,15 +124,8 @@ export default function Report() {
           </div>
           {cg && (
             <div className="flex flex-col items-center gap-2 px-4">
-              <Stamp kind={cg.passed ? 'success' : 'danger'} animate={false} className="text-center" style={{ fontStretch: '100%' }}>
-                {cg.passed ? (
-                  <span className="block text-[40px]">{COPY.status.passed}</span>
-                ) : (
-                  <>
-                    <span className="block text-[16px]">{COPY.status.stampRelease}</span>
-                    <span className="block text-[40px]">{COPY.status.stampBlocked}</span>
-                  </>
-                )}
+              <Stamp kind={cg.passed ? 'success' : 'danger'} animate={false} className="text-[24px]">
+                {cg.passed ? COPY.status.passed : COPY.status.releaseBlocked}
               </Stamp>
               <span className="mt-2 text-[14px] text-muted">{RP.stampFor(candidate)}</span>
             </div>

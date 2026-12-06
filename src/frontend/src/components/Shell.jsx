@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Activity, ChevronDown, ChevronRight, Crosshair, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, Presentation, Sun, X } from 'lucide-react'
 import Mark, { Wordmark } from './Mark.jsx'
-import { COPY, DEMO_STEPS, MORE } from '../copy.js'
+import { COPY, DEMO_STEPS, MORE, PHASES } from '../copy.js'
 import { USE_MOCK } from '../api.js'
 
 const ICONS = { inbox: Inbox, eye: Eye, monitor: Activity, test: FlaskConical, gate: DoorClosed, report: FileText, connect: Plug, room: Presentation, range: Crosshair }
@@ -43,35 +43,42 @@ function isActive(pathname, n) {
 function NavList({ onNavigate }) {
   const { pathname } = useLocation()
   return (
-    <nav aria-label={COPY.app.navLabel} className="flex flex-col gap-1">
-      {DEMO_STEPS.map((n) => {
-        const Icon = ICONS[n.icon]
-        const active = isActive(pathname, n)
-        return (
-          <Link
-            key={n.key}
-            to={n.path}
-            onClick={onNavigate}
-            aria-current={active ? 'page' : undefined}
-            title={`${n.hint} (key ${n.key})`}
-            className={`group relative flex h-12 items-center gap-3 rounded-[8px] px-3 ${
-              active ? 'bg-surface-2 text-ink' : 'text-muted hover:bg-surface hover:text-ink'
-            }`}
-          >
-            {active && <span className="absolute inset-y-3 left-0 w-[3px] rounded-r-[2px] bg-brand" aria-hidden />}
-            <span
-              className={`mono flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border text-[13px] font-semibold ${
-                active ? 'border-brand bg-brand text-on-brand' : 'border-line-strong'
-              }`}
-              aria-hidden
-            >
-              {n.key}
-            </span>
-            <Icon size={18} strokeWidth={1.75} aria-hidden className="shrink-0" />
-            <span className={`text-[15px] ${active ? 'font-semibold' : 'font-medium'}`}>{n.label}</span>
-          </Link>
-        )
-      })}
+    <nav aria-label={COPY.app.navLabel} className="flex flex-col gap-4">
+      {PHASES.map((ph) => (
+        <div key={ph.id} className="flex flex-col gap-1">
+          <div className="px-3 pb-0.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
+            {ph.label} <span className="font-normal normal-case tracking-normal">· {ph.hint}</span>
+          </div>
+          {DEMO_STEPS.filter((n) => n.phase === ph.id).map((n) => {
+              const Icon = ICONS[n.icon]
+              const active = isActive(pathname, n)
+              return (
+                <Link
+                  key={n.key}
+                  to={n.path}
+                  onClick={onNavigate}
+                  aria-current={active ? 'page' : undefined}
+                  title={`${n.hint} (key ${n.key})`}
+                  className={`group relative flex h-12 items-center gap-3 rounded-[8px] px-3 ${
+                    active ? 'bg-surface-2 text-ink' : 'text-muted hover:bg-surface hover:text-ink'
+                  }`}
+                >
+                  {active && <span className="absolute inset-y-3 left-0 w-[3px] rounded-r-[2px] bg-brand" aria-hidden />}
+                  <span
+                    className={`mono flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border text-[13px] font-semibold ${
+                      active ? 'border-brand bg-brand text-on-brand' : 'border-line-strong'
+                    }`}
+                    aria-hidden
+                  >
+                    {n.key}
+                  </span>
+                  <Icon size={18} strokeWidth={1.75} aria-hidden className="shrink-0" />
+                  <span className={`text-[15px] ${active ? 'font-semibold' : 'font-medium'}`}>{n.label}</span>
+                </Link>
+              )
+          })}
+        </div>
+      ))}
     </nav>
   )
 }

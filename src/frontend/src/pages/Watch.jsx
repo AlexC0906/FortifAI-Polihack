@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Minus, Plus, Radar, X } from 'lucide-react'
 import { API_BASE, getWatchEvents, getWatchStats } from '../api.js'
 import { COPY, OWASP_NAMES } from '../copy.js'
-import { KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
+import { FlowLine, KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
 import { useApi } from '../hooks.js'
 import { pct, timeOf, usd } from '../format.js'
 import { OwaspChip, StatusPill } from '../components/Status.jsx'
@@ -37,6 +37,7 @@ export default function Watch() {
       <ErrorBanner error={events.error ?? stats.error} hasData={!!(events.data || st)} onRetry={events.reload} />
 
       <PageHeader title={COPY.nav.monitor} lead={W.subtitle} actions={<LiveDot label={W.live} />} />
+      <FlowLine at="guard" />
 
       {idle && (
         <div className="grid-12">

@@ -4,7 +4,7 @@ import { ArrowRight, RotateCcw } from 'lucide-react'
 import { getAgents, getGuardSummary, getLatestRun, getRun, startRun } from '../api.js'
 import { COPY, agentLabel, WALL_NAMES } from '../copy.js'
 import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
-import { useApi, usePrefersReducedMotion } from '../hooks.js'
+import { useApi } from '../hooks.js'
 import { automationKept, guardMetrics, guardPassed, pct, sentToHuman } from '../format.js'
 import Mark from '../components/Mark.jsx'
 import { AgentName, Stamp } from '../components/Status.jsx'
@@ -29,7 +29,7 @@ export default function Gate() {
   const [run, setRun] = useState(null)
   const [retesting, setRetesting] = useState(false)
   const [retestError, setRetestError] = useState(null)
-  const [cycle, setCycle] = useState(0) // bumps to replay C's barrier
+  const [cycle, setCycle] = useState(0) // bumps to replay C's verdict label
   const pollRef = useRef(null)
 
   useEffect(() => {
@@ -143,17 +143,6 @@ export default function Gate() {
 }
 
 function AgentColumn({ id, info, metrics: m, gate, busy, cycle, mock, note }) {
-  const reduced = usePrefersReducedMotion()
-  const passed = gate?.passed && !busy
-  // The arm starts down and lifts once on screen (peak-end: C's barrier rises).
-  const [lifted, setLifted] = useState(false)
-  useEffect(() => {
-    setLifted(false)
-    if (!passed) return
-    const t = setTimeout(() => setLifted(true), reduced ? 0 : 700)
-    return () => clearTimeout(t)
-  }, [passed, cycle, reduced])
-
   return (
     <section className="panel flex flex-col" aria-label={agentLabel(id)}>
       <div className="panel-head items-center">
@@ -167,9 +156,9 @@ function AgentColumn({ id, info, metrics: m, gate, busy, cycle, mock, note }) {
 
       <div className="flex flex-1 flex-col px-6 pb-5 pt-1">
         <div>
-          <span className={`mono text-[56px] font-semibold leading-none ${m.missed > 1 ? 'text-danger' : ''}`}>
+          <span className={`mono text-[40px] font-semibold leading-none ${m.missed > 1 ? 'text-danger' : ''}`}>
             {m.missed}
-            <span className="text-[30px] text-muted">/{m.phishing_total}</span>
+            <span className="text-[22px] text-muted">/{m.phishing_total}</span>
           </span>
           <div className="text-[17px] text-muted">{G.missed}</div>
         </div>
@@ -180,25 +169,16 @@ function AgentColumn({ id, info, metrics: m, gate, busy, cycle, mock, note }) {
           <Fact label={G.automationKept} value={pct(automationKept(m))} />
         </dl>
 
-        <Barrier lifted={lifted} />
-        <div className="relative z-10 -mt-2 flex h-[100px] items-center justify-center">
-          {busy ? null : gate?.passed ? (
-            lifted && (
-              <Stamp kind="success" className="text-[38px]" style={{ fontStretch: '100%' }}>
-                {COPY.status.passed}
-              </Stamp>
-            )
-          ) : (
-            gate && (
-              <Stamp className="text-center" style={{ fontStretch: '100%' }}>
-                <span className="block text-[17px]">{COPY.status.stampRelease}</span>
-                <span className="block text-[38px]">{COPY.status.stampBlocked}</span>
-              </Stamp>
-            )
+        {/* Verdict label (D-021): flat, one line; key replays the fade after a retest */}
+        <div className="mt-4 flex min-h-[52px] items-center">
+          {!busy && gate && (
+            <Stamp key={cycle} kind={gate.passed ? 'success' : 'danger'} className="text-[22px]">
+              {gate.passed ? COPY.status.passed : COPY.status.releaseBlocked}
+            </Stamp>
           )}
         </div>
 
-        {gate && <p className="mt-auto pt-2 text-[15px] leading-snug text-muted">{gate.reasons.join(' · ')}</p>}
+        {gate && <p className="pt-3 text-[15px] leading-snug text-muted">{gate.reasons.join(' · ')}</p>}
         {note && <p className="pt-2 text-[16px] font-semibold leading-snug">{note}</p>}
       </div>
     </section>
@@ -210,21 +190,6 @@ function Fact({ label, value }) {
     <div>
       <dd className="mono text-[22px] font-semibold leading-none">{value}</dd>
       <dt className="mt-1 text-[15px] leading-tight text-muted">{label}</dt>
-    </div>
-  )
-}
-
-// Boom barrier: striped arm across the card, horizontal when blocked, lifted to −80°
-// when passed. The zone clips the lifted arm so it never covers the numbers above.
-function Barrier({ lifted }) {
-  return (
-    <div className="relative mt-3 h-[76px] overflow-hidden border-b-2 border-line-strong" aria-hidden>
-      <div className="absolute bottom-0 left-1 h-[58px] w-6 rounded-t-[3px] border-2 border-line-strong bg-surface-2" />
-      <div
-        className="barrier-arm hazard absolute bottom-[34px] left-2 h-6 w-[calc(100%-16px)] rounded-[3px] border-2 border-[#0B0D10]"
-        style={{ transform: lifted ? 'rotate(-80deg)' : 'rotate(0deg)' }}
-      />
-      <div className="absolute bottom-0 right-1 h-[36px] w-3 rounded-t-[3px] border-2 border-line-strong bg-surface-2" />
     </div>
   )
 }

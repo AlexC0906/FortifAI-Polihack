@@ -1,5 +1,6 @@
-import { NavLink } from 'react-router-dom'
-import { ShieldCheck, ShieldX, Activity } from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
+import { ChevronRight, ShieldCheck, ShieldX, Activity } from 'lucide-react'
+import { COPY } from '../copy.js'
 
 // One page template for the whole console: title, one sentence that answers
 // the page's question, one primary action, optional tabs. Then cards on a 12-column grid.
@@ -129,4 +130,51 @@ export function Readout({ label, value, sub, tone = '', extra, badge, className 
 
 export function KpiRow({ children }) {
   return <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">{children}</div>
+}
+
+// The path of one reported email (D-021): where it is now and how it ended.
+// at: the current stage; guard / outcome: { label, tone } once known. The last stage links to the report.
+const FLOW = ['reported', 'agent', 'guard', 'outcome', 'report']
+const FLOW_TONE = {
+  danger: 'border-danger bg-danger-soft text-danger',
+  success: 'border-success bg-surface text-success',
+  human: 'border-human text-human',
+}
+
+export function FlowLine({ at, reported, guard, outcome }) {
+  const F = COPY.flow
+  const now = FLOW.indexOf(at)
+  return (
+    <nav aria-label={F.label} className="mb-6 -mt-2">
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[15px]">
+        {FLOW.map((id, i) => {
+          const custom = { reported, guard, outcome }[id] ?? null
+          const label = custom?.label ?? F[id]
+          const state = i < now ? 'done' : i === now ? 'current' : 'todo'
+          const look =
+            custom?.tone && state !== 'todo'
+              ? `${FLOW_TONE[custom.tone]} font-semibold`
+              : state === 'current'
+                ? 'border-brand text-ink font-semibold'
+                : state === 'done'
+                  ? 'border-line-strong text-ink'
+                  : 'border-line text-muted'
+          const pill = `inline-flex h-9 items-center rounded-[8px] border px-3 ${look}`
+          return (
+            <li key={id} className="flex items-center gap-1.5" aria-current={state === 'current' ? 'step' : undefined}>
+              {i > 0 && <ChevronRight size={16} className="shrink-0 text-muted" aria-hidden />}
+              {id === 'report' ? (
+                <Link to="/report/latest" className={`${pill} hover:border-line-strong hover:text-ink`}>
+                  {label}
+                  <span className="mono ml-2 text-[12px] text-muted">6</span>
+                </Link>
+              ) : (
+                <span className={pill}>{label}</span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
 }
