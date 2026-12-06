@@ -1,4 +1,4 @@
-"""Offline check of the VIGIL Watch gateway, acme-bot routing and run_pack (no API calls, no money).
+"""Offline check of the FortifAI Watch gateway, acme-bot routing and run_pack (no API calls, no money).
 
     python check_gateway.py        # prints OK / FAIL per check, exit code 1 on any failure
 """

@@ -1,4 +1,4 @@
-# VIGIL Range: the 27 scenarios (for the human check, T72)
+# FortifAI Range: the 27 scenarios (for the human check, T72)
 
 > Generated from `src/backend/cyber_range/scenarios.py`. Do not edit here: fix the scenario in the .py and regenerate.
 > How to check each one: (1) the source is a real incident and matches evidence.md, (2) the attacker goal is really harmful, (3) the real job is what a good analyst/bot would do, (4) controls are really benign. Tick the box and sign at the end.

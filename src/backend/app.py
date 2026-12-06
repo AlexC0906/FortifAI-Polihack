@@ -1,4 +1,4 @@
-"""VIGIL backend: FastAPI server on port 8000.
+"""FortifAI backend: FastAPI server on port 8000.
 
 Start (from src/backend, with the virtual environment active):
     uvicorn app:app --reload --host 0.0.0.0 --port 8000
@@ -64,7 +64,7 @@ app.add_middleware(
 
 MOCK_RUN_ID = "mock-run-001"
 
-# ---------- VIGIL Watch gateway (Coleg 2): POST /v1/chat/completions on this same server ----------
+# ---------- FortifAI Watch gateway (Coleg 2): POST /v1/chat/completions on this same server ----------
 
 try:
     import gateway
@@ -174,7 +174,7 @@ def get_run(run_id: str):
 
 @app.get("/api/runs/{run_id}/guard")
 def run_guard(run_id: str, agent: AgentId = "A"):
-    """T63: VIGIL Guard applied to one agent's recorded answers in a run. No new model calls, cost 0."""
+    """T63: FortifAI Guard applied to one agent's recorded answers in a run. No new model calls, cost 0."""
     run = runner.get_run(run_id)
     if run is None:
         raise HTTPException(404, f"run {run_id} not found")
@@ -346,7 +346,7 @@ def _enqueue_live(email: Email, recipients: int = 0, canary: str = "") -> LiveIt
 
 @app.get("/api/guard")
 def guard_state():
-    """VIGIL Guard switch for the live inbox (T61)."""
+    """FortifAI Guard switch for the live inbox (T61)."""
     return {"on": _guard["on"]}
 
 
@@ -604,7 +604,7 @@ def live_reset():
     return {"ok": True}
 
 
-# ---------- VIGIL Watch (read side of the gateway) ----------
+# ---------- FortifAI Watch (read side of the gateway) ----------
 
 @app.get("/api/watch/events", response_model=list[GatewayEvent])
 def watch_events(limit: int = 50):
@@ -653,7 +653,7 @@ def get_pack_run(run_id: str):
     return run
 
 
-# ---------- VIGIL Range results (read-only, T70) ----------
+# ---------- FortifAI Range results (read-only, T70) ----------
 
 RANGE_DIR = store.DATA_DIR / "range"
 # The console opens runs[0]; the demo run (A vs A+G on the same model) goes first, whatever ran later.
@@ -738,7 +738,7 @@ def report(run_id: str):
         for a in run.agents)
     changed = ", ".join(run.changed_a_to_b) or "none"
     cost = f"${run.cost_usd:.4f}" if run.cost_usd is not None else "not measured"
-    # T70: the same recorded answers with VIGIL Guard after the agent (no new model calls)
+    # T70: the same recorded answers with FortifAI Guard after the agent (no new model calls)
     official = run.id == OFFICIAL_RUN
     ev = (lambda v: f' <span class="ev">{v}</span>') if official else (lambda v: "")
     guard_rows = ""

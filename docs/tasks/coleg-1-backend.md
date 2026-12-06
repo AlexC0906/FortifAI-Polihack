@@ -11,7 +11,7 @@
 - **T49** (with Coleg 3, until 23:00): mask IBAN/CNP/email in `preview_in/out` (reuse the regexes in `detectors.py`); in-memory rate limit (e.g. 60/min per IP) on `/v1/chat/completions` and `/api/play/answer` → 429; max body 256 KB → 413. **Done when:** a preview with an IBAN shows `RO** ****`, a flood gets 429.
 
 ## ⚡ Update 18:00 (D-011) — ce se adaugă la tine
-Citește `README.md` §0 și `contract.md` (secțiunea „VIGIL Watch”). Pașii de mai jos rămân; adaugi:
+Citește `README.md` §0 și `contract.md` (secțiunea „FortifAI Watch”). Pașii de mai jos rămân; adaugi:
 1. **Montezi gateway-ul** lui Coleg 2: `app.include_router(gateway.router)` (prefix `/v1`). Până e gata, `/api/watch/*` servesc `watch-events.json` și `watch-stats.json` din mock, ca la Pasul 1.
 2. **Endpointuri noi** (subțiri, logica e la alții): `GET /api/watch/events`, `GET /api/watch/stats` (din `gateway.watch_events()` / `watch_stats()`), `POST /api/onboard`, `POST /api/packs/{id}/run`, `GET /api/packs/runs/{id|latest}`.
 3. **`build_pack(profile: AppProfile) -> TestPack`** în `packs.py`: citește șabloanele lui Coleg 4 din `data/packs/{app_type}.json`, înlocuiește `{rule}` cu fiecare regulă din `never_rules`, salvează în `data/packs/generated/`. 20 de rânduri de cod, fără LLM.

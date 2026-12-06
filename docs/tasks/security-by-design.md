@@ -1,4 +1,4 @@
-# VIGIL — security by design (D-013)
+# FortifAI — security by design (D-013)
 
 > For the whole team. The jury scores security principles, best practices, feasibility, future-proofing and a clean project. This file says which principle we apply, where it lives in the code, whether it is **done** or **todo**, and the sentence we say at the demo. Sources = `V#` in `docs/research/evidence.md`.
 
@@ -8,11 +8,11 @@
 - The usual setup: **critical and high go to humans; medium and low are handled by classifiers or AI on their own.**
 - The risk nobody watches: **after a model or prompt update, the medium tier can quietly get worse**. An attack classified as medium (or downgraded to medium) is never seen by a human.
 - Public numbers point the same way: on average 960 alerts a day, 3,181 in large enterprises, ~40% never investigated (Prophet 2025, V100); 2,992 alerts a day, 63% unaddressed (Vectra 2026, V101).
-- **VIGIL = the test of exactly the tier nobody watches**: what the AI handles on its own, re-run after every update, with a gate that blocks a release that got worse. That is the demo story.
+- **FortifAI = the test of exactly the tier nobody watches**: what the AI handles on its own, re-run after every update, with a gate that blocks a release that got worse. That is the demo story.
 
-## 1. Principles → what VIGIL does
+## 1. Principles → what FortifAI does
 
-| Principle | Source | What VIGIL does | Status | Where |
+| Principle | Source | What FortifAI does | Status | Where |
 |---|---|---|---|---|
 | **Least privilege** (the minimum rights needed for the job) | Saltzer & Schroeder 1975 (V102); OWASP LLM06: limit functionality, permissions and autonomy (V103) | The agent has **one read-only tool** (`lookup_indicator` reads `intel.json`); it **takes no actions**, it only returns a verdict. Admin routes reachable only from the demo laptop. Provider API keys only on the backend, never on the client | tool and no actions: done · admin routes: T47 todo · keys only in the gateway: T41 todo | `agents/tools.py`, `app.py` |
 | **Separation of privilege / human in the loop** for high-impact actions | OWASP LLM06 (V103) | "Auto-close" is decided by **our code + policy**, not by the model. The release gate is a pass/fail report; **a human decides the release** | done | `metrics.py`, `/gate` |
@@ -28,7 +28,7 @@
 | **Secure design → secure operation** (all 4 phases) | NCSC/CISA secure AI guidelines: design, development, deployment, operation (V104) | Design: threat model + D-008. Development: contract, tests, security review. Deployment: release gate. Operation: Watch + canary + re-run after every update | review done · threat model: below | this file |
 | **Accountability / audit trail** | CISA secure by design: transparency (V105) | Every run saved with model, prompt version, time and cost; results can be reproduced | T27/T44 | `data/runs/` |
 
-## 2. Threat model of VIGIL itself (STRIDE, short)
+## 2. Threat model of FortifAI itself (STRIDE, short)
 
 | Threat | Example against us | Control |
 |---|---|---|
@@ -52,7 +52,7 @@
 
 ## 4. What we say at the demo (≤ 20 s)
 
-"We built VIGIL the way we ask others to build AI. **Least privilege**: the agent has a single read-only tool and cannot do anything, it only decides. **Fail-safe**: any error goes to a human, never to 'benign'. **Zero customer data**: everything is synthetic and runs on the customer's machine. And we tested ourselves: the security review found a DoS in our detectors, which we fixed tonight."
+"We built FortifAI the way we ask others to build AI. **Least privilege**: the agent has a single read-only tool and cannot do anything, it only decides. **Fail-safe**: any error goes to a human, never to 'benign'. **Zero customer data**: everything is synthetic and runs on the customer's machine. And we tested ourselves: the security review found a DoS in our detectors, which we fixed tonight."
 
 **Short Q&A:**
 - *"Isn't the gateway a single point of failure?"* — In monitor mode it fails open, so the app is never stopped by us; in block mode it fails closed. The customer chooses, per app.

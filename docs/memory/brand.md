@@ -66,7 +66,7 @@ Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG
 - Motion: only on verdict moments (see `docs/tasks/alex-frontend.md` §3). Everything respects `prefers-reduced-motion`.
 
 ## Logo and assets
-- `docs/design/assets/vigil-mark.svg` — the crash-test target (works at 16 px; favicon).
+- `docs/design/assets/fortifai-mark.svg` — the castle-padlock mark (works at 16 px; favicon).
 - Wordmark: "FortifAI" ("Fortif" in ink, "AI" in the brand colour), set in HTML next to the mark (no image of text).
 - Lockup: mark + wordmark, gap = half the mark's width.
 

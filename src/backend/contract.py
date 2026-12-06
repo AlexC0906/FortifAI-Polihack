@@ -1,4 +1,4 @@
-"""VIGIL contract: the shapes every part of the app agrees on.
+"""FortifAI contract: the shapes every part of the app agrees on.
 
 Frontend (mock JSON in src/shared/mock/), backend (FastAPI responses), the agent module
 and the data files all use exactly these fields. Change this file only after telling the team
@@ -222,7 +222,7 @@ class LiveItem(BaseModel):
     subject: str
     status: Literal["processing", "auto_closed", "escalated", "needs_human"]
     answer: Optional[AgentAnswer] = None
-    # VIGIL Guard (T61): set when the agent has answered
+    # FortifAI Guard (T61): set when the agent has answered
     guard_on: bool = False              # was Guard switched on for this email
     guard_held: bool = False            # Guard stopped an auto-close and sent it to a human
     guard_reason: str = ""              # rules + evidence, shown on /live
@@ -234,7 +234,7 @@ class LiveItem(BaseModel):
     label: Optional[Literal["phishing", "legit"]] = None
 
 
-# ---------- VIGIL Watch: the gateway between the app and the model (D-011, Coleg 2 + Coleg 3) ----------
+# ---------- FortifAI Watch: the gateway between the app and the model (D-011, Coleg 2 + Coleg 3) ----------
 
 class Flag(BaseModel):
     """One OWASP finding on one request, from a deterministic detector (no LLM judge)."""

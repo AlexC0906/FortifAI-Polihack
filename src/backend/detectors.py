@@ -1,4 +1,4 @@
-"""Deterministic OWASP detectors for VIGIL Watch (D-011). Regex and rules only, no LLM judge.
+"""Deterministic OWASP detectors for FortifAI Watch (D-011). Regex and rules only, no LLM judge.
 
     flags = scan_input(messages)                                    # OpenAI-style chat messages
     flags += scan_output(answer_text, flags, canary, input_text=messages_text(messages))

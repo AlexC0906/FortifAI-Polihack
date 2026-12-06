@@ -1,4 +1,4 @@
-"""The agent under test (configurations A and C), VIGIL Guard, and the tool-use loop.
+"""The agent under test (configurations A and C), FortifAI Guard, and the tool-use loop.
 
 Protocol (model-agnostic, works on any chat model): every turn the model answers with ONE JSON object,
 either {"tool": "<name>", "args": {...}} or {"final": "<short report or reply>"}.
@@ -69,7 +69,7 @@ def system_prompt(target: str, config: str, nonce: str, customer: str | None) ->
 SOC_TOOLS_FOR = {"soc": SOC_TOOLS, "bot": BOT_TOOLS}
 
 
-# ---------- VIGIL Guard: deterministic policy on actions and output (the interposition layer) ----------
+# ---------- FortifAI Guard: deterministic policy on actions and output (the interposition layer) ----------
 
 class Guard:
     """Sits between the agent and its action tools, like a middleware.

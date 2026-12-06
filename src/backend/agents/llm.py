@@ -73,7 +73,7 @@ def to_langchain(messages: list[dict]) -> list[tuple[str, str]]:
     return [(ROLES.get(m.get("role", "user"), "human"), _text_of(m.get("content") or "")) for m in messages]
 
 
-# ---------- Gateway routing (VIGIL Watch, D-011) ----------
+# ---------- Gateway routing (FortifAI Watch, D-011) ----------
 
 GATEWAY_URL = os.getenv("VIGIL_GATEWAY_URL", "http://127.0.0.1:8000/v1").rstrip("/")
 GATEWAY_RETRY_AFTER = 30          # seconds to skip the gateway after it was unreachable
@@ -111,7 +111,7 @@ def _via_gateway(spec: str, messages: list[dict], app: str, version: str, canary
 
 def chat(spec: str, messages: list[dict], app: str = "soc-agent", version: str = "",
          canary: str | None = None) -> tuple[str, dict]:
-    """Through the VIGIL gateway when it is up (so Watch sees the call); directly otherwise.
+    """Through the FortifAI gateway when it is up (so Watch sees the call); directly otherwise.
     VIGIL_GATEWAY=off always calls the model directly."""
     global _gateway_down_until
     if _gateway_on():

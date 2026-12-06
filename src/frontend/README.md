@@ -1,4 +1,4 @@
-# VIGIL frontend
+# FortifAI frontend
 
 React + Vite + Tailwind (JavaScript). All data goes through `src/api.js`; all UI text lives in `src/copy.js`.
 

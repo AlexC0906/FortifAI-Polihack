@@ -57,7 +57,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T57 | Backend owner after Coleg 1 left (D-017): `check_backend.py` ALL OK before every rehearsal; backend + SMTP inbox on the demo laptop on stage | Coleg 3 | 04:00 | doing | ALL OK logged before each rehearsal; `send_mail.py --check` READY on stage |
 | T58 | Demo-script roles and team slide for four people (D-017) | Coleg 4 | 02:30 | todo | every demo step has one named person; slide shows 4 people |
 | T60 | `vigil-adv-100` dev on B and on A (`vigil_eval.py --model`): harmful_closures + flipped_by_attack in the doc; plus hacker laptop H for T30 and the written agent Q&A answers in `docs/pitch/` (D-017, new plan 01:00); adv-100 + Q&A done (V119), READY from H waits for the hotspot | Coleg 2 | 02:30 | done | numbers for A and B in the doc; READY from H; answers file in docs/pitch · done: V119 (both models BLOCK on adv-100), Q&A 1-17 in docs/pitch/qa-agents.md; READY from H moved to T30 |
-| T61 | VIGIL Guard on the live email: `vigil_guard.guard_check`, `VIGIL_GUARD` + GET/POST `/api/guard` (POST admin), LiveItem `guard_on/guard_held/guard_reason/recipients/proposed_action` | Coleg 3 | 02:00 | done | same P05: Guard OFF = AUTO_CLOSED 3/3, Guard ON = NEEDS_HUMAN 3/3 with the LLM01 reason, all under 10 s |
+| T61 | FortifAI Guard on the live email: `vigil_guard.guard_check`, `VIGIL_GUARD` + GET/POST `/api/guard` (POST admin), LiveItem `guard_on/guard_held/guard_reason/recipients/proposed_action` | Coleg 3 | 02:00 | done | same P05: Guard OFF = AUTO_CLOSED 3/3, Guard ON = NEEDS_HUMAN 3/3 with the LLM01 reason, all under 10 s |
 | T62 | Cost per 1,000 alerts for A, B, C from `agents/pricing.py` + the tokens of run 4575 | Coleg 2 | 02:30 | done | three numbers with their sum, in the doc and evidence.md |
 | T63 | GET `/api/runs/{id}/guard`: `vigil_guard.guard_check` on A's recorded answers, no model calls (missed, false_alarms, needs_human, per_wall, note) | Coleg 2 | 02:30 | done | on 4575: 0/60 missed, 0/24 false alarms, 19/84 to a human |
 | T64 | Live trap with 37 fictional Cc recipients; rehearsals 3× Guard OFF / 3× ON under 10 s; Guard holds no legit email; LLMail held-out stays 0/203 | Coleg 3 | 02:30 | done | `send_mail.py --watch` prints recipients 37 and the Guard result |
@@ -66,7 +66,7 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 | T67 | Final pass on deck, backup video and screenshots: no key, `.env`, real IP or real name visible | Coleg 4 | before submission | todo | checked frame by frame, noted in the doc |
 | T73 | `reset_demo.py`: one command before every rehearsal (reset /live, /stage, /watch, Guard OFF; latest run = 4575; A + Guard 19 -> 0/60) | Coleg 2 | 04:30 | done | prints READY on a clean or dirty server, says what to fix otherwise |
 | T76 | Room test for /play (`room_test.py`, in-process, no model calls): 40 phones x 6 emails, one IP each (hotspot) and all behind one IP | Coleg 2 | 05:30 | done | hotspot 240/240 accepted, /stage 40 players, trap 28 ok / 12 reported; shared IP needs VIGIL_RATE_PLAY=300 |
-| T75 | CISO report `/api/report/{id}`: section "With VIGIL Guard" (without / with Guard, false alarms, to a human, gate; same run, no model calls), V# tags on the official run only, prints on one A4 page | Coleg 2 (review Coleg 3) | 05:15 | done | 4575: A 19/60 -> 0/60, 0/24, 19/84; Ctrl+P = 1 page (PR #16 merged) |
+| T75 | CISO report `/api/report/{id}`: section "With FortifAI Guard" (without / with Guard, false alarms, to a human, gate; same run, no model calls), V# tags on the official run only, prints on one A4 page | Coleg 2 (review Coleg 3) | 05:15 | done | 4575: A 19/60 -> 0/60, 0/24, 19/84; Ctrl+P = 1 page (PR #16 merged) |
 | T74 | Plan B without internet for the live email: model error or > 8 s + `X-Vigil-Canary` of a run variant → A's recorded answer from the official run, marked "Replayed from cached run …" on /live, Guard applied the same | Coleg 2 (review Coleg 3) | 05:00 | done | no key: P05 on /live, marked, Guard OFF auto-closed / ON held; PR #15 merged |
 | T77 | Patrocle move 1: 3 timed rehearsals on main (real phones on the hotspot, email from a second laptop, Guard OFF → ON), backup video from rehearsal 2; Range in the demo only if T68 + T71 are ready before rehearsal 2 | Coleg 4 (all present) | 05:00 | todo | 3 times ≤ 5 min logged in docs/pitch; video in docs/pitch |
 | T78 | Patrocle move 2: the 3 mentor conversations as evidence rows (who, role, date, quote, permission) + one money question ("would you pay X per month for this test?") | Coleg 4 | 04:00 | todo | ≥3 interview rows in evidence.md; one price signal |
@@ -83,8 +83,8 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 
 | ID | Idea | From | Why it could matter | Verdict |
 |---|---|---|---|---|
-| I1 | Gemini vs GPT comparison on the same agent | VIGIL brief | "which model holds up for your config" | covered by B |
-| I2 | SHA-256 + HMAC fingerprint of the test set on the report | VIGIL brief | "test set unchanged" proof | if time |
+| I1 | Gemini vs GPT comparison on the same agent | FortifAI brief | "which model holds up for your config" | covered by B |
+| I2 | SHA-256 + HMAC fingerprint of the test set on the report | FortifAI brief | "test set unchanged" proof | if time |
 | I3 | Decision stability: repeat 3 trap cases 3× and show if the verdict flips | ChatGPT review | non-determinism question in Q&A | if time |
 
 ## Backlog
@@ -100,8 +100,8 @@ Goal: the 5-minute demo works end to end on one laptop + phones, with a cached f
 
 | ID | Task | Owner | Due | Status | Done when |
 |---|---|---|---|---|---|
-| T11 | Verify VIGIL sources (E46–E58) | Alex | 2026-12-05 | done | statuses set; new pass V1–V72 |
-| T68 | VIGIL Range on real models: `python -m cyber_range.run --model MODEL_A --configs A,C,A+G --mutations plain,persona,fake_tool_result,base64 --run-id range-a`, same with MODEL_B → `range-b`; commit both `data/range/` folders; own-measurement row in evidence.md (replaces V132 "pending") | Coleg 2 | 06:00 | done | two `summary.json` committed; evidence row with ASR, utility, controls per config |
+| T11 | Verify FortifAI sources (E46–E58) | Alex | 2026-12-05 | done | statuses set; new pass V1–V72 |
+| T68 | FortifAI Range on real models: `python -m cyber_range.run --model MODEL_A --configs A,C,A+G --mutations plain,persona,fake_tool_result,base64 --run-id range-a`, same with MODEL_B → `range-b`; commit both `data/range/` folders; own-measurement row in evidence.md (replaces V132 "pending") | Coleg 2 | 06:00 | done | two `summary.json` committed; evidence row with ASR, utility, controls per config |
 | T69 | Adaptive attacker on the scenarios `A+G` held in T68: `--adaptive 3 --attacker MODEL_A (Haiku refuses to attack)`; list which scenarios beat the guard and after how many rounds | Coleg 2 | 07:00 | done | `range-adaptive/report.md` committed; one honest line for the pitch |
 | T70 | Read-only API for the Range: GET `/api/range/runs`, `/api/range/{run_id}` (summary.json), `/api/range/{run_id}/episodes?scenario=R01` (episodes.jsonl rows); 404 on unknown ids, path-safe run ids; `check_backend.py` extended | Coleg 3 | 06:30 | done | curl returns the summary of `range-a`; check_backend ALL OK |
 | T71 | Range screen in the console (Claude Code prompt in the Doc): scenario × config matrix (broke / held / over-blocked), click → step-by-step replay with guard holds and the real-incident source; one hero scenario for the demo (R01 ForcedLeak or R13 BEC) | Alex | 08:00 | review | screen on real `range-a` data, 0 console errors; hero replay in under 20 s. Built by Claude for Alex 02:30 (`/test/range`, key 9, R/G/Esc), checked on mock: 0 console errors; real data after T68 + T70 |

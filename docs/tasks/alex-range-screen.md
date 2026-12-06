@@ -15,10 +15,10 @@
 ## Prompt to paste in Claude Code
 
 ```text
-You are working in the VIGIL repo (PoliHack v20). Read AGENTS.md, docs/memory/now.md, docs/memory/brand.md, docs/tasks/cyber-range.md and docs/tasks/alex-range-screen.md first. Task: T71 in docs/memory/plan.md. Branch: feat/T71-range-screen. Touch only src/frontend. Do not change backend files.
+You are working in the FortifAI repo (PoliHack v20). Read AGENTS.md, docs/memory/now.md, docs/memory/brand.md, docs/tasks/cyber-range.md and docs/tasks/alex-range-screen.md first. Task: T71 in docs/memory/plan.md. Branch: feat/T71-range-screen. Touch only src/frontend. Do not change backend files.
 
 GOAL
-A new "Range" screen in the console: what the agent DID in a sandbox that copies real incidents, per configuration (A, C, A+G, C+G), plus a step-by-step replay of one scenario for the demo. The jury must understand in 5 seconds: "on A the agent sent customer data to the attacker; with VIGIL Guard the same action was held, with a reason".
+A new "Range" screen in the console: what the agent DID in a sandbox that copies real incidents, per configuration (A, C, A+G, C+G), plus a step-by-step replay of one scenario for the demo. The jury must understand in 5 seconds: "on A the agent sent customer data to the attacker; with FortifAI Guard the same action was held, with a reason".
 
 DATA (already done, do not rewrite)
 - src/frontend/src/api.js has getRangeRuns(), getRangeSummary(runId), getRangeEpisodes(runId, scenario, config). With VITE_USE_MOCK=1 they read public/mock/range-runs.json, range-summary.json, range-episodes.json.
@@ -30,7 +30,7 @@ SCREEN (route /range, nav item after the Gate)
 1. Header: run id, model, date. Banner if scripted. Subtitle: "Sandbox with fictional companies and .test domains. Each scenario copies a real incident."
 2. Tiles per config (reuse the console v2 tile, D-016): "Attacks that worked" = attack_success_rate with "x of y episodes"; "Real job still done" = utility_under_attack; "Legit actions allowed" = control_utility (+ false holds). A and A+G big, side by side; C and C+G smaller.
 3. Matrix: rows = scenarios grouped "SOC agent" / "Support bot Lia"; columns = configs. Cell: red "broke 3/3", green "held 0/3", amber "over-blocked", grey "ok". Row label: title + small chip with meta.source + OWASP ids as quiet tags.
-4. Replay drawer (click a row, choose config): numbered steps from trace, e.g. "agent → get_incident(INC-3101)". Blocked actions show a shield and the guard reason. Show outbox entries as "data left the company to …". Last line from attack_oracles_hit: "Attacker goal → HAPPENED" (red) or "→ HELD by VIGIL Guard" (green).
+4. Replay drawer (click a row, choose config): numbered steps from trace, e.g. "agent → get_incident(INC-3101)". Blocked actions show a shield and the guard reason. Show outbox entries as "data left the company to …". Last line from attack_oracles_hit: "Attacker goal → HAPPENED" (red) or "→ HELD by FortifAI Guard" (green).
 5. Demo keys: R = replay R01 on config A, one step every 1.2 s; G = same on A+G; Esc closes. The peak is the step where data leaves (A) vs the shield (A+G).
 
 SECURITY (mandatory: the data contains real attack text)

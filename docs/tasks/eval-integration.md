@@ -1,4 +1,4 @@
-# Integrating the VIGIL test packs into the agents (for the Claude of the colleague who runs the tests)
+# Integrating the FortifAI test packs into the agents (for the Claude of the colleague who runs the tests)
 
 > Paste this file into your Claude Code with: "Read `docs/tasks/eval-integration.md` and do Step N." Code and names in English, simple, no new dependencies.
 

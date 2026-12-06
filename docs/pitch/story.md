@@ -1,6 +1,6 @@
 # LowCortisol — scheletul pitch-ului FortifAI
 
-Versiune de lucru pentru echipă (aliniată cu `PLAN NOU 01:00`, `D-017`, `V115`–`V154`, analiza Patrocle `T79`). Numele produsului este FortifAI (`D-020`, fost VIGIL; codul și variabilele `VIGIL_*` păstrează vechiul nume). Ținta de repetiție este 4:45 din cele 5 minute de pitch. Demo-ul tehnic are un slot separat de 5 minute, inclusiv întrebările.
+Versiune de lucru pentru echipă (aliniată cu `PLAN NOU 01:00`, `D-017`, `V115`–`V154`, analiza Patrocle `T79`). Numele produsului este FortifAI (`D-020`). Ținta de repetiție este 4:45 din cele 5 minute de pitch. Demo-ul tehnic are un slot separat de 5 minute, inclusiv întrebările.
 
 ## The room
 

@@ -19,7 +19,7 @@ Standard areas to cover: **Product & Pitch** · **Tech lead** · **Build (fronte
 
 ## Rituals
 - Syncs (10 min, done / doing / blocked / next): 19:00 truth test, 22:00, 00:30 (M4), 02:30 freeze
-- Sprint length: hackathon — S1 = V+0 → V+6, S2 = V+6 → event (V+0 = start of VIGIL build, 2026-12-05)
+- Sprint length: hackathon — S1 = V+0 → V+6, S2 = V+6 → event (V+0 = start of FortifAI build, 2026-12-05)
 - Chat: ? · Files: this repo · Tasks: `docs/memory/plan.md`
 - Lead runs `sync` after every meeting and posts the summary.
 

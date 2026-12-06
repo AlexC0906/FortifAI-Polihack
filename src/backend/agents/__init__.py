@@ -1,4 +1,4 @@
-"""VIGIL reference agents A / B / C.
+"""FortifAI reference agents A / B / C.
 
     from agents import run_agent, list_agents, PROMPT_VERSION
     answer = run_agent("A", email, intel_empty=False)   # -> AgentAnswer, never raises

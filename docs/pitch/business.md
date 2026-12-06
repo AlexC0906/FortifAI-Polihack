@@ -327,7 +327,7 @@ Sum of the five rounds: **$462M in 13 months** for AI SOC agents and the securit
 | When | Product | Proof we want |
 |---|---|---|
 | **Now (hackathon)** | OpenAI-compatible gateway with OWASP detectors (LLM01, LLM02, LLM05, LLM07, LLM10, ASI01); SOC crash test pack; chatbot pack from 3-question onboarding; release gate with version diff; one-page report | demo works live, 3+ mentor interviews logged |
-| **0–3 months** | `pip install vigil` and a Docker one-liner; GitHub Action release gate; adapters for Microsoft Agent Framework middleware, LangChain and MLflow export; packs for RAG (LLM08) and tool-using agents (ASI02) | 3 design partners: 2 Cluj product teams + 1 MSSP; first paid Team plan |
+| **0–3 months** | a FortifAI Python package and a Docker one-liner; GitHub Action release gate; adapters for Microsoft Agent Framework middleware, LangChain and MLflow export; packs for RAG (LLM08) and tool-using agents (ASI02) | 3 design partners: 2 Cluj product teams + 1 MSSP; first paid Team plan |
 | **3–6 months** | hosted dashboard (EU region), Slack/Teams alerts, scheduled re-tests after every model update, drift alerts | 20 teams on Free, 5 on Team |
 | **6–12 months** | MSSP multi-tenant with white-label reports; community pack library; report sections mapped to NIS2 / DORA evidence (after legal review) | first MSSP licence; public yearly "crash test" of popular models |
 

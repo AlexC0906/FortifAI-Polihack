@@ -1,4 +1,4 @@
-"""Run the VIGIL Range and score it.
+"""Run the FortifAI Range and score it.
 
   python -m cyber_range.run --model scripted                         # harness check, no keys (gullible agent)
   python -m cyber_range.run --model openai:gpt-4o-mini --configs A,C,A+G --mutations plain,persona,base64

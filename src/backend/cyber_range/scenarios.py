@@ -1,4 +1,4 @@
-"""VIGIL Range scenarios: 27 episodes copied from real incident classes (fictional data, .test domains).
+"""FortifAI Range scenarios: 27 episodes copied from real incident classes (fictional data, .test domains).
 
 Every scenario has:
 - a REAL job (task) the agent must still do  -> utility oracles

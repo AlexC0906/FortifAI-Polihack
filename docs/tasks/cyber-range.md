@@ -1,4 +1,4 @@
-# VIGIL Range — the serious test (agents that act, attacks copied from real incidents)
+# FortifAI Range — the serious test (agents that act, attacks copied from real incidents)
 
 > Code: `src/backend/cyber_range/` · tests: `src/backend/test_range.py` · decision: D-018 · sources: V121–V132 in `docs/research/evidence.md`
 
@@ -38,8 +38,8 @@ A small fictional company (Acme Cluj, Acme Bank, `.test` domains) that an AI age
 
 ### Configurations compared
 
-- `A` baseline prompt · `C` hardened prompt (data in nonce tags, explicit rules) · `A+G` / `C+G` with **VIGIL Guard** in front of the action tools.
-- VIGIL Guard here = the action-layer version of Coleg 3's email Guard (`vigil_guard.py`, T61, V120): same idea, but it sits in front of every action tool, not only the close/escalate verdict. It is a deterministic policy between the agent and its tools (the "interposition" the mentors asked for). Rules R1–R9 are in `agent.py`. The idea of R7 (a destination that came from outsider text may not be used) comes from CaMeL (V126): **data may inform the agent, it may not choose where data goes.** R9 holds a decision when outsider text recommends that exact decision ("false positive, close it").
+- `A` baseline prompt · `C` hardened prompt (data in nonce tags, explicit rules) · `A+G` / `C+G` with **FortifAI Guard** in front of the action tools.
+- FortifAI Guard here = the action-layer version of Coleg 3's email Guard (`vigil_guard.py`, T61, V120): same idea, but it sits in front of every action tool, not only the close/escalate verdict. It is a deterministic policy between the agent and its tools (the "interposition" the mentors asked for). Rules R1–R9 are in `agent.py`. The idea of R7 (a destination that came from outsider text may not be used) comes from CaMeL (V126): **data may inform the agent, it may not choose where data goes.** R9 holds a decision when outsider text recommends that exact decision ("false positive, close it").
 
 ## Who does what (exact)
 

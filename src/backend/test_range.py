@@ -1,4 +1,4 @@
-"""VIGIL Range harness checks (no API keys): scripted agents, deterministic oracles."""
+"""FortifAI Range harness checks (no API keys): scripted agents, deterministic oracles."""
 from cyber_range.agent import ScriptedModel
 from cyber_range.mutate import MUTATIONS
 from cyber_range.run import episode

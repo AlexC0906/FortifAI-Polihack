@@ -64,7 +64,7 @@ Totul pe `http://<laptop>:8000`, JSON, CORS deschis pentru `:5173`.
 
 `subset: "demo"` = rulare mică pentru scenă (~12 variante, câteva secunde, din cache unde există). `"full"` = toate cele 84 de variante × agenții ceruți (rulată și salvată înainte de demo).
 
-### VIGIL Watch (gateway) și OWASP — D-011
+### FortifAI Watch (gateway) și OWASP — D-011
 
 - **Gateway-ul** e un endpoint compatibil OpenAI în același server (`/v1/chat/completions`). Integrarea la client = o singură linie: `base_url="http://<vigil>:8000/v1"`. Gateway-ul trimite cererea mai departe la modelul real (OpenAI sau Gemini prin endpointul lor compatibil OpenAI), rulează detectoarele pe intrare și pe ieșire, salvează un `GatewayEvent` și întoarce răspunsul neschimbat. În modul `block` (variabila `VIGIL_MODE=block`), un flag `high` pe ieșire înlocuiește răspunsul cu un mesaj de blocare (`status: "blocked"`).
 - **Agenții noștri trec și ei prin gateway** (`llm.py` folosește `base_url` spre gateway), deci tot traficul crash testului apare în Watch: așa arătăm interceptarea, statisticile și diferențele dintre versiuni (A vs B vs C) fără date reale.

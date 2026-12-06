@@ -78,7 +78,7 @@ def main():
               f"({g['needs_human_pct']}%), {'PASSED' if g['passed'] else 'BLOCKED'}")
         if official == "run-20261205-235504-4575":
             assert (g["missed"], g["false_alarms"], g["needs_human"]) == (0, 0, 19), g
-    # T70: VIGIL Range results, read-only; path traversal must give 404
+    # T70: FortifAI Range results, read-only; path traversal must give 404
     ranges = call("GET", "/api/range/runs")
     if ranges:
         rid = ranges[0]["run_id"]

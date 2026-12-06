@@ -1,4 +1,4 @@
-"""VIGIL Watch gateway (D-011): an OpenAI-compatible endpoint between an app and its model.
+"""FortifAI Watch gateway (D-011): an OpenAI-compatible endpoint between an app and its model.
 
     app.include_router(gateway.router)          # Coleg 1, in app.py
     client = OpenAI(base_url="http://<vigil>:8000/v1", api_key="any")   # a customer's one-line integration

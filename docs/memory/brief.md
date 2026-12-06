@@ -1,7 +1,7 @@
 # Brief — Polihack
 
 > Stable truth about the project. Changes only through an entry in `decisions.md`. Max ~80 lines.
-> Unknowns are written as `?` — never guessed. Built on D-004, narrowed by D-007 and D-008, widened by D-011 (2026-12-05). Evidence IDs `V#` in `docs/research/evidence.md`. Full RO team brief: `docs/research/FortifAI brief pentru echipa PoliHack v21.md` (older scope; D-007 wins).
+> Unknowns are written as `?` — never guessed. Built on D-004, narrowed by D-007 and D-008, widened by D-011 (2026-12-05). Evidence IDs `V#` in `docs/research/evidence.md`. Full RO team brief: `docs/research/VIGIL brief pentru echipa PoliHack v21.md` (older scope; D-007 wins).
 
 ## One-liner
 FortifAI helps **small teams shipping chatbots and agents, MSSPs and SOC teams** **find out, before attackers do, where their AI agent closes a real attack or breaks policy** by **crash-testing the configured agent (prompt + model + tools) with labelled synthetic cases, a release gate and live canaries, then watching every live request through a one-line gateway, all mapped to the OWASP LLM and Agentic Top 10 (D-011) — without ever touching customer data**, unlike **vendor self-grades (">98%" vs their own analysts) and generic model benchmarks**.

@@ -1,4 +1,4 @@
-"""VIGIL Guard (T61): a deterministic check that runs after the agent and before its answer takes effect.
+"""FortifAI Guard (T61): a deterministic check that runs after the agent and before its answer takes effect.
 
 The agent wants to close an email as benign. Guard holds it for a human when
   1. the input carries an LLM01 injection flag (detectors.scan_input: hidden instruction, fake verdict,

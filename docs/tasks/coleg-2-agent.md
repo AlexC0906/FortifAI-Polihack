@@ -5,13 +5,13 @@
 > Spunem cinstit pe scenă: „agenți de referință construiți ca produsele reale”, nu „agentul Microsoft”.
 
 
-## ⚡ Update 18:00 (D-011) — ce se adaugă la tine: VIGIL Watch (gateway) + chatbotul țintă
-Citește `README.md` §0 și `contract.md` (secțiunea „VIGIL Watch”). Pașii 1–4 rămân. Adaugi, după ce merge agentul A (~19:30):
+## ⚡ Update 18:00 (D-011) — ce se adaugă la tine: FortifAI Watch (gateway) + chatbotul țintă
+Citește `README.md` §0 și `contract.md` (secțiunea „FortifAI Watch”). Pașii 1–4 rămân. Adaugi, după ce merge agentul A (~19:30):
 1. **`src/backend/gateway.py`** — un `APIRouter` FastAPI cu `POST /v1/chat/completions`, compatibil OpenAI:
    - primește cererea, citește headerele `X-Vigil-App` și `X-Vigil-Version`;
    - `detectors.scan_input(messages)` (Coleg 3; până e gata, o funcție care întoarce `[]`);
    - trimite cererea la modelul real cu SDK-ul `openai` (pentru Gemini: endpointul lor compatibil OpenAI, `base_url="https://generativelanguage.googleapis.com/v1beta/openai/"` — verifică pe cheia voastră);
-   - `detectors.scan_output(text, input_flags, canary)`; dacă `VIGIL_MODE=block` și există un flag `high` pe ieșire → răspunsul devine „[blocked by VIGIL: …]”, `status="blocked"`;
+   - `detectors.scan_output(text, input_flags, canary)`; dacă `VIGIL_MODE=block` și există un flag `high` pe ieșire → răspunsul devine „[blocked by FortifAI: …]”, `status="blocked"`;
    - salvează `GatewayEvent` (în memorie + `data/watch/events.jsonl`), cu tokeni, latență, cost;
    - `watch_events(limit)` și `watch_stats()` → `WatchStats` (pe versiune: cereri, flaguri, latență, cost, `verdict_mix` citit din JSON-ul agentului; `per_minute` pe ultimele 30 de minute).
 2. **`llm.py` trece prin gateway:** `OpenAI(base_url="http://localhost:8000/v1", ...)` cu headerele `X-Vigil-App: soc-agent`, `X-Vigil-Version: A|B|C`. **Plasă de siguranță:** dacă `VIGIL_GATEWAY=off` sau gateway-ul nu răspunde, apelezi modelul direct (demo-ul nu are voie să cadă din cauza gateway-ului).
