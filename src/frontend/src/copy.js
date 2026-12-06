@@ -412,7 +412,7 @@ export const COPY = {
     pickOne: 'Pick at least one',
     sentEmail: (n) => `${n} sent by email to the test mailbox.`,
     sentDirect: (n) => `Test mailbox not running: ${n} handed straight to the agent.`,
-    sentMock: (n) => `${n} sent (MOCK DATA: no backend).`,
+    sentMock: (n) => `${n} shown as sent (RECORDED DATA: no backend here, nothing was sent).`,
     liveNote: 'Live model: verdicts can differ from the recorded run.',
     forbidden: 'Only the demo laptop can start an attack.',
     failed: 'Could not send the attack',
