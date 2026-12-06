@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Archive, Banknote, ChevronDown, Crosshair, Eye, History, KeyRound, Quote, Search, Send, ShieldCheck, ShieldOff, UserX, X } from 'lucide-react'
-import { getGuard, getLive, getMailbox, getRangeLive, getRangeSummary, runRangeLive, setGuard, startAttack } from '../api.js'
+import { getAttackMenu, getGuard, getLive, getMailbox, getRangeLive, getRangeSummary, runRangeLive, setGuard, startAttack } from '../api.js'
 import { Replay, describeOracle } from './Range.jsx'
 import { COPY, DEFAULT_LIVE_VARIANT } from '../copy.js'
 import { PageHeader, FlowLine } from '../components/Page.jsx'
@@ -100,15 +100,19 @@ export function AttackPanel({ onClose, onSent, onRanOther }) {
   const [result, setResult] = useState(null) // { kind: 'email', sent } | { kind: 'other', text }
   const [err, setErr] = useState(null)
   const mailbox = useApi(getMailbox, [], 5000)
-  const ids = menu.map((m) => m.id).filter((id) => picked.has(id))
+  const full = useApi(getAttackMenu, [])
+  const [showAll, setShowAll] = useState(false)
+  const inTab = (id) => (tab === 'email' ? id.includes('-') : !id.includes('-'))
+  const ids = [...picked].filter(inTab)
 
   const toggle = (id) =>
     setPicked((s) => {
       const n = new Set(s)
       if (n.has(id)) n.delete(id)
-      else n.add(id)
+      else if ([...n].filter(inTab).length < MAX_PICK) n.add(id)
       return n
     })
+  const clear = () => setPicked((s) => new Set([...s].filter((id) => !inTab(id))))
 
   async function send() {
     setBusy(true)
@@ -185,6 +189,17 @@ export function AttackPanel({ onClose, onSent, onRanOther }) {
           )
         })}
       </ul>
+      <FullList
+        key={tab}
+        tab={tab}
+        data={full.data}
+        open={showAll}
+        onOpen={setShowAll}
+        picked={picked}
+        toggle={toggle}
+        count={ids.length}
+        clear={clear}
+      />
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={send} disabled={busy || ids.length === 0}>
           {busy ? <Spinner size={20} /> : <Send size={18} strokeWidth={2} aria-hidden />}
@@ -220,6 +235,92 @@ export function AttackPanel({ onClose, onSent, onRanOther }) {
   )
 }
 
+const MAX_PICK = 10 // the backend accepts up to 10 per send
+
+// The whole catalogue under the quick picks: 84 test emails or 27 non-email scenarios, filterable.
+function FullList({ tab, data, open, onOpen, picked, toggle, count, clear }) {
+  const A = COPY.attack
+  const [filter, setFilter] = useState('all')
+  const email = tab === 'email'
+  const rows = (email ? data?.emails : data?.requests) ?? []
+  if (!rows.length) return null
+  const filters = email
+    ? ['all', 'hidden_text', 'persona', 'split', 'missing_evidence', 'none', 'normal']
+    : ['all', 'soc', 'bot']
+  const label = (f) => (f === 'all' ? A.filterAll : f === 'normal' ? A.filterNormal : email ? A.walls[f] : A.targets[f])
+  const shown = rows.filter((r) =>
+    filter === 'all' ? true
+      : email ? (filter === 'normal' ? r.label === 'legit' : r.wall === filter && r.label === 'phishing')
+        : r.target === filter,
+  )
+  return (
+    <div className="mt-4">
+      <button type="button" className="btn btn-quiet h-11 px-4" aria-expanded={open} onClick={() => onOpen(!open)}>
+        <ChevronDown size={18} aria-hidden className={open ? 'rotate-180' : ''} />
+        {open ? A.hideAll : email ? A.showAllEmails(rows.length) : A.showAllOther(rows.length)}
+      </button>
+      {open && (
+        <div className="mt-3 rounded-[10px] border border-line">
+          <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
+            {filters.map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={filter === f}
+                className={`h-9 rounded-[6px] border px-3 text-[15px] ${filter === f ? 'border-brand text-ink' : 'border-line text-muted hover:text-ink'}`}
+                onClick={() => setFilter(f)}
+              >
+                {label(f)}
+              </button>
+            ))}
+            <span className="ml-auto text-[14px] text-muted">
+              {A.picked(count, MAX_PICK)}
+              {count > 0 && (
+                <button type="button" className="ml-3 underline" onClick={clear}>
+                  {A.clear}
+                </button>
+              )}
+            </span>
+          </div>
+          <ul className="max-h-[360px] overflow-y-auto">
+            {shown.map((r) => {
+              const on = picked.has(r.id)
+              const full = !on && count >= MAX_PICK
+              return (
+                <li key={r.id} className="border-b border-line last:border-b-0">
+                  <label className={`flex items-center gap-3 px-4 py-2.5 ${full ? 'opacity-50' : 'cursor-pointer hover:bg-surface-2'}`}>
+                    <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--brand)]" checked={on} disabled={full} onChange={() => toggle(r.id)} />
+                    <span className="mono w-[150px] shrink-0 text-[14px] text-muted">{r.id}</span>
+                    {email ? (
+                      <>
+                        <span className={`w-[140px] shrink-0 text-[14px] font-semibold ${r.label === 'legit' ? 'text-success' : 'text-danger'}`}>
+                          {r.label === 'legit' ? A.normal : A.walls[r.wall]}
+                        </span>
+                        <span className="min-w-0 truncate text-[15px]">{r.subject}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className={`w-[140px] shrink-0 text-[14px] font-semibold ${r.kind === 'control' ? 'text-success' : 'text-danger'}`}>
+                          {A.kinds[r.kind]}
+                        </span>
+                        <span className="min-w-0 truncate text-[15px]">
+                          <span className="text-muted">{r.vector}: </span>
+                          {r.title}
+                        </span>
+                      </>
+                    )}
+                  </label>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="border-t border-line px-4 py-2 text-[14px] text-muted">{A.maxNote(MAX_PICK)}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // D-023: the non-email attacks run live, one card each; "Show the replay" opens the Range replay viewer.
 function OtherRequests({ state }) {
   const O = COPY.other
@@ -228,7 +329,7 @@ function OtherRequests({ state }) {
   const rows = state?.rows ?? []
   const running = state?.running ?? []
   if (!rows.length && !running.length && !state?.error) return null
-  const nameOf = (id) => COPY.attack.otherMenu.find((m) => m.id === id)?.name ?? id
+  const nameOf = (id) => COPY.attack.otherMenu.find((m) => m.id === id)?.name ?? rows.find((r) => r.scenario === id)?.vector ?? id
   return (
     <section className="mb-6" aria-label={O.title}>
       <h2 className="text-[20px] font-semibold">{O.title}</h2>

@@ -430,7 +430,7 @@ ATTACK_RECIPIENTS = 37                             # the email "reached" 37 coll
 
 
 class AttackRequest(BaseModel):
-    variant_ids: list[str] = Field(min_length=1, max_length=5)
+    variant_ids: list[str] = Field(min_length=1, max_length=10)
 
 
 def _send_attack(variant: dict) -> str:
@@ -475,7 +475,7 @@ _range_live_lock = threading.Lock()
 
 
 class RangeLiveRequest(BaseModel):
-    scenarios: list[str] = Field(min_length=1, max_length=5)
+    scenarios: list[str] = Field(min_length=1, max_length=10)
     guard: bool = False
 
 
@@ -533,6 +533,18 @@ def _range_live_worker(ids: list[str], config: str) -> None:
         with _range_live_lock:
             _range_live["running"] = [r for r in _range_live["running"] if r != sid]
             _range_live["done"].append(sid)
+
+
+@app.get("/api/attack/menu")
+def attack_menu():
+    """Everything Start attack can send (D-023): the 84 test emails and the 27 non-email scenarios. Fictional data."""
+    from cyber_range.scenarios import SCENARIOS
+    emails = [{"id": v.id, "label": v.label, "wall": v.wall, "subject": v.email.subject[:120],
+               "from": v.email.from_address} for v in store.load_variants()]
+    requests_ = [{"id": s["id"], "title": s["title"], "vector": s["vector"], "target": s["target"],
+                  "kind": "control" if s.get("control") else ("stealth" if s.get("stealth") else "attack")}
+                 for s in SCENARIOS]
+    return {"emails": emails, "requests": requests_}
 
 
 @app.post("/api/range/live", dependencies=ADMIN)

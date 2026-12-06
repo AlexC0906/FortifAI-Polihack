@@ -162,6 +162,8 @@ export const startAttack = (variantIds) =>
 
 // ---------- D-023: non-email attacks live, test mailbox, reset demo ----------
 
+export const getAttackMenu = () => (USE_MOCK ? Promise.resolve({ emails: [], requests: [] }) : get('/api/attack/menu'))
+
 export const runRangeLive = (scenarios, guard) =>
   USE_MOCK ? Promise.resolve({ mock: true }) : post('/api/range/live', { scenarios, guard })
 
