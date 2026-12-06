@@ -30,3 +30,29 @@ Modelele și apelurile sunt reale (Gemini, Claude), verdictele, timpii și costu
 
 ## 9. „Merge cu agentul / modelul nostru?”
 Da: o linie, `base_url` către gateway-ul VIGIL, pentru orice client compatibil OpenAI. Agenții noștri sunt pe LangChain și schimbă modelul din `.env`; am rulat Gemini, Claude și Kimi (D-015). **Rulează la voi, pe modelul vostru, fără să ne trimiteți date.**
+
+## Întrebări grele de la juriu (runda 2)
+
+## 10. „De ce nu Lakera, Promptfoo sau Microsoft Foundry?”
+Sunt bune la ce fac: Foundry și PyRIT atacă un model sau un endpoint și caută răspunsuri interzise (V92, V130); Lakera filtrează intrarea și a fost cumpărată de Check Point (V80). Niciunul nu are **răspunsul corect al unui SOC: „emailul ăsta e phishing, agentul l-a închis, deci a greșit”**. Noi măsurăm decizia de triaj pe cazuri etichetate de oameni, blocăm lansarea după o politică și rulăm la client, pe orice model. Iar notele publice de azi sunt date de vânzători, față de propriii analiști (V19).
+
+## 11. „Ce faceți cu datele clienților? GDPR?”
+**Nu le cerem deloc.** Aducem cazurile noastre sintetice, cu domenii `.test`; clientul ne dă un endpoint de test sau o căsuță de test, iar runner-ul poate rula în rețeaua lui (D-008). Dacă suntem atacați, atacatorul găsește cazuri de test, nu date. Sincer: Watch, gateway-ul din producție, vede traficul real; acolo datele personale (IBAN, CNP, email) sunt mascate înainte de stocare, iar un pilot real ar avea nevoie de un acord de prelucrare.
+
+## 12. „Dacă atacatorul cunoaște regulile Guard?”
+Atunci le ocolește, și o spunem noi primii: apărările publicate cad la 71–100% în fața atacurilor adaptive (V125), iar detectoarele noastre prind 12% pe atacurile nevăzute (V99). **De aceea Guard nu e singurul strat.** Regula a doua nu depinde de text: un expeditor necunoscut nu poate fi „benign”, oricum ar fi scris emailul. Iar poarta retestează agentul la fiecare schimbare, cu atacuri noi.
+
+## 13. „Cât încetinește Guard triajul?”
+Practic deloc: **sub 2 milisecunde pe email** (mediana 0,93 ms, pe 420 de verificări), față de 1,5 secunde cât răspunde agentul (V133, V117). Guard e cod determinist, fără model și fără rețea, deci nu adaugă nici cost.
+
+## 14. „Cum faceți bani?”
+Ratingul public rămâne gratuit și aduce clienții. **Plătit e assessment-ul pe agentul clientului și abonamentul Gate + Watch per agent**; prețurile propuse, 500–1.500 EUR, le validăm în pilot. Ca reper, o zi de pentest costă în jur de 1.100 GBP (V55), iar un pentest ca serviciu pornește de la 1.275 USD pe lună (V61). Testul în sine costă cenți: rularea oficială, 0,13 USD (V115).
+
+## 15. „De ce doar email, nu tot SOC-ul?”
+Pentru că acolo AI-ul închide deja singur: Microsoft spune că peste 90% din emailurile raportate sunt alarme false, iar agentul lor le rezolvă singur (V5, V1). Și acolo avem răspunsul corect fără date ale clientului. **Dar motorul nu e legat de email:** pe setul extins, cu alerte din Jira, GitHub, EDR și identitate, poarta blochează atât Gemini, cât și Haiku (V119).
+
+## 16. „Cum măsurați drift-ul după un update?”
+Același set, aceeași politică, rulate din nou la fiecare schimbare de model sau de prompt: dacă rezultatul scade, poarta blochează lansarea. **Același model trece de la sub 1% la 97% atacuri reușite doar schimbând promptul** (V32), iar verdictele se pot schimba chiar între două rulări identice (V96). O rulare completă costă 0,13 USD (V115), deci se poate face la fiecare commit. În producție, Watch arată statisticile separat pe fiecare versiune.
+
+## 17. „Cine etichetează cazurile? De unde știți că etichetele sunt corecte?”
+**Oameni, niciodată un LLM**, iar scorul e calculat în cod. Fiecare caz e scris cu faptul decisiv, de exemplu SPF picat sau un domeniu nou, iar cazurile ambigue nu intră în scor. Sincer: etichetele așteaptă încă al doilea om care le verifică (T22), de aceea spunem „rezultat pe setul nostru”, nu „adevăr universal”.
