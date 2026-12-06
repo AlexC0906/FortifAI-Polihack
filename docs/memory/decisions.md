@@ -14,6 +14,13 @@
 
 -->
 
+### D-019 · 2026-12-06 · Alex's tasks move to Coleg 2 (site) and Coleg 3 (the rest)
+- Decision: from 06:10 Coleg 2 owns the whole frontend and finishes it (T85, plus checking and closing T23/T24/T29/T45; T34 with Coleg 4). Coleg 3 takes Alex's other tasks: T19 names, T66 licence, T80 repo access for the jury, second reader on T72.
+- Why: Alex's AI has no tokens left. Coleg 2 has the most tokens and already ran T82/T84 on the demo setup.
+- Alternatives we rejected: leaving Alex's review rows open until after the pitch (the gate and Range screens would ship unchecked).
+- Owner: team lead
+- Status: active
+
 ### D-018 · 2026-12-06 · VIGIL Range: agents that act, attacks copied from real incidents, adaptive attacker
 - Decision: add `src/backend/cyber_range/`: a simulated company where the SOC agent and Lia (now with tools) read untrusted data and can act; 27 scenarios copied from real incidents (ForcedLeak, EchoLeak, GitHub MCP, tj-actions, MGM helpdesk, SpAIware, Lenovo Lena, Air Canada, Crescendo; V121–V131, E35, E36, V65), 12 mutations, an adaptive attacker LLM, deterministic state oracles with utility controls, and VIGIL Guard rules R1–R9 at the action layer. Existing packs, the official run V115 and `vigil_guard.py` (T61) stay unchanged; the Range adds one demo beat and one slide.
 - Why: email-in/label-out tests are passed by strong models (B, C), so they do not show why a customer needs us; real incidents are actions taken after reading poisoned data, and defenses tested only on fixed lists fail adaptive attacks (V125). Mentors asked for real company scenarios, interposition and OWASP mapping.
