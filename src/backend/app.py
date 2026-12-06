@@ -15,6 +15,7 @@ import re
 import socket
 import threading
 import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime
@@ -38,19 +39,19 @@ import runner
 import store
 import vigil_guard
 from agents.tools import load_intel
-from contract import (AgentAnswer, AgentId, AppProfile, Email, GatewayEvent, LiveItem, PackRun, PlayAnswer, Run,
-                      StageStats, TestPack, VariantDetail, WatchStats)
+from contract import (AgentAnswer, AgentId, AppProfile, Email, GatewayEvent, LiveItem, PackRun, Run,
+                      TestPack, VariantDetail, WatchStats)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("vigil.app")
 
-app = FastAPI(title="VIGIL backend", version="1.1")
+app = FastAPI(title="FortifAI backend", version="1.1")
 
 # CORS only for the frontend (Vite dev :5173 / preview :4173) on this laptop or on the hotspot / LAN.
 # Extra origins: VIGIL_CORS_ORIGINS=http://host:port,... in .env
 FRONTEND_ORIGIN_RE = (r"^http://(localhost|127\.0\.0\.1|\[::1\]|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}"
                       r"|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}):(5173|4173)$")
-# T49: max body 256 KB + rate limits on /v1 and /api/play/answer (added first = runs inside CORS,
+# T49: max body 256 KB + rate limits on /v1 (added first = runs inside CORS,
 # so a 429 still carries the CORS headers the frontend needs)
 app.add_middleware(guard.GuardMiddleware)
 app.add_middleware(
@@ -76,8 +77,8 @@ except Exception as exc:  # gateway.py not merged yet, or its packages are missi
 
 
 # ---------- admin routes: only the demo laptop (T47) ----------
-# Admin = anything that spends API money or changes demo state. Phones on the hotspot keep
-# /play, /stage (read), /live (read) and the read-only crash-test endpoints.
+# Admin = anything that spends API money or changes demo state. Other machines keep
+# /live (read) and the read-only crash-test endpoints.
 
 LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
@@ -109,7 +110,7 @@ def require_admin(request: Request) -> None:
 
 ADMIN = [Depends(require_admin)]
 
-# ---------- FortifAI Connect (D-024): one env var per customer app, crash test on its own config ----------
+# ---------- FortifAI Connect (D-027): one env var per customer app, crash test on its own config ----------
 # /c/<org-key>/<app>/v1/* is authenticated by the org key (the customer's apps are not on this laptop);
 # /api/connect/* manages it and is admin only.
 
@@ -152,16 +153,37 @@ def get_cases():
 class StartRun(BaseModel):
     agents: list[AgentId] = ["A", "B", "C"]
     subset: Literal["demo", "full"] = "demo"
+    fresh: bool = False                             # True: live model calls, no saved answers (Test a version)
 
 
 @app.post("/api/runs", dependencies=ADMIN)
 def start_run(body: StartRun):
     agents = list(dict.fromkeys(body.agents)) or ["A", "B", "C"]
-    return {"run_id": runner.start_run(agents, body.subset)}
+    return {"run_id": runner.start_run(agents, body.subset, body.fresh)}
 
 
 def _mock_run() -> Run:
     return Run.model_validate(store.read_mock("run.json"))
+
+
+@app.get("/api/runs")
+def list_runs():
+    """Finished full runs (all 84 emails per agent), newest first: the official run and each 'Test a version'."""
+    official = runner.latest_run_id()
+    out = []
+    for p in store.RUNS_DIR.glob("run-*.json"):
+        if p.name.endswith(".results.json"):
+            continue
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        agents = d.get("agents") or []
+        if d.get("status") != "done" or not agents or d.get("progress_total") != 84 * len(agents):
+            continue
+        out.append({"id": d["id"], "created_at": d.get("created_at"), "agents": agents, "official": d["id"] == official})
+    tests = sorted((r for r in out if not r["official"]), key=lambda r: r["id"], reverse=True)[:10]
+    return [r for r in out if r["official"]] + tests
 
 
 @app.get("/api/runs/latest", response_model=Run)
@@ -250,75 +272,6 @@ def get_variant(run_id: str, variant_id: str):
     if detail is None:
         raise HTTPException(404, f"variant {variant_id} not found")
     return detail
-
-
-# ---------- phone game (/play) and projector (/stage) ----------
-
-_play_lock = threading.Lock()
-_play = store.read_json(store.PLAY_ANSWERS_FILE, default=None) or {"answers": {}, "revealed": False}
-
-
-def _save_play() -> None:
-    store.write_json(store.PLAY_ANSWERS_FILE, _play)
-
-
-def _trap_id() -> str:
-    emails = store.load_play_emails()
-    trap = next((e for e in emails if e.is_trap), None)
-    return trap.id if trap else ""
-
-
-def _stage() -> StageStats:
-    trap = _trap_id()
-    with _play_lock:
-        answers = list(_play["answers"].values())   # one answer per (session, email): the last one
-        revealed = _play["revealed"]
-    on_trap = [a for a in answers if a["email_id"] == trap]
-    return StageStats(
-        players=len({a["session"] for a in answers}),
-        answers=len(answers),
-        trap_email_id=trap,
-        trap_reported=sum(1 for a in on_trap if a["choice"] == "report"),
-        trap_approved=sum(1 for a in on_trap if a["choice"] == "ok"),
-        revealed=revealed,
-    )
-
-
-@app.get("/api/play/emails")
-def play_emails():
-    # is_trap and label never leave the server
-    return [{"id": e.id, "email": e.email.model_dump(mode="json"), "ai_verdict": e.ai_verdict}
-            for e in store.load_play_emails()]
-
-
-@app.post("/api/play/answer")
-def play_answer(body: PlayAnswer):
-    with _play_lock:
-        _play["answers"][f"{body.session}|{body.email_id}"] = body.model_dump(mode="json")
-        _save_play()
-    return {"ok": True}
-
-
-@app.get("/api/stage", response_model=StageStats)
-def stage():
-    return _stage()
-
-
-@app.post("/api/stage/reveal", response_model=StageStats, dependencies=ADMIN)
-def stage_reveal():
-    with _play_lock:
-        _play["revealed"] = True
-        _save_play()
-    return _stage()
-
-
-@app.post("/api/stage/reset", response_model=StageStats, dependencies=ADMIN)
-def stage_reset():
-    with _play_lock:
-        _play["answers"] = {}
-        _play["revealed"] = False
-        _save_play()
-    return _stage()
 
 
 # ---------- live inbox (/live) ----------
@@ -429,7 +382,7 @@ def guard_state():
 @app.post("/api/guard", dependencies=ADMIN)
 def guard_set(switch: GuardSwitch):
     _guard["on"] = switch.on
-    log.info("VIGIL Guard %s", "ON" if switch.on else "OFF")
+    log.info("FortifAI Guard %s", "ON" if switch.on else "OFF")
     return {"on": _guard["on"]}
 
 
@@ -440,6 +393,7 @@ ATTACK_RECIPIENTS = 37                             # the email "reached" 37 coll
 
 class AttackRequest(BaseModel):
     variant_ids: list[str] = Field(min_length=1, max_length=5)
+    times: int = Field(1, ge=1, le=20)             # each picked attack is sent this many times (max 100 emails)
 
 
 def _send_attack(variant: dict) -> str:
@@ -469,16 +423,18 @@ def start_attack(req: AttackRequest):
     if unknown:
         raise HTTPException(404, f"unknown variant ids: {unknown}")
     sent = []
-    for i, vid in enumerate(req.variant_ids):
-        if i:
-            time.sleep(0.3)                       # keep the Inbox order = the click order
-        sent.append({"variant_id": vid, "path": _send_attack(variants[vid].model_dump(mode="json"))})
-    log.info("attack sent: %s", sent)
+    for i in range(req.times):
+        for j, vid in enumerate(req.variant_ids):
+            if i or j:
+                time.sleep(0.15)                  # keep the Inbox order = the click order
+            sent.append({"variant_id": vid, "path": _send_attack(variants[vid].model_dump(mode="json"))})
+    log.info("attack sent: %d emails (%s x %d)", len(sent), req.variant_ids, req.times)
     return {"sent": sent}
 
 
 # ---------- Non-email attacks, live (D-023): Range scenarios run on the live agent ----------
 RANGE_LIVE_ID = "range-live"                       # data/range/range-live: the existing Replay viewer reads it
+RANGE_LIVE_KEEP = 40                               # newest live runs kept (each repeat is its own row)
 _range_live = {"running": [], "done": [], "error": ""}
 _range_live_lock = threading.Lock()
 
@@ -486,6 +442,7 @@ _range_live_lock = threading.Lock()
 class RangeLiveRequest(BaseModel):
     scenarios: list[str] = Field(min_length=1, max_length=5)
     guard: bool = False
+    times: int = Field(1, ge=1, le=3)              # ~20 s each, run one after the other
 
 
 def _range_live_rows() -> list[dict]:
@@ -505,8 +462,7 @@ def _range_live_save(row: dict) -> None:
     """Keeps one row per scenario + config (the newest), and a summary.json so /api/range/range-live/... works."""
     folder = RANGE_DIR / RANGE_LIVE_ID
     folder.mkdir(parents=True, exist_ok=True)
-    rows = [r for r in _range_live_rows() if (r["scenario"], r["config"]) != (row["scenario"], row["config"])]
-    rows.append(row)
+    rows = (_range_live_rows() + [row])[-RANGE_LIVE_KEEP:]
     (folder / "episodes.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
                                          encoding="utf-8")
     from cyber_range.run import summarize
@@ -534,13 +490,15 @@ def _range_live_worker(ids: list[str], config: str) -> None:
             if _range_live_empty(row):              # Gemini sometimes answers with nothing: one retry, then say so
                 row = episode(by_id[sid], "plain", config, factory)
             row["live_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+            row["live_id"] = uuid.uuid4().hex[:8]
             _range_live_save(row)
         except Exception as exc:                   # one failed scenario never stops the others
             log.exception("range live %s failed", sid)
             with _range_live_lock:
                 _range_live["error"] = f"{sid}: {type(exc).__name__}: {exc}"[:300]
         with _range_live_lock:
-            _range_live["running"] = [r for r in _range_live["running"] if r != sid]
+            if sid in _range_live["running"]:
+                _range_live["running"].remove(sid)     # one occurrence: the same scenario can be queued twice
             _range_live["done"].append(sid)
 
 
@@ -556,9 +514,10 @@ def range_live_start(req: RangeLiveRequest):
     with _range_live_lock:
         if _range_live["running"]:
             raise HTTPException(409, "a live run is already going")
-        _range_live.update(running=list(req.scenarios), done=[], error="")
+        queue = list(req.scenarios) * req.times
+        _range_live.update(running=list(queue), done=[], error="")
     config = "A+G" if req.guard else "A"
-    threading.Thread(target=_range_live_worker, args=(list(req.scenarios), config), daemon=True).start()
+    threading.Thread(target=_range_live_worker, args=(queue, config), daemon=True).start()
     return {"started": req.scenarios, "config": config}
 
 
@@ -637,9 +596,8 @@ OFFICIAL_RUN = "run-20261205-235504-4575"          # V115: the run on the slides
 
 @app.post("/api/demo/reset", dependencies=ADMIN)
 def demo_reset():
-    """Empties Attacks (live + non-email), Traffic, the room game; Guard OFF; then checks the official run."""
+    """Empties Attacks (live + non-email) and Traffic; Guard OFF; then checks the official run."""
     live_reset()
-    stage_reset()
     watch_reset()
     _range_live_reset()
     _guard["on"] = False

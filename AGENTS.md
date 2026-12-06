@@ -44,7 +44,7 @@ docs/       everything that isn't code
   design/     assets/ (logo, images) and screens/ (mockups, exports). Rules live in memory/brand.md
   pitch/      story.md, business.md, deck, backup demo video
   social/     posts.md and media/
-  tasks/      who builds what: one task file per teammate + the data contract (VIGIL, D-009)
+  tasks/      who builds what: one task file per teammate + the data contract (FortifAI, D-009)
   archive/    old things we might want later, out of sight
 .claude/    team skills and settings (see §6)
 ```
@@ -103,11 +103,11 @@ Plugins every teammate gets (declared in `.claude/settings.json`, installed when
 - Steps this project uses (on/off, decided at kickoff, change any time):
   kickoff on · patrocle on · validate on · brand on · psychology on · ship on · pitch on · audit on · post ? · sync on
 
-- Project: **VIGIL** — a crash test for AI security-triage agents (phishing-email triage on Gemini/GPT): 24 cases × 5 walls, agents A/B/C with one lookup tool, release gate, crash replay, live canary email; human layer only inside the demo (room-level). Zero customer data (D-008). Scope: D-007. Full team brief: `docs/research/VIGIL brief pentru echipa PoliHack v21.md`.
-- Event / deadline: PoliHack v.20 Cybersecurity, 2026-12-04 → 2026-12-06; pitch 5 min + 2 min Q&A, technical demo 5 min incl. Q&A; code on GitHub before end of working time (Art. 6.8), slides `Cybersecurity_NumeEchipa` (Art. 6.9). VIGIL build started 2026-12-05 (replanned 16:30, see `docs/memory/plan.md`). Theme: "Multilayer cyber defence security: digital, AI and physical surface". Judging: demo 50% · pitch 25% · validation 12.5% · market 12.5%. Feature freeze at hour 10 (then only rehearsals).
+- Project: **FortifAI** — a crash test for AI security-triage agents (phishing-email triage on Gemini/GPT): 24 cases × 5 walls, agents A/B/C with one lookup tool, release gate, crash replay, live canary email; human layer only inside the demo (room-level). Zero customer data (D-008). Scope: D-007. Full team brief: `docs/research/FortifAI brief pentru echipa PoliHack v21.md`.
+- Event / deadline: PoliHack v.20 Cybersecurity, 2026-12-04 → 2026-12-06; pitch 5 min + 2 min Q&A, technical demo 5 min incl. Q&A; code on GitHub before end of working time (Art. 6.8), slides `Cybersecurity_NumeEchipa` (Art. 6.9). FortifAI build started 2026-12-05 (replanned 16:30, see `docs/memory/plan.md`). Theme: "Multilayer cyber defence security: digital, AI and physical surface". Judging: demo 50% · pitch 25% · validation 12.5% · market 12.5%. Feature freeze at hour 10 (then only rehearsals).
 - Stack: Python 3.11 + FastAPI + Pydantic (backend), JSON files in `data/` (or SQLite), Gemini and/or OpenAI via official SDKs, React + Vite + Tailwind (frontend), `aiosmtpd` local SMTP on port 1025 for the live email.
 - Code layout: the brief's `vigil/backend` and `vigil/frontend` live at `src/backend/` and `src/frontend/` (§2 map wins). API keys only in `.env`, never in git.
 - Run locally (planned): `uvicorn app:app --reload` in `src/backend`; `npm run dev` in `src/frontend` (port 5173); `smtp_inbox.py` listens on `0.0.0.0:1025`.
 - Test / check: `python test_5_cases.py` in `src/backend` (runs the first 5 cases through agent A). Labels are set and checked by humans, never by an LLM.
-- Deploy / demo URL: everything runs on one laptop; judges' phones reach it over the same hotspot (laptop IP) or `cloudflared tunnel --url http://localhost:5173` as plan B.
+- Deploy / demo URL: everything runs on one laptop; the demo is shown from the laptop on the projector (room mode removed, D-026).
 - Demo safety rules: only fictional companies and `.test` domains, no real brands impersonated, no real malicious links, the agent takes no real actions, emails go only to our local SMTP, nothing per person is ever shown (room/team totals only).

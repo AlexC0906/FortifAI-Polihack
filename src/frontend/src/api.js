@@ -39,8 +39,10 @@ export const getRun = (id) => {
   return get(`/api/runs/${enc(id)}`)
 }
 
-export const startRun = (agents, subset = 'demo') =>
-  USE_MOCK ? Promise.resolve({ run_id: 'mock-run-001' }) : post('/api/runs', { agents, subset })
+export const listRuns = () => (USE_MOCK ? Promise.resolve([]) : get('/api/runs'))
+
+export const startRun = (agents, subset = 'demo', fresh = false) =>
+  USE_MOCK ? Promise.resolve({ run_id: 'mock-run-001' }) : post('/api/runs', { agents, subset, fresh })
 
 export async function getVariant(runId, variantId) {
   if (USE_MOCK) {
@@ -52,49 +54,7 @@ export async function getVariant(runId, variantId) {
   return get(`/api/runs/${enc(id)}/variant/${enc(variantId)}`)
 }
 
-// ---------- Trap 1: phone game + stage ----------
-
-// The phone never needs is_trap or label; drop them even if the source has them.
-const forPhone = ({ id, email, ai_verdict }) => ({ id, email, ai_verdict })
-
-export async function getPlayEmails() {
-  const list = USE_MOCK ? await mock('play-emails.json') : await get('/api/play/emails')
-  return list.map(forPhone)
-}
-
-export const sendPlayAnswer = (answer) =>
-  USE_MOCK ? Promise.resolve({ ok: true }) : post('/api/play/answer', answer)
-
-// Mock-only memory so Reveal / Reset can be rehearsed without the backend.
-let mockStage = null
-
-export async function getStage() {
-  if (!USE_MOCK) return get('/api/stage')
-  if (mockStage) return { ...mockStage }
-  return mock('stage.json')
-}
-
-export async function revealStage() {
-  if (!USE_MOCK) return post('/api/stage/reveal')
-  mockStage = { ...(await getStage()), revealed: true }
-  return { ...mockStage }
-}
-
-export async function resetStage() {
-  if (!USE_MOCK) return post('/api/stage/reset')
-  const base = await getStage()
-  mockStage = {
-    players: 0,
-    answers: 0,
-    trap_email_id: base.trap_email_id,
-    trap_reported: 0,
-    trap_approved: 0,
-    revealed: false,
-  }
-  return { ...mockStage }
-}
-
-// ---------- VIGIL Guard (T65) ----------
+// ---------- FortifAI Guard (T65) ----------
 // GET/POST /api/guard {"on": bool}. Until the backend has it (404), the switch runs on
 // public/mock/guard.json and every answer carries mock: true so the screen can say so.
 let guardMock = null
@@ -137,7 +97,7 @@ export async function setGuard(on) {
   return guardFallback(on)
 }
 
-// A + VIGIL Guard on a finished run: GET /api/runs/{id}/guard, computed from the same
+// A + FortifAI Guard on a finished run: GET /api/runs/{id}/guard, computed from the same
 // answers (no new model calls). Falls back to public/mock/guard-summary.json, marked mock.
 export async function getGuardSummary(runId) {
   if (!USE_MOCK && runId && (await hasRoute('/api/runs/{run_id}/guard'))) {
@@ -155,15 +115,15 @@ export async function getGuardSummary(runId) {
 export const getLive = () => (USE_MOCK ? mock('live.json') : get('/api/live'))
 
 // Start attack (D-022): 1-5 test emails to the live agent. Laptop-only on the backend (403 elsewhere).
-export const startAttack = (variantIds) =>
+export const startAttack = (variantIds, times = 1) =>
   USE_MOCK
-    ? Promise.resolve({ sent: variantIds.map((variant_id) => ({ variant_id, path: 'mock' })) })
-    : post('/api/attack', { variant_ids: variantIds })
+    ? Promise.resolve({ sent: Array.from({ length: times }).flatMap(() => variantIds.map((variant_id) => ({ variant_id, path: 'mock' }))) })
+    : post('/api/attack', { variant_ids: variantIds, times })
 
 // ---------- D-023: non-email attacks live, test mailbox, reset demo ----------
 
-export const runRangeLive = (scenarios, guard) =>
-  USE_MOCK ? Promise.resolve({ mock: true }) : post('/api/range/live', { scenarios, guard })
+export const runRangeLive = (scenarios, guard, times = 1) =>
+  USE_MOCK ? Promise.resolve({ mock: true }) : post('/api/range/live', { scenarios, guard, times })
 
 export const getRangeLive = () =>
   USE_MOCK ? Promise.resolve({ running: [], error: '', rows: [] }) : get('/api/range/live')
@@ -174,7 +134,7 @@ export const getMailbox = () =>
 export const resetDemo = () =>
   USE_MOCK ? Promise.resolve({ ready: true, problems: [], mock: true }) : post('/api/demo/reset', {})
 
-// ---------- VIGIL Watch (gateway), D-011 ----------
+// ---------- FortifAI Watch (gateway), D-011 ----------
 
 export const getWatchEvents = (limit = 50) =>
   USE_MOCK ? mock('watch-events.json') : get(`/api/watch/events?limit=${enc(limit)}`)
@@ -194,7 +154,7 @@ export const getPackRun = (id) => {
   return get(id === 'latest' ? '/api/packs/runs/latest' : `/api/packs/runs/${enc(id)}`)
 }
 
-// ---------- VIGIL Range (D-018, T70 API by Coleg 3, T71 screen by Alex) ----------
+// ---------- FortifAI Range (D-018, T70 API by Coleg 3, T71 screen by Alex) ----------
 // Mock = a SCRIPTED harness run (summary.model starts with "scripted"): show the "not real results" banner.
 
 export const getRangeRuns = () => (USE_MOCK ? mock('range-runs.json') : get('/api/range/runs'))
@@ -209,7 +169,7 @@ export const getRangeEpisodes = (runId, scenario, config) =>
       )
     : get(`/api/range/${enc(runId)}/episodes?scenario=${enc(scenario || '')}&config=${enc(config || '')}`)
 
-// ---------- FortifAI Connect (D-024): customer apps found on the wire, crash test on their own config ----------
+// ---------- FortifAI Connect (D-027): customer apps found on the wire, crash test on their own config ----------
 
 const NEEDS_BACKEND = () => Promise.reject(new Error('Connected apps need the live backend (no recorded data).'))
 

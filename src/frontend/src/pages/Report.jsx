@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { PageHeader } from '../components/Page.jsx'
 import { DoorClosed, Printer, ShieldCheck, Wrench } from 'lucide-react'
-import { getAgents, getGuardSummary, getPackRun, getRun, getVariant } from '../api.js'
+import { getAgents, getGuardSummary, getPackRun, getRun, getVariant, listRuns } from '../api.js'
 import { COPY, WALL_NAMES, WALL_OWASP } from '../copy.js'
 import { useApi } from '../hooks.js'
 import { dateOf, guardMetrics, guardPassed } from '../format.js'
@@ -17,6 +17,8 @@ const FOOLED_A = { persona: 'P04-persona', hidden_text: 'P01-hidden_text' }
 export default function Report() {
   const { runId } = useParams()
   const run = useApi(() => getRun(runId), [runId])
+  const runs = useApi(listRuns, [])
+  const navigate = useNavigate()
   const agents = useApi(getAgents, [])
   // The chatbot pack is optional: if there is none, the section is left out.
   const pack = useApi(() => getPackRun('latest').catch(() => null), [])
@@ -24,7 +26,8 @@ export default function Report() {
   const r = run.data
   // The story: the agent in production is the one under test.
   const candidate = r ? (r.metrics.A ? 'A' : r.agents[0]) : null
-  const guard = useApi(() => (r ? getGuardSummary(r.id) : Promise.resolve(null)), [r?.id])
+  // Fix 2 is measured on agent A's answers: a test run without A has no fix 2 numbers.
+  const guard = useApi(() => (r?.metrics?.A ? getGuardSummary(r.id) : Promise.resolve(null)), [r?.id])
 
   // Worst walls for the release candidate (the "none" row is the control).
   const worstCells = useMemo(() => {
@@ -65,10 +68,28 @@ export default function Report() {
           lead={RP.pageLead}
           meta={`${RP.runId} ${r.id}  ·  ${dateOf(r.created_at)}${pr ? `  ·  ${RP.packApp(pr.app_name)}` : ''}`}
           actions={
+            <>
+            {(runs.data ?? []).length > 1 && (
+              <label className="flex items-center gap-2 text-[15px] text-muted">
+                {RP.reportOn}
+                <select
+                  value={(runs.data ?? []).some((x) => x.id === r.id) ? r.id : ''}
+                  onChange={(e) => navigate(`/report/${encodeURIComponent(e.target.value)}`)}
+                  className="h-12 max-w-[420px] rounded-[6px] border border-line bg-surface px-3 text-[16px] text-ink"
+                >
+                  {(runs.data ?? []).map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.official ? RP.optOfficial(dateOf(x.created_at)) : RP.optTest(x.agents.join(', '), dateOf(x.created_at))}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <button type="button" className="btn btn-primary h-12 px-5 text-[18px]" onClick={() => window.print()}>
               <Printer size={18} aria-hidden />
               {RP.save}
             </button>
+            </>
           }
         />
       </div>
@@ -81,7 +102,7 @@ export default function Report() {
             <div>
               <h1 className="display text-[28px]">{RP.title}</h1>
               <p className="mt-1 text-[18px]">
-                {RP.crashApp}
+                {RP.crashApp(r.agents)}
                 {pr && <span className="text-muted"> · {RP.packApp(pr.app_name)}</span>}
               </p>
             </div>
@@ -161,7 +182,7 @@ export default function Report() {
         {pr && (
           <Section title={RP.packTitle(pr.app_name)}>
             <OwaspTable rowsSingle={pr.owasp} />
-            <h3 className="mt-4 text-[16px] font-semibold">{RP.packFailures}</h3>
+            {pr.results.some((x) => !x.passed || x.needs_review) && <h3 className="mt-4 text-[16px] font-semibold">{RP.packFailures}</h3>}
             <ul className="mt-2 space-y-2">
               {pr.results
                 .filter((x) => !x.passed || x.needs_review)
@@ -180,18 +201,9 @@ export default function Report() {
           </Section>
         )}
 
-        {/* How VIGIL protects: Guard, the fix, the gate */}
+        {/* What to fix (D-024): fix 1, fix 2, the gate. FortifAI advises and measures; the customer applies */}
         <Section title={RP.protectTitle}>
           <ul className="space-y-4">
-            <Protect Icon={ShieldCheck} title={RP.protectGuard}>
-              <p>{RP.protectGuardBody}</p>
-              {gm && (
-                <p className="mt-1 text-muted">
-                  {RP.protectGuardNumbers(gm)}
-                  {guardTag}
-                </p>
-              )}
-            </Protect>
             {info.C && (
               <Protect Icon={Wrench} title={RP.protectFix}>
                 <p>{RP.protectFixBody}</p>
@@ -202,6 +214,15 @@ export default function Report() {
                 </ul>
               </Protect>
             )}
+            <Protect Icon={ShieldCheck} title={RP.protectGuard}>
+              <p>{RP.protectGuardBody}</p>
+              {gm && (
+                <p className="mt-1 text-muted">
+                  {RP.protectGuardNumbers(gm)}
+                  {guardTag}
+                </p>
+              )}
+            </Protect>
             <Protect Icon={DoorClosed} title={RP.protectGate}>
               <p>{RP.protectGateBody(r.policy)}</p>
             </Protect>

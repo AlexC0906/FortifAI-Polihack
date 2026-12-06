@@ -126,7 +126,7 @@ def check(args, api: str) -> int:
         run = get_json(api, "/api/runs/latest")
         gates = {g["agent"]: ("PASSED" if g["passed"] else "BLOCKED") for g in run.get("gates", [])}
         print(f"INFO  latest run {run.get('id')} ({run.get('status')}): {gates}")
-        print(f"INFO  VIGIL Guard is {'ON' if get_json(api, '/api/guard').get('on') else 'OFF'} on the demo laptop")
+        print(f"INFO  FortifAI Guard is {'ON' if get_json(api, '/api/guard').get('on') else 'OFF'} on the demo laptop")
     except (OSError, ValueError) as e:
         ok = False
         print(f"FAIL  backend {api} not reachable ({e}): uvicorn running on the demo laptop, port 8000 open?")
@@ -182,7 +182,7 @@ def main() -> int:
         elif guard_on:
             print("Guard ON but the agent still auto-closed: do not show Guard on stage until this is fixed.")
         elif closed < args.times:
-            print("Not reliable on stage: try another variant (see fill_play_verdicts.py candidates) or rely on the cached replay.")
+            print("Not reliable on stage: try another variant or rely on the cached replay.")
     return 0
 
 

@@ -57,8 +57,6 @@ def main():
         detail = call("GET", f"/api/runs/{run_id}/variant/{vid}")
         print(f"  replay {vid}: outcomes {detail['outcomes']}")
 
-    print("play emails:", [e["id"] for e in call("GET", "/api/play/emails")])
-    print("stage:", call("GET", "/api/stage"))
 
     variant = call("GET", f"/api/runs/{run_id}/variant/{run['matrix'][0]['variant_ids'][0]}")["variant"]
     item = call("POST", "/api/live/ingest", variant["email"])
@@ -111,15 +109,13 @@ def main():
     print("pack run:", pack_run["id"], f"{len(pack_run['results'])}/{len(pack['tests'])} results,",
           sum(not r["passed"] for r in pack_run["results"]), "failed,",
           sum(r["needs_review"] for r in pack_run["results"]), "need review")
-    # T49: masking, max body, rate limit (no model calls; invalid bodies, so no play answers are saved)
+    # T49: masking and max body (no model calls)
     import guard
     masked = guard.mask("RO49 AAAA 1B31 0075 9384 0000 / 1960523125789 / ana.pop@acme-cluj.test")
     assert "1B31" not in masked and "196052" not in masked and "ana.pop" not in masked, masked
-    big = status_of("/api/play/answer", b"x" * (300 * 1024))
+    big = status_of("/api/live/ingest", b"x" * (300 * 1024))
     assert big == 413, big
-    codes = [status_of("/api/play/answer", b"{}") for _ in range(70)]
-    assert 429 in codes, codes
-    print(f"guard: masked {masked!r}; 300 KB -> {big}; play flood -> {codes.count(429)} x 429")
+    print(f"guard: masked {masked!r}; 300 KB -> {big}")
     print("report:", f"{BASE}/api/report/{run_id}")
     print("ALL OK")
     if "--keep" not in sys.argv and BASE.startswith(("http://127.0.0.1", "http://localhost")):

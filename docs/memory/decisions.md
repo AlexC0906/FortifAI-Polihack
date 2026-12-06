@@ -14,12 +14,32 @@
 
 -->
 
-### D-024 · 2026-12-06 · FortifAI Connect: one environment variable per app, crash test on the customer's own setup
+### D-027 · 2026-12-06 · FortifAI Connect: one environment variable per app, crash test on the customer's own setup
 - Decision: a company connects any LLM app by changing only its model base URL to `http://<fortifai>:8000/c/<org-key>/<app>/v1` (`OPENAI_BASE_URL`). FortifAI forwards the exact request to the company's own model endpoint with the company's own key (never stored). It learns each app from its traffic (model, prompt hash, tools, input fields) and crash tests that app by replaying its own last clean request, with attacks placed inside its own input fields. Ten products = ten lines with ten names. Code: `src/backend/connect.py`, console `/connect/apps`, example apps in `src/examples/`.
 - Why: every company wires alerts to LLMs differently (SIEM JSON, tickets, emails, chat), but every app ends in the same call to a model (V157–V160). Testing on that wire means no connector per tool, no SDK, no questionnaire and no meeting between two dev teams (mentor M4: plug-and-play, beat Foundry on onboarding; Foundry needs an Azure project and its SDK, V92). Oracles stay deterministic (canary, decision change on enum fields, tool call with a canary URL, 12-word prompt overlap, active HTML), so there is no LLM judge and no customer labels (D-011, D-014).
 - Alternatives we rejected: connectors per alert tool (months of work, never covers the 11th tool); our own SDK (code change at every customer); the old `/v1` gateway alone (our models and keys, drops tools and JSON mode); asking the customer to describe their inputs (wrong and slow; the wire already shows them).
 - Security: org key stored as SHA-256, compared in constant time, redacted from access logs; customer model key passed through, never written; only `chat/completions` and `models` relayed; upstream set by the admin only (https, or http to this machine) against SSRF; tools never executed; monitor mode fails open, block mode fails closed; templates (max 3 per app) stay on the customer's machine, console sees no full prompt (D-008).
+- Fits D-024: Connect is a test-and-advise tool; block mode is off by default and is not part of the demo story.
 - Owner: Alex. Test: `python test_connect.py` (no key, no network).
+
+### D-026 · 2026-12-06 · Room mode removed (/play, /stage)
+- Decision: the audience game is gone: phone page /play, projector page /stage, their API (/api/play/*, /api/stage*), room_test.py, fill_play_verdicts.py and the "Room mode" menu item. Reset demo empties Attacks and Traffic only. data/play_emails.json stays (also a variants fallback). T34 (phones on the hotspot) is cut.
+- Why: the demo now runs from buttons on the agent (D-022..D-025); the room game is no longer part of it (user, 2026-12-06).
+- Owner: Coleg 2 (D-019)
+- Status: active. Supersedes the Trap 1 step in brief.md.
+
+### D-025 · 2026-12-06 · "Why fooled" leaves the menu; keys 1–6
+- Decision: "Why fooled" (/test/case/...) is no longer a sidebar item: as a page it always showed one recorded attack, while each attack row already has a "Why fooled" button for that attack. New keys: 1 Attacks, 2 Traffic, 3 All attacks, 4 Release check, 5 Non-email attacks, 6 Report. The route stays (row buttons, report evidence links). story.md keys updated.
+- Why: a page with one "random" attack confused the user and adds nothing the rows do not give (user, 2026-12-06).
+- Owner: Coleg 2 (D-019)
+- Status: active. Supersedes the key numbers of D-023.
+
+### D-024 · 2026-12-06 · FortifAI tests and advises; it does not protect the customer's agent live
+- Decision: the live screens have no Guard switch any more. Screen 1 shows the customer's agent as it is (config A) being attacked; non-email attacks run on A only. FortifAI Guard is presented only in the test results, as **fix 2: a check before closing**, next to **fix 1: hardened prompt** (agent C). Both are recommendations the crash test measures on the same run (A + check 0/60, C 0/60); the customer applies them. Screen texts: "A + fix 2: check before closing", Range "Replay with the recommended check", Report "Fix 2 (recommended)". The flow line step "FortifAI checks" became "FortifAI records". Backend Guard code and `/api/guard` stay (tests and V120 use them); `VIGIL_GUARD` defaults off.
+- Why: in a real engagement we have no access to the customer's agent, so we cannot protect it; the product is the crash test and its advice (user, 2026-12-06). Keeps the pitch one clear thing.
+- Alternatives we rejected: keep Guard ON/OFF live (reads like a second product, a firewall); drop Guard from the results too (loses the measured "here is the fix" answer).
+- Owner: Coleg 2 (D-019). Pitch owner to check the slides that say "FortifAI Guard" (V120 numbers unchanged).
+- Status: active. Supersedes the live Guard moment of D-021/D-023 and story.md 2:05.
 
 ### D-023 · 2026-12-06 · The whole demo from buttons, plain screen names
 - Decision: nothing in the mentor demo needs a terminal or a hidden key.

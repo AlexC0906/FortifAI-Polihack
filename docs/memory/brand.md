@@ -16,7 +16,7 @@ Cars are crash-tested before release; AI analysts are not. Every visual comes fr
 - **Danger bar** (D-021: a plain thin red bar, no stripes) = only where something dangerous is exposed: the hidden text.
 - **Verdict label** (D-021, was a rotated rubber stamp) = verdict moments, flat, one line, sentence case: Auto-closed / Release blocked (red), Passed / Held for a human (green).
 - **Flow line** (D-021) = under the title of the live screens: Email reported → AI agent decides → FortifAI checks → Outcome → Report, the current stage lit.
-- **Sidebar phases** (D-021, names D-023) = Live attack (1 Attacks, 2 Why fooled, 3 Traffic) · Tests (4 All attacks, 5 Release check, 7 Non-email attacks) · Result (6 Report). Names say what the screen does, nothing clever.
+- **Sidebar phases** (D-021, names D-023) = Live attack (1 Attacks, 2 Traffic) · Tests (3 All attacks, 4 Release check, 5 Non-email attacks) · Result (6 Report); D-025. Names say what the screen does, nothing clever.
 - **Instrument readouts** = all numbers in mono, like a lab measurement.
 
 ## Voice
@@ -26,7 +26,7 @@ Cars are crash-tested before release; AI analysts are not. Every visual comes fr
 - Words we use: crash test, closed by itself, missed, hidden from humans, evidence, replay, release gate, blocked, passed, sent to a human.
 - Words we avoid: revolutionary, game-changer, seamless, unlock, "AI-powered" as a selling point, hack-proof, 100% secure, guarantee, "first ever".
 - Honesty labels are part of the voice: "MOCK DATA", "reference agents", "fictional companies", "model's stated confidence" (never a percentage).
-- Language: product screens in English (B2B product, EU buyers); `/play` and `/stage` in Romanian (the room). All UI text lives in one file so it can be switched.
+- Language: product screens in English (B2B product, EU buyers); the room screens were removed (D-026). All UI text lives in one file so it can be switched.
 
 ## Colors
 Two themes from the same tokens. **Night** (default, laptop and dark rooms). **Day** for a washed-out projector in a lit hall: switch with key `T` after checking the real projector.
@@ -67,7 +67,7 @@ Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG
 
 ## Logo and assets
 - `docs/design/assets/vigil-mark.svg` — the crash-test target (works at 16 px; favicon).
-- Wordmark: "VIGIL" in Archivo Expanded 800, set in HTML next to the mark (no image of text).
+- Wordmark: "FortifAI" ("Fortif" in ink, "AI" in the brand colour), set in HTML next to the mark (no image of text).
 - Lockup: mark + wordmark, gap = half the mark's width.
 
 ## Visual rules

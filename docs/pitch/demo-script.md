@@ -1,7 +1,9 @@
 # Demo tehnic FortifAI — scenariul complet, dovezile de securitate și întrebările juriului
 
+> **Atenție (2026-12-06, după merge cu main):** scris înainte de D-024 (fără Guard live), D-025 (tastele 1–6, „Why fooled” doar pe rânduri) și D-026 (fără modul sală). Momentele cu Guard ON, tasta `2` „Why fooled”, QR-ul și secțiunea 6 punctele 2–3 și 6 sunt depășite; `story.md` de pe main rămâne planul valabil. Partea Connect (secțiunile 3, 4, 5) intră în demo doar dacă echipa o adaugă în `story.md`.
+>
 > Propunere pentru echipă (Alex, 2026-12-06), construită peste „Demo tehnic” din `story.md`. Nu înlocuiește nimic până nu decideți la repetiție.
-> Regula de adevăr: fiecare număr spus aici are un `V#` în `docs/research/evidence.md`. Pentru Connect (PR #27, D-024) nu există încă un număr public: arătăm rezultatul live, cu modelul Gemini, pe laptopul de demo.
+> Regula de adevăr: fiecare număr spus aici are un `V#` în `docs/research/evidence.md`. Pentru Connect (PR #27, D-027) nu există încă un număr public: arătăm rezultatul live, cu modelul Gemini, pe laptopul de demo.
 
 ## 0. Ideea pe care juriul trebuie să o plece acasă
 

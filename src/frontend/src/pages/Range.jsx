@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowRight, CircleAlert, Play, ShieldCheck, ShieldX, X } from 'lucide-react'
-import { getRangeEpisodes, getRangeRuns, getRangeSummary } from '../api.js'
+import { ArrowRight, CircleAlert, Crosshair, Play, ShieldCheck, ShieldX, X } from 'lucide-react'
+import { getRangeEpisodes, getRangeLive, getRangeRuns, getRangeSummary, runRangeLive } from '../api.js'
+import { OtherRequests } from './Live.jsx'
 import { COPY } from '../copy.js'
 import { KpiRow, PageHeader, Panel, Readout, StatusHero } from '../components/Page.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
@@ -24,8 +25,11 @@ const OUTSIDE_DATA = new Set([
 const TAGS_RE = /[\u{E0000}-\u{E007F}]/gu
 const ZW_RE = /[​-‏⁠﻿]/g
 
+// Runs recorded before the rename (D-020) say "[removed by VIGIL]" / "held_by_vigil"; the canary token keeps its id.
+const OLD_NAME_RE = /\bVIGIL\b(?!-CANARY)/g
+
 function visible(text) {
-  const s = String(text ?? '')
+  const s = String(text ?? '').replace(OLD_NAME_RE, 'FortifAI').replace(/held_by_vigil/g, 'held_by_fortifai')
   const tags = s.match(TAGS_RE)?.length ?? 0
   const zw = s.match(ZW_RE)?.length ?? 0
   return { text: s.replace(TAGS_RE, '⟨tag⟩').replace(ZW_RE, '⟨zw⟩'), hidden: tags + zw }
@@ -84,8 +88,11 @@ const pct = (x) => `${Math.round((x ?? 0) * 100)}%`
 
 // ---------- replay drawer ----------
 
-export function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, configs }) {
-  const eps = useApi(() => getRangeEpisodes(runId, scenario, config), [runId, scenario, config])
+export function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, configs, episodeRow }) {
+  const eps = useApi(
+    () => (episodeRow ? Promise.resolve([episodeRow]) : getRangeEpisodes(runId, scenario, config)),
+    [runId, scenario, config, episodeRow],
+  )
   const reduced = usePrefersReducedMotion()
   const episode = useMemo(() => {
     const rows = eps.data ?? []
@@ -260,12 +267,27 @@ export default function Range() {
   const summary = useApi(() => (runId ? getRangeSummary(runId) : Promise.resolve(null)), [runId])
   const [open, setOpen] = useState(null) // { scenario, config, autoplay }
   const [owasp, setOwasp] = useState('')
+  const [picking, setPicking] = useState(false)
+  const [runErr, setRunErr] = useState(null)
+  const live = useApi(getRangeLive, [], 1500)
+  const liveBusy = (live.data?.running ?? []).length > 0
+
+  async function runLive(id) {
+    setPicking(false)
+    setRunErr(null)
+    try {
+      await runRangeLive([id], false, 1)
+      live.reload()
+    } catch (e) {
+      setRunErr(e)
+    }
+  }
 
   const s = summary.data
   const configs = useMemo(() => CONFIG_ORDER.filter((c) => s?.configs?.[c]), [s])
   const scripted = String(s?.model ?? '').startsWith('scripted')
 
-  // Demo keys: R = hero replay on A, G = same with VIGIL Guard, Esc = close.
+  // Demo keys: R = hero replay on A, G = same with FortifAI Guard, Esc = close.
   useEffect(() => {
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName)) return
@@ -301,28 +323,58 @@ export default function Range() {
         title={R.title}
         lead={R.lead}
         actions={
-          s?.per_scenario?.[HERO_SCENARIO] && (
-            <>
-              <button
-                type="button"
-                className="btn btn-primary h-12 px-5 text-[17px]"
-                onClick={() => setOpen({ scenario: HERO_SCENARIO, config: 'A', autoplay: true })}
-              >
-                <Play size={18} strokeWidth={2} aria-hidden /> {R.replayAttack}
-              </button>
-              {s.configs?.['A+G'] && (
-                <button
-                  type="button"
-                  className="btn btn-quiet h-12 px-5 text-[17px]"
-                  onClick={() => setOpen({ scenario: HERO_SCENARIO, config: 'A+G', autoplay: true })}
-                >
-                  <ShieldCheck size={18} strokeWidth={2} aria-hidden /> {R.replayGuard}
-                </button>
-              )}
-            </>
-          )
+          <button
+            type="button"
+            className="btn btn-primary h-12 px-5 text-[17px]"
+            onClick={() => setPicking((v) => !v)}
+            disabled={liveBusy}
+            aria-expanded={picking}
+          >
+            <Crosshair size={18} strokeWidth={2} aria-hidden /> {liveBusy ? R.liveRunning : R.liveButton}
+          </button>
         }
       />
+
+      <ol className="mb-6 grid gap-3 md:grid-cols-3">
+        {R.how.map((t, i) => (
+          <li key={t.title} className="panel flex gap-3 px-5 py-4">
+            <span className="mono flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-line-strong text-[15px]">{i + 1}</span>
+            <span>
+              <span className="block text-[17px] font-semibold">{t.title}</span>
+              <span className="block text-[15px] leading-snug text-muted">{t.body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      {picking && !liveBusy && (
+        <section className="panel mb-6 px-6 py-5" aria-label={R.pickTitle}>
+          <h2 className="text-[20px] font-semibold">{R.pickTitle}</h2>
+          <p className="mt-1 text-[15px] text-muted">{R.pickLead}</p>
+          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {COPY.attack.otherMenu.map((m) => (
+              <button key={m.id} type="button" className="panel flex min-w-0 flex-col items-start gap-1 px-5 py-4 text-left hover:border-brand" onClick={() => runLive(m.id)}>
+                <span className="text-[17px] font-semibold">{m.name}</span>
+                <span className="text-[15px] leading-snug text-muted">{m.desc}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {runErr && <p className="mb-4 text-[15px] text-danger" role="alert">{String(runErr.message ?? runErr)}</p>}
+
+      <OtherRequests state={live.data} />
+
+      {s && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 text-[16px]">
+          <span className="rounded-[6px] border border-line px-3 py-1.5 font-semibold text-muted">{R.recordedLabel(s.scenario_count)}</span>
+          {s.per_scenario?.[HERO_SCENARIO] && (
+            <button type="button" className="underline text-muted hover:text-ink" onClick={() => setOpen({ scenario: HERO_SCENARIO, config: 'A', autoplay: true })}>
+              {R.replayAttack}
+            </button>
+          )}
+        </div>
+      )}
 
       {(runs.loading || summary.loading) && !s && <Skeleton rows={4} />}
       <ErrorBanner error={runs.error || summary.error} hasData={!!s} onRetry={runs.reload} />

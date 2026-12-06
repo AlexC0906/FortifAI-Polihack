@@ -160,7 +160,7 @@ def check_play(variant_ids: set[str]) -> None:
     if any(i.get("is_trap") and not i["variant"].startswith("P") for i in items):
         fail("play_source.json: the trap must be a phishing variant")
 
-    filled = DATA / "play_emails.json"           # written by fill_play_verdicts.py
+    filled = DATA / "play_emails.json"           # kept from the removed room game (D-026)
     if filled.exists():
         try:
             play = [PlayEmail.model_validate(p) for p in json.loads(filled.read_text(encoding="utf-8"))]

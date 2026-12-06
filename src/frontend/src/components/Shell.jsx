@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Activity, ChevronDown, ChevronRight, Crosshair, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, Presentation, RotateCcw, Sun, X } from 'lucide-react'
+import { Activity, ChevronDown, ChevronRight, Crosshair, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, RotateCcw, Sun, X } from 'lucide-react'
 import Mark, { Wordmark } from './Mark.jsx'
 import { COPY, DEMO_STEPS, MORE, PHASES } from '../copy.js'
 import { USE_MOCK, resetDemo } from '../api.js'
 
-const ICONS = { inbox: Inbox, eye: Eye, monitor: Activity, test: FlaskConical, gate: DoorClosed, report: FileText, connect: Plug, room: Presentation, range: Crosshair }
+const ICONS = { inbox: Inbox, eye: Eye, monitor: Activity, test: FlaskConical, gate: DoorClosed, report: FileText, connect: Plug, range: Crosshair }
 
 export function MockBadge({ className = '' }) {
   if (!USE_MOCK) return null
@@ -25,7 +25,7 @@ function crumbsOf(pathname) {
   const [section, sub, ...rest] = pathname.split('/').filter(Boolean)
   if (section === 'test') {
     if (sub === 'gate') return [{ label: COPY.nav.gate }]
-    if (sub === 'case') return [{ label: DEMO_STEPS[1].label }, { label: decodeURIComponent(rest[1] ?? ''), mono: true }]
+    if (sub === 'case') return [{ label: COPY.live.whatAiSaw }, { label: decodeURIComponent(rest[1] ?? ''), mono: true }]
     if (sub === 'range') return [{ label: COPY.nav.range }]
     return [{ label: COPY.nav.test }]
   }
@@ -129,13 +129,12 @@ function RailFooter({ theme, onToggleTheme, onNavigate }) {
   return (
     <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4">
       <MoreMenu onNavigate={onNavigate} />
-      <ResetDemo />
-      <div className="flex items-center justify-between gap-2 px-4">
-        <span className="text-[13px] text-muted">{COPY.app.keysHint}</span>
+      <div className="flex items-start gap-2 px-4" title={COPY.app.keysHint}>
+        <ResetDemo />
         <button
           type="button"
           onClick={onToggleTheme}
-          className="btn btn-quiet h-8 min-h-0 px-2"
+          className="btn btn-quiet h-10 min-h-0 shrink-0 px-3"
           title="T"
           aria-label={theme === 'night' ? COPY.app.themeDay : COPY.app.themeNight}
         >
@@ -165,7 +164,7 @@ function ResetDemo() {
     }
   }
   return (
-    <div className="px-4">
+    <div className="min-w-0 flex-1">
       <button type="button" className="btn btn-quiet h-10 w-full justify-start px-3" onClick={go} disabled={busy}>
         <RotateCcw size={16} strokeWidth={2} aria-hidden /> {busy ? T.working : T.button}
       </button>

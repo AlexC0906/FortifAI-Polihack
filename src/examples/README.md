@@ -1,4 +1,4 @@
-# Example customer apps (FortifAI Connect, D-024)
+# Example customer apps (FortifAI Connect, D-027)
 
 Two small apps written the way a company writes them, with the official `openai` SDK. They know nothing about FortifAI.
 

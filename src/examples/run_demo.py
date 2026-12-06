@@ -1,4 +1,4 @@
-"""Demo laptop, one command: connect the two example apps to FortifAI and run them once (D-024).
+"""Demo laptop, one command: connect the two example apps to FortifAI and run them once (D-027).
 
     python run_demo.py                 # backend on :8000, Gemini key from src/backend/.env
     python run_demo.py --check         # only says READY or what is missing, sends nothing

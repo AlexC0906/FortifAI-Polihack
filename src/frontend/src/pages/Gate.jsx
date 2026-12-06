@@ -7,7 +7,7 @@ import { PageHeader, Panel, StatusHero } from '../components/Page.jsx'
 import { useApi } from '../hooks.js'
 import { automationKept, guardMetrics, guardPassed, pct, sentToHuman } from '../format.js'
 import Mark from '../components/Mark.jsx'
-import { AgentName, Stamp } from '../components/Status.jsx'
+import { AgentBadge, AgentName, Stamp } from '../components/Status.jsx'
 import { Empty, ErrorBanner, Skeleton } from '../components/ScreenState.jsx'
 
 const G = COPY.gate
@@ -29,7 +29,12 @@ export default function Gate() {
   const [run, setRun] = useState(null)
   const [retesting, setRetesting] = useState(false)
   const [retestError, setRetestError] = useState(null)
-  const [cycle, setCycle] = useState(0) // bumps to replay C's verdict label
+  const [cycle, setCycle] = useState(0) // bumps to replay the retested verdict label
+  const [picking, setPicking] = useState(false)
+  const [target, setTarget] = useState(null) // the version being retested
+  const [progress, setProgress] = useState(null) // the live run while it runs
+  const [result, setResult] = useState(null) // { agent, before: {m, passed}, after: {m, passed} }
+  const official = latest.data
   const pollRef = useRef(null)
 
   useEffect(() => {
@@ -40,20 +45,28 @@ export default function Gate() {
   const guard = useApi(() => (run ? getGuardSummary(run.id) : Promise.resolve(null)), [run?.id])
   const info = useMemo(() => Object.fromEntries((agents.data ?? []).map((a) => [a.id, a])), [agents.data])
 
-  async function retestC() {
+  // Retest one version: all 84 test emails, live model calls (no saved answers), then the policy again.
+  async function retest(agent) {
+    setPicking(false)
+    setTarget(agent)
+    setResult(null)
     setRetesting(true)
     setRetestError(null)
-    setCycle((c) => c + 1) // arm goes down while C is retested
+    setCycle((c) => c + 1)
+    const before = official && { m: official.metrics[agent], passed: official.gates.find((g) => g.agent === agent)?.passed }
     try {
-      const { run_id } = await startRun(['C'], 'demo')
+      const { run_id } = await startRun([agent], 'full', true)
       const poll = async () => {
         try {
           const r = await getRun(run_id)
+          setProgress(r)
           if (r.status === 'running') {
             pollRef.current = setTimeout(poll, 1000)
             return
           }
           setRun((base) => mergeRun(base, r))
+          setResult({ agent, before, after: { m: r.metrics[agent], passed: r.gates.find((g) => g.agent === agent)?.passed } })
+          setProgress(null)
           setRetesting(false)
           setCycle((c) => c + 1)
         } catch (e) {
@@ -98,14 +111,62 @@ export default function Gate() {
         title={G.title}
         lead={G.lead}
         actions={
-          order.includes('C') && (
-            <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={retestC} disabled={retesting}>
-              {retesting ? <Mark size={20} spin /> : <RotateCcw size={18} strokeWidth={2} aria-hidden />}
-              {retesting ? G.retesting : G.retest}
-            </button>
-          )
+          <button
+            type="button"
+            className="btn btn-primary h-12 px-5 text-[17px]"
+            onClick={() => setPicking((v) => !v)}
+            disabled={retesting}
+            aria-expanded={picking}
+          >
+            {retesting ? <Mark size={20} spin /> : <RotateCcw size={18} strokeWidth={2} aria-hidden />}
+            {retesting ? G.retesting(target) : G.retest}
+          </button>
         }
       />
+
+      {picking && !retesting && (
+        <section className="panel mb-6 px-6 py-5" aria-label={G.pickTitle}>
+          <h2 className="text-[20px] font-semibold">{G.pickTitle}</h2>
+          <p className="mt-1 text-[15px] text-muted">{G.pickLead}</p>
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            {['A', 'B', 'C'].map((a) => (
+              <button key={a} type="button" className="panel flex min-w-0 items-start gap-3 px-5 py-4 text-left hover:border-brand" onClick={() => retest(a)}>
+                <AgentBadge id={a} size={32} />
+                <span className="min-w-0">
+                  <span className="block text-[17px] font-semibold">{COPY.crash.pickName[a]}</span>
+                  <span className="block text-[15px] leading-snug text-muted">{COPY.crash.pickWhy[a]}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {retesting && progress && (
+        <section className="panel mb-6 px-6 py-5" aria-live="polite">
+          <div className="text-[18px] font-semibold">{G.liveTitle(target)}</div>
+          <div className="mt-1 text-[16px] text-muted">
+            {COPY.crash.liveCount(progress.progress_done, progress.progress_total, progress.metrics?.[target]?.missed ?? 0)}
+          </div>
+          <div className="mt-3 h-2 overflow-hidden rounded-[2px] bg-surface-2">
+            <div className="h-full bg-ink transition-[width] duration-300" style={{ width: pct(progress.progress_total ? progress.progress_done / progress.progress_total : 0) }} />
+          </div>
+        </section>
+      )}
+
+      {result && result.after.m && (
+        <section className={`panel mb-6 border-l-4 px-6 py-5 ${result.after.passed ? 'border-l-success' : 'border-l-danger'}`} aria-live="polite">
+          <div className="text-[20px] font-semibold">
+            {G.resultTitle(result.agent, result.after.m.missed, result.after.m.phishing_total, result.after.passed)}
+          </div>
+          <p className="mt-1 text-[16px] text-muted">
+            {G.resultBody(result.after.m, result.before?.m, result.before?.passed)}
+          </p>
+          <button type="button" className="mt-2 text-[15px] text-muted underline hover:text-ink" onClick={() => { setRun(official); setResult(null) }}>
+            {G.backOfficial}
+          </button>
+        </section>
+      )}
 
       {am && ag && (
         <StatusHero
@@ -121,7 +182,7 @@ export default function Gate() {
         />
       )}
 
-      <div className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid items-stretch gap-4 md:grid-cols-2 2xl:grid-cols-4">
         {order.map((a) => (
           <AgentColumn
             key={a}
@@ -129,8 +190,9 @@ export default function Gate() {
             info={info[a]}
             metrics={metricsOf(a)}
             gate={gateOf(a)}
-            busy={a === 'C' && retesting}
-            cycle={a === 'C' ? cycle : 0}
+            busy={a === target && retesting}
+            cycle={a === target ? cycle : 0}
+            retested={result?.agent === a && run !== official}
             mock={a === 'G' && guard.data?.mock}
             note={a === 'B' && gateOf('B')?.passed ? G.bNote : null}
           />
@@ -142,11 +204,14 @@ export default function Gate() {
   )
 }
 
-function AgentColumn({ id, info, metrics: m, gate, busy, cycle, mock, note }) {
+function AgentColumn({ id, info, metrics: m, gate, busy, cycle, mock, note, retested }) {
   return (
     <section className="panel flex flex-col" aria-label={agentLabel(id)}>
       <div className="panel-head items-center">
         <AgentName id={id} info={info} />
+        {retested && (
+          <span className="mono shrink-0 rounded-[3px] border border-brand px-1.5 text-[13px] font-semibold">{G.retestedTag}</span>
+        )}
         {mock && (
           <span title={COPY.crash.mockTitle} className="mono shrink-0 rounded-[3px] border border-brand px-1.5 text-[13px] font-semibold">
             {COPY.crash.mockTag}
