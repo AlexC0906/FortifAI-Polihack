@@ -65,7 +65,6 @@ export const DEMO_STEPS = [
 export const MORE = [
   { to: '/connect', label: 'Connect an app', hint: 'Point an app at FortifAI and get its test pack', icon: 'connect' },
   { to: '/stage', label: 'Room mode', hint: 'Audience game for the projector', icon: 'room' },
-  { to: '/contact', label: 'Contact', hint: 'The closing-slide page behind the QR: the last email of the demo, the numbers, the team', icon: 'contact' },
 ]
 
 export const NAV = DEMO_STEPS
@@ -175,8 +174,7 @@ export const COPY = {
     },
   },
 
-  nav: { test: 'Crash test', monitor: 'Monitor', connect: 'Connect', report: 'Report', inbox: 'Inbox', gate: 'Release gate', range: 'Agent range', more: 'More', demo: 'Demo', contact: 'Contact' },
-  contact: { title: 'FortifAI contact page' },
+  nav: { test: 'Crash test', monitor: 'Monitor', connect: 'Connect', report: 'Report', inbox: 'Inbox', gate: 'Release gate', range: 'Agent range', more: 'More', demo: 'Demo' },
 
   states: {
     loading: 'Loading…',
