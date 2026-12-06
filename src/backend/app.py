@@ -361,7 +361,7 @@ def _process_live(item_id: str, email: Email, canary: str = "") -> None:
                             guard_held=held, guard_reason=reason, proposed_action=_ACTION[status])
         _save_live()
     if bkey:
-        _batch_result(bkey, bidx, status, answer)
+        _batch_result(bkey, bidx, status, answer, {"guard_on": guard_on, "guard_held": held, "guard_reason": reason})
     log.info("live %s -> %s%s", item_id, status, " (held by Guard)" if held else "")
 
 
@@ -434,11 +434,11 @@ def _batch_by_key(key: str) -> dict | None:
         return next((b for b in _batches if b["key"] == key), None)
 
 
-def _batch_result(key: str, idx: int, status: str, answer: AgentAnswer) -> None:
+def _batch_result(key: str, idx: int, status: str, answer: AgentAnswer, guard: Optional[dict] = None) -> None:
     with _batches_lock:
         b = next((b for b in _batches if b["key"] == key), None)
         if b is not None and 0 <= idx < len(b["results"]):
-            b["results"][idx] = {"status": status, "answer": answer.model_dump(mode="json")}
+            b["results"][idx] = {"status": status, "answer": answer.model_dump(mode="json"), **(guard or {})}
             _save_batches()
 
 
@@ -523,6 +523,8 @@ def attack_replay(req: ReplayRequest):
                 from_address=email.from_address, subject=email.subject, status=res["status"],
                 answer=AgentAnswer.model_validate(res["answer"]), recipients=ATTACK_RECIPIENTS,
                 proposed_action=_ACTION[res["status"]], variant_id=known.id if known else None,
+                guard_on=res.get("guard_on", False), guard_held=res.get("guard_held", False),
+                guard_reason=res.get("guard_reason", ""),
                 label=known.label if known else None, batch_seed=batch["seed"], replayed=True,
             )
             _live.append(item.model_dump(mode="json"))
