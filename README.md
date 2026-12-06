@@ -114,7 +114,7 @@ Simulated: the emails and the company (Acme Cluj, `.test` domains), the threat-i
 ## Repository
 
 - `src/backend/`: FastAPI app, runner, agents, gateway, detectors, Guard, SMTP inbox, eval packs
-- `src/frontend/`: React + Vite + Tailwind console · `src/frontend/public/contact.html`: the closing-slide contact page (standalone, no backend; the QR in `docs/design/assets/fortifai-contact-qr.png` points to its public copy)
+- `src/frontend/`: React + Vite + Tailwind console · `src/contact/index.html`: the closing-slide contact page, separate from the console (one HTML file, no backend; served by GitHub Pages from the `gh-pages` branch, QR in `docs/design/assets/fortifai-contact-qr-github.png`)
 - `docs/research/evidence.md`: every number and its source · `docs/pitch/`: story, crash-test results, Q&A · `docs/memory/`: the team's shared state and decisions
 - `AGENTS.md`: the rules every teammate and AI agent follows
 
