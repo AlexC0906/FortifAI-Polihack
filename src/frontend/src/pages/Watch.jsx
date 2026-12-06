@@ -22,6 +22,7 @@ export default function Watch() {
   const events = useApi(() => getWatchEvents(50), [], 1000)
   const stats = useApi(getWatchStats, [], 1000)
   const [openId, setOpenId] = useState(null)
+  const [sentNote, setSentNote] = useState(false)
   const [attackOpen, setAttackOpen] = useState(false)
 
   const list = events.data ?? []
@@ -60,10 +61,23 @@ export default function Watch() {
         <AttackPanel
           onClose={() => setAttackOpen(false)}
           onSent={() => {
+            // Close the panel so the live feed below is in view as the requests arrive.
+            setAttackOpen(false)
+            setSentNote(true)
             events.reload()
             stats.reload()
           }}
+          onRanOther={() => {
+            setAttackOpen(false)
+            setSentNote(true)
+          }}
         />
+      )}
+      {sentNote && !attackOpen && (
+        <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-brand px-4 py-3 text-[16px]">
+          <span>{W.sentNote}</span>
+          <button type="button" className="text-muted underline hover:text-ink" onClick={() => setSentNote(false)}>{W.close}</button>
+        </div>
       )}
       <FlowLine at="guard" />
 
