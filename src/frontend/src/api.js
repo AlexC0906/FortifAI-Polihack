@@ -41,8 +41,8 @@ export const getRun = (id) => {
 
 export const listRuns = () => (USE_MOCK ? Promise.resolve([]) : get('/api/runs'))
 
-export const startRun = (agents, subset = 'demo', fresh = false) =>
-  USE_MOCK ? Promise.resolve({ run_id: 'mock-run-001' }) : post('/api/runs', { agents, subset, fresh })
+export const startRun = (agents, subset = 'demo', fresh = false, fromRun = null) =>
+  USE_MOCK ? Promise.resolve({ run_id: 'mock-run-001' }) : post('/api/runs', { agents, subset, fresh, ...(fromRun ? { from_run: fromRun } : {}) })
 
 export async function getVariant(runId, variantId) {
   if (USE_MOCK) {
@@ -115,10 +115,14 @@ export async function getGuardSummary(runId) {
 export const getLive = () => (USE_MOCK ? mock('live.json') : get('/api/live'))
 
 // Start attack (D-022): 1-5 test emails to the live agent. Laptop-only on the backend (403 elsewhere).
-export const startAttack = (variantIds, times = 1) =>
+export const startAttack = (variantIds, times = 1, seed = '') =>
   USE_MOCK
-    ? Promise.resolve({ sent: Array.from({ length: times }).flatMap(() => variantIds.map((variant_id) => ({ variant_id, path: 'mock' }))) })
-    : post('/api/attack', { variant_ids: variantIds, times })
+    ? Promise.resolve({ seed: seed || 'mock', sent: Array.from({ length: times }).flatMap(() => variantIds.map((variant_id) => ({ variant_id, path: 'mock' }))) })
+    : post('/api/attack', { variant_ids: variantIds, times, ...(seed ? { seed } : {}) })
+
+// D-028: the saved result of a batch, again (no model call)
+export const replayAttack = (seed) => (USE_MOCK ? Promise.resolve({ replayed: 0 }) : post('/api/attack/replay', { seed }))
+export const getRunSeed = (runId) => (USE_MOCK ? Promise.resolve(null) : get(`/api/runs/${encodeURIComponent(runId)}/seed`))
 
 // ---------- D-023: non-email attacks live, test mailbox, reset demo ----------
 

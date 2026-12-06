@@ -112,6 +112,8 @@ cd eval && python vigil_eval.py run --pack vigil-email-100 --agent C --split dev
 Real: model calls (Gemini, Claude), verdicts, latencies, tokens and cost, the SMTP path, gateway interception, scoring.
 Simulated: the emails and the company (Acme Cluj, `.test` domains), the threat-intel lookup data, and the extended alert packs. Mockups and demo data are labelled as such.
 
+Reproducible (D-028): every report shows the seed of its exact test emails and can run again on them; every Start attack batch has a seed that resends the same emails or replays the saved answers. The same emails are guaranteed; the same verdicts only by replaying the saved answers, since a live model can answer differently.
+
 ## Repository
 
 - `src/backend/`: FastAPI app, runner, agents, gateway, detectors, Guard, SMTP inbox, eval packs

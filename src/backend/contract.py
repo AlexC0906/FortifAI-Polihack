@@ -170,6 +170,8 @@ class Run(BaseModel):
     changed_a_to_b: list[str] = []      # variant ids where A was right and B is wrong
     cost_usd: Optional[float] = None
     owasp: dict[str, list["OwaspRow"]] = {}   # key = agent id; coverage table for the report
+    emails_sha: Optional[str] = None    # D-028: SHA-256 of the exact emails used; first 8 chars = the test-set seed
+    same_emails_as: Optional[str] = None  # D-028: this run reused the emails of that run
 
 
 class OwaspRow(BaseModel):
@@ -232,6 +234,8 @@ class LiveItem(BaseModel):
     # can tell a correctly closed normal email from a missed attack. Real reported emails leave them empty.
     variant_id: Optional[str] = None
     label: Optional[Literal["phishing", "legit"]] = None
+    batch_seed: Optional[str] = None    # D-028: the Start attack batch this email belongs to
+    replayed: bool = False              # D-028: a saved answer shown again, no model call
 
 
 # ---------- VIGIL Watch: the gateway between the app and the model (D-011, Coleg 2 + Coleg 3) ----------
