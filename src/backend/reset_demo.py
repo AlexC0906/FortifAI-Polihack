@@ -14,7 +14,6 @@ import urllib.error
 import urllib.request
 
 BASE = next((a for a in sys.argv[1:] if not a.startswith("--")), "http://127.0.0.1:8000").rstrip("/")
-OFFICIAL = "run-20261205-235504-4575"   # V115: the run on slide 7 and in the demo
 
 
 def call(method: str, path: str, body=None):
@@ -31,40 +30,17 @@ def main() -> int:
         print(f"NOT READY: backend not reachable at {BASE} ({e}). Start it: uvicorn app:app --host 0.0.0.0 --port 8000")
         return 1
     try:
-        call("POST", "/api/live/reset")
-        call("POST", "/api/stage/reset")
-        call("POST", "/api/watch/reset")
-        call("POST", "/api/guard", {"on": False})
+        res = call("POST", "/api/demo/reset")          # the same as the Reset demo button in the console (D-023)
     except urllib.error.HTTPError as e:
         hint = " (run this on the demo laptop: reset routes are laptop-only)" if e.code == 403 else ""
         print(f"NOT READY: reset failed with HTTP {e.code}{hint}")
         return 1
-
-    problems = []
-    latest = call("GET", "/api/health").get("latest_run")
-    if latest != OFFICIAL:
-        problems.append(f"latest run is {latest}, not {OFFICIAL}: set VIGIL_DEMO_RUN={OFFICIAL} in .env, restart uvicorn")
-    if call("GET", "/api/live"):
-        problems.append("/live is not empty")
-    stage = call("GET", "/api/stage")
-    if stage["players"] or stage["answers"] or stage["revealed"]:
-        problems.append(f"/stage not empty: {stage}")
-    if call("GET", "/api/watch/stats")["requests"]:
-        problems.append("/watch still counts requests")
-    if call("GET", "/api/guard").get("on"):
-        problems.append("Guard is still ON")
-    if latest == OFFICIAL:
-        g = call("GET", f"/api/runs/{OFFICIAL}/guard")
-        if (g["missed_without_guard"], g["missed"], g["false_alarms"], g["needs_human"]) != (19, 0, 0, 19):
-            problems.append(f"A + Guard on {OFFICIAL} is not 19 -> 0/60, 0/24, 19/84: {g}")
-
-    print(f"backend {BASE} | latest run {latest} | /live empty | /stage 0 players | /watch 0 requests | Guard OFF")
-    if problems:
-        print("NOT READY:\n  - " + "\n  - ".join(problems))
+    print(f"backend {BASE} | latest run {res['latest_run']} | Attacks, Traffic, room game emptied | Guard OFF")
+    if res["problems"]:
+        print("NOT READY:\n  - " + "\n  - ".join(res["problems"]))
         return 1
     print("READY")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

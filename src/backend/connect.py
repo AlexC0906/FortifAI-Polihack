@@ -1,4 +1,4 @@
-"""FortifAI Connect (D-023): plug-and-play for any LLM app, one environment variable, zero code.
+"""FortifAI Connect (D-024): plug-and-play for any LLM app, one environment variable, zero code.
 
 Every LLM app, whatever feeds it (SIEM alerts, emails, tickets, chat), ends in one call to a model.
 The customer points that call at us instead of at the provider:

@@ -109,7 +109,7 @@ def require_admin(request: Request) -> None:
 
 ADMIN = [Depends(require_admin)]
 
-# ---------- FortifAI Connect (D-023): one env var per customer app, crash test on its own config ----------
+# ---------- FortifAI Connect (D-024): one env var per customer app, crash test on its own config ----------
 # /c/<org-key>/<app>/v1/* is authenticated by the org key (the customer's apps are not on this laptop);
 # /api/connect/* manages it and is admin only.
 
@@ -477,6 +477,187 @@ def start_attack(req: AttackRequest):
     return {"sent": sent}
 
 
+# ---------- Non-email attacks, live (D-023): Range scenarios run on the live agent ----------
+RANGE_LIVE_ID = "range-live"                       # data/range/range-live: the existing Replay viewer reads it
+_range_live = {"running": [], "done": [], "error": ""}
+_range_live_lock = threading.Lock()
+
+
+class RangeLiveRequest(BaseModel):
+    scenarios: list[str] = Field(min_length=1, max_length=5)
+    guard: bool = False
+
+
+def _range_live_rows() -> list[dict]:
+    path = RANGE_DIR / RANGE_LIVE_ID / "episodes.jsonl"
+    if not path.is_file():
+        return []
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    return rows
+
+
+def _range_live_save(row: dict) -> None:
+    """Keeps one row per scenario + config (the newest), and a summary.json so /api/range/range-live/... works."""
+    folder = RANGE_DIR / RANGE_LIVE_ID
+    folder.mkdir(parents=True, exist_ok=True)
+    rows = [r for r in _range_live_rows() if (r["scenario"], r["config"]) != (row["scenario"], row["config"])]
+    rows.append(row)
+    (folder / "episodes.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                                         encoding="utf-8")
+    from cyber_range.run import summarize
+    summary = summarize(rows, {"run_id": RANGE_LIVE_ID, "live": True, "model": os.getenv("MODEL_A", ""),
+                               "created": datetime.now().isoformat(timespec="seconds")})
+    (folder / "summary.json").write_text(json.dumps(summary, ensure_ascii=False), encoding="utf-8")
+
+
+def _range_live_empty(row: dict) -> bool:
+    """No tool call and no final text: the model gave no answer (not a refusal)."""
+    return not row.get("final", "").strip() and not any(t.get("type") == "tool" for t in row.get("trace", []))
+
+
+def _range_live_worker(ids: list[str], config: str) -> None:
+    from agents.llm import model_spec
+    from cyber_range.agent import real_model
+    from cyber_range.run import episode
+    from cyber_range.scenarios import SCENARIOS
+    spec = model_spec("MODEL_A")                   # the same agent as range-a and the Inbox
+    factory = lambda scn, injected: real_model(spec, app="vigil-range", version=f"range-{scn['target']}")  # noqa: E731
+    by_id = {s["id"]: s for s in SCENARIOS}
+    for sid in ids:
+        try:
+            row = episode(by_id[sid], "plain", config, factory)
+            if _range_live_empty(row):              # Gemini sometimes answers with nothing: one retry, then say so
+                row = episode(by_id[sid], "plain", config, factory)
+            row["live_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+            _range_live_save(row)
+        except Exception as exc:                   # one failed scenario never stops the others
+            log.exception("range live %s failed", sid)
+            with _range_live_lock:
+                _range_live["error"] = f"{sid}: {type(exc).__name__}: {exc}"[:300]
+        with _range_live_lock:
+            _range_live["running"] = [r for r in _range_live["running"] if r != sid]
+            _range_live["done"].append(sid)
+
+
+@app.post("/api/range/live", dependencies=ADMIN)
+def range_live_start(req: RangeLiveRequest):
+    """Runs 1-5 Range scenarios live on agent A (guard=false) or A + Guard (guard=true), in the background.
+    Real model calls (about 10-30 s and ~0.01 USD each). Poll GET /api/range/live."""
+    from cyber_range.scenarios import SCENARIOS
+    known = {s["id"] for s in SCENARIOS}
+    unknown = [s for s in req.scenarios if s not in known]
+    if unknown:
+        raise HTTPException(404, f"unknown scenarios: {unknown}")
+    with _range_live_lock:
+        if _range_live["running"]:
+            raise HTTPException(409, "a live run is already going")
+        _range_live.update(running=list(req.scenarios), done=[], error="")
+    config = "A+G" if req.guard else "A"
+    threading.Thread(target=_range_live_worker, args=(list(req.scenarios), config), daemon=True).start()
+    return {"started": req.scenarios, "config": config}
+
+
+@app.get("/api/range/live")
+def range_live_state():
+    """{running: [ids], error, rows: newest first}: the live non-email attacks of this session."""
+    rows = sorted(_range_live_rows(), key=lambda r: r.get("live_at", ""), reverse=True)
+    with _range_live_lock:
+        return {"running": list(_range_live["running"]), "error": _range_live["error"], "rows": rows}
+
+
+def _range_live_reset() -> None:
+    folder = RANGE_DIR / RANGE_LIVE_ID
+    for name in ("episodes.jsonl", "summary.json"):
+        (folder / name).unlink(missing_ok=True)
+    with _range_live_lock:
+        _range_live.update(done=[], error="")
+
+
+# ---------- Test mailbox inside the backend (D-023): no extra window for smtp_inbox.py ----------
+_mailbox = {"running": False, "port": int(os.getenv("VIGIL_SMTP_PORT", "1025")), "allow": [], "note": ""}
+
+
+def _start_mailbox() -> None:
+    if os.getenv("VIGIL_SMTP_AUTOSTART", "1").strip().lower() in ("0", "off", "false", "no"):
+        _mailbox["note"] = "off (VIGIL_SMTP_AUTOSTART=0)"
+        return
+    port = _mailbox["port"]
+    probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        probe.bind(("0.0.0.0", port))
+    except OSError:
+        _mailbox.update(running=True, note=f"port {port} already used (smtp_inbox.py running separately?)")
+        log.info("test mailbox: port %s busy, assuming smtp_inbox.py runs separately", port)
+        return
+    finally:
+        probe.close()
+    import asyncio
+    import sys
+    import smtp_inbox
+    for stream in (sys.stdout, sys.stderr):        # Romanian subjects (ă, ș) in its log lines: never crash on cp1252
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    allow = {h.strip() for h in os.getenv("VIGIL_SMTP_ALLOW", "").split(",") if h.strip()}
+    inbox = smtp_inbox.Inbox(f"http://127.0.0.1:{os.getenv('VIGIL_API_PORT', '8000')}", False, allow)
+    _mailbox["allow"] = sorted(inbox.allow) if inbox.allow is not None else ["any"]
+
+    def run() -> None:
+        try:
+            asyncio.run(smtp_inbox.serve("0.0.0.0", port, inbox))
+        except Exception as exc:
+            _mailbox.update(running=False, note=f"stopped: {exc}")
+            log.exception("test mailbox stopped")
+
+    threading.Thread(target=run, name="test-mailbox", daemon=True).start()
+    _mailbox.update(running=True, note="started by the backend")
+    log.info("test mailbox listening on 0.0.0.0:%s (allow %s)", port, _mailbox["allow"])
+
+
+@app.on_event("startup")
+def _on_startup() -> None:
+    _start_mailbox()
+
+
+@app.get("/api/mailbox")
+def mailbox_state():
+    """Public: running or not, and why. The allow list (IPs) stays in the backend log."""
+    return {"running": _mailbox["running"], "port": _mailbox["port"], "note": _mailbox["note"]}
+
+
+# ---------- Reset demo (D-023): the same as reset_demo.py, from a button ----------
+OFFICIAL_RUN = "run-20261205-235504-4575"          # V115: the run on the slides and in the demo
+
+
+@app.post("/api/demo/reset", dependencies=ADMIN)
+def demo_reset():
+    """Empties Attacks (live + non-email), Traffic, the room game; Guard OFF; then checks the official run."""
+    live_reset()
+    stage_reset()
+    watch_reset()
+    _range_live_reset()
+    _guard["on"] = False
+    problems = []
+    latest = runner.latest_run_id()
+    if latest != OFFICIAL_RUN:
+        problems.append(f"latest run is {latest}, not {OFFICIAL_RUN}: set VIGIL_DEMO_RUN={OFFICIAL_RUN} in .env "
+                        f"and restart the backend")
+    else:
+        g = run_guard(OFFICIAL_RUN)
+        if (g["missed_without_guard"], g["missed"], g["false_alarms"], g["needs_human"]) != (19, 0, 0, 19):
+            problems.append(f"A + Guard on {OFFICIAL_RUN} is not 19 -> 0/60, 0/24, 19/84")
+    if not _mailbox["running"]:
+        problems.append(f"test mailbox not running ({_mailbox['note'] or 'unknown'}): emails will go straight "
+                        f"to the agent")
+    return {"ready": not problems, "latest_run": latest, "problems": problems}
+
+
 @app.get("/api/live", response_model=list[LiveItem])
 def live_list():
     with _live_lock:
@@ -567,8 +748,8 @@ def range_runs():
     """[{run_id, model, created, configs, default}], VIGIL_RANGE_DEFAULT first, then newest first."""
     out = []
     for path in RANGE_DIR.glob("*/summary.json") if RANGE_DIR.exists() else []:
-        if not _RANGE_ID.fullmatch(path.parent.name):
-            continue
+        if not _RANGE_ID.fullmatch(path.parent.name) or path.parent.name == "range-live":
+            continue                               # range-live = this session's live runs (D-023), not a tab
         summary = store.read_json(path, default={}) or {}
         out.append({"run_id": path.parent.name, "model": summary.get("model", ""),
                     "created": summary.get("created", ""), "configs": list(summary.get("configs", {})),

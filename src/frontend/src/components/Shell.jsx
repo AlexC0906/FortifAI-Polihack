@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Activity, ChevronDown, ChevronRight, Crosshair, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, Presentation, Sun, X } from 'lucide-react'
+import { Activity, ChevronDown, ChevronRight, Crosshair, DoorClosed, Eye, FileText, FlaskConical, Inbox, Menu, Moon, Plug, Presentation, RotateCcw, Sun, X } from 'lucide-react'
 import Mark, { Wordmark } from './Mark.jsx'
 import { COPY, DEMO_STEPS, MORE, PHASES } from '../copy.js'
-import { USE_MOCK } from '../api.js'
+import { USE_MOCK, resetDemo } from '../api.js'
 
 const ICONS = { inbox: Inbox, eye: Eye, monitor: Activity, test: FlaskConical, gate: DoorClosed, report: FileText, connect: Plug, room: Presentation, range: Crosshair }
 
@@ -129,6 +129,7 @@ function RailFooter({ theme, onToggleTheme, onNavigate }) {
   return (
     <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4">
       <MoreMenu onNavigate={onNavigate} />
+      <ResetDemo />
       <div className="flex items-center justify-between gap-2 px-4">
         <span className="text-[13px] text-muted">{COPY.app.keysHint}</span>
         <button
@@ -141,6 +142,51 @@ function RailFooter({ theme, onToggleTheme, onNavigate }) {
           {theme === 'night' ? <Sun size={16} strokeWidth={1.75} /> : <Moon size={16} strokeWidth={1.75} />}
         </button>
       </div>
+    </div>
+  )
+}
+
+// D-023: what reset_demo.py does, from a button. Shows READY or what to fix.
+function ResetDemo() {
+  const T = COPY.reset
+  const [busy, setBusy] = useState(false)
+  const [res, setRes] = useState(null) // { ready, problems } | { error }
+  async function go() {
+    if (!window.confirm(T.confirm)) return
+    setBusy(true)
+    setRes(null)
+    try {
+      setRes(await resetDemo())
+    } catch (e) {
+      const m = String(e.message ?? e)
+      setRes({ error: m.startsWith('403') ? T.forbidden : m })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="px-4">
+      <button type="button" className="btn btn-quiet h-10 w-full justify-start px-3" onClick={go} disabled={busy}>
+        <RotateCcw size={16} strokeWidth={2} aria-hidden /> {busy ? T.working : T.button}
+      </button>
+      {res && (
+        <div role="status" className="mt-2 text-[13px]">
+          {res.error ? (
+            <span className="text-danger">{res.error}</span>
+          ) : res.ready ? (
+            <span className="mono font-semibold text-success">{T.ready}</span>
+          ) : (
+            <>
+              <span className="font-semibold text-danger">{T.notReady}</span>
+              <ul className="mt-1 list-disc pl-4 text-muted">
+                {res.problems.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
     </div>
   )
 }

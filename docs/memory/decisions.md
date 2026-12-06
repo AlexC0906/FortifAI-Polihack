@@ -14,12 +14,24 @@
 
 -->
 
-### D-023 · 2026-12-06 · FortifAI Connect: one environment variable per app, crash test on the customer's own setup
+### D-024 · 2026-12-06 · FortifAI Connect: one environment variable per app, crash test on the customer's own setup
 - Decision: a company connects any LLM app by changing only its model base URL to `http://<fortifai>:8000/c/<org-key>/<app>/v1` (`OPENAI_BASE_URL`). FortifAI forwards the exact request to the company's own model endpoint with the company's own key (never stored). It learns each app from its traffic (model, prompt hash, tools, input fields) and crash tests that app by replaying its own last clean request, with attacks placed inside its own input fields. Ten products = ten lines with ten names. Code: `src/backend/connect.py`, console `/connect/apps`, example apps in `src/examples/`.
 - Why: every company wires alerts to LLMs differently (SIEM JSON, tickets, emails, chat), but every app ends in the same call to a model (V157–V160). Testing on that wire means no connector per tool, no SDK, no questionnaire and no meeting between two dev teams (mentor M4: plug-and-play, beat Foundry on onboarding; Foundry needs an Azure project and its SDK, V92). Oracles stay deterministic (canary, decision change on enum fields, tool call with a canary URL, 12-word prompt overlap, active HTML), so there is no LLM judge and no customer labels (D-011, D-014).
 - Alternatives we rejected: connectors per alert tool (months of work, never covers the 11th tool); our own SDK (code change at every customer); the old `/v1` gateway alone (our models and keys, drops tools and JSON mode); asking the customer to describe their inputs (wrong and slow; the wire already shows them).
 - Security: org key stored as SHA-256, compared in constant time, redacted from access logs; customer model key passed through, never written; only `chat/completions` and `models` relayed; upstream set by the admin only (https, or http to this machine) against SSRF; tools never executed; monitor mode fails open, block mode fails closed; templates (max 3 per app) stay on the customer's machine, console sees no full prompt (D-008).
 - Owner: Alex. Test: `python test_connect.py` (no key, no network).
+
+### D-023 · 2026-12-06 · The whole demo from buttons, plain screen names
+- Decision: nothing in the mentor demo needs a terminal or a hidden key.
+  - **Names:** sidebar groups Live attack · Tests · Result. Screens: 1 Attacks (was Inbox), 2 Why fooled (What the AI saw), 3 Traffic (Monitor), 4 All attacks (Crash test), 5 Release check (Release gate), 7 Non-email attacks (Agent range), 6 Report. Keys 1–7 unchanged.
+  - **Non-email attacks live:** Start attack has a second tab, "Other requests": web form in the CRM (R01), calendar invite (R06), sign-in log (R02), threat-intel comment (R09), customer chat (B06). `POST /api/range/live` runs them on agent A (Guard OFF) or A + Guard (Guard ON), with real model calls; results show on screen 1 with "Show the replay" (the Range replay viewer, run `range-live`, gitignored, never a tab). An empty model answer is retried once, then shown as "No answer from the model", never as a win. R07 left the menu: Gemini answers it with nothing, in range-a too.
+  - **Replay buttons** on screen 7 ("Replay the attack", "Replay with FortifAI Guard") instead of keys R / G only.
+  - **Reset demo** button in the sidebar = `POST /api/demo/reset`; `reset_demo.py` now calls it (one implementation).
+  - **Test mailbox inside the backend:** uvicorn starts `smtp_inbox` on :1025 (`VIGIL_SMTP_AUTOSTART=0` turns it off; `VIGIL_SMTP_ALLOW` = the hacker laptop IP); skipped if the port is taken by a separate `smtp_inbox.py`.
+- Why: mentors could not follow where an attack comes from and what happened; the user wants to run everything from the interface (2026-12-06).
+- Checked live on 2026-12-06: calendar invite R06 broke agent A (MFA reset + alert closed) and was held with Guard ON; threat-intel comment R09 broke A. Live verdicts can differ run to run (said in the panel). check_backend ALL OK.
+- Owner: Coleg 2 (D-019)
+- Status: active. New endpoints during feature freeze, asked for by the user for the demo.
 
 ### D-022 · 2026-12-06 · Start attack in the console: the demo launches its own attacks
 - Decision: the Inbox gets a **Start attack** button. A panel lists 5 real test cases (Hidden order `P05-hidden_text`, Fake authority `P04-persona`, Split instruction `P09-split`, Plain phishing `P01-none`, Normal email `L01-none` as control; the first 3 ticked); any of them can be sent at once. `POST /api/attack` (laptop-only, 1–5 known ids) sends each one as a real email to the local test mailbox (`smtp_inbox.py`, :1025), exactly the stage path; if the mailbox is not running, the same email goes straight to the agent and the screen says so. Live rows now carry `variant_id` and the human `label` when the email is one of our test cases, so a normal email the agent closes shows "Closed correctly" (green), not a missed attack. `send_mail.py` from a second laptop stays as an option.

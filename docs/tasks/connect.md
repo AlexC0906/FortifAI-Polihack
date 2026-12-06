@@ -1,4 +1,4 @@
-# FortifAI Connect: connect a product in 5 minutes (D-023)
+# FortifAI Connect: connect a product in 5 minutes (D-024)
 
 ## The idea in one sentence
 We do not integrate with your alert system. Your alert system is already integrated with an LLM, and FortifAI sits on that one wire.

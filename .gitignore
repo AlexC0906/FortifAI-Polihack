@@ -54,3 +54,6 @@ src/backend/data/external/
 # eval runner output (vigil_eval.py --out runs/...)
 src/backend/eval/runs/
 src/backend/eval/*.log
+
+# live non-email attacks from the console (D-023): session data, not a recorded run
+src/backend/data/range/range-live/

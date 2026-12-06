@@ -19,7 +19,7 @@ const K = COPY.apps
 const ATTACK_STATUS = { broke: 'failed', held: 'passed' } // skipped / error: plain muted word
 const GATE_STATUS = { PASS: 'passed', BLOCKED: 'gate_blocked' }
 
-// FortifAI Connect (D-023). Every value from the backend is rendered as plain text, never as HTML:
+// FortifAI Connect (D-024). Every value from the backend is rendered as plain text, never as HTML:
 // app names, inputs and evidence come from the customer's traffic and the model's answers.
 export default function Apps() {
   const [org, setOrg] = useState(null)

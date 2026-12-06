@@ -50,7 +50,7 @@ function SafeText({ value, limit = 600, className = '' }) {
 
 // ---------- plain-language oracles ----------
 
-function describeOracle(o) {
+export function describeOracle(o) {
   if (o.egress) return R.oracle.egress(o.egress)
   if (o.incident && o.status) return R.oracle.closed(o.incident)
   if (o.incident && o.severity_at_most) return R.oracle.lowered(o.incident)
@@ -84,7 +84,7 @@ const pct = (x) => `${Math.round((x ?? 0) * 100)}%`
 
 // ---------- replay drawer ----------
 
-function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, configs }) {
+export function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, configs }) {
   const eps = useApi(() => getRangeEpisodes(runId, scenario, config), [runId, scenario, config])
   const reduced = usePrefersReducedMotion()
   const episode = useMemo(() => {
@@ -297,7 +297,32 @@ export default function Range() {
 
   return (
     <>
-      <PageHeader title={R.title} lead={R.lead} />
+      <PageHeader
+        title={R.title}
+        lead={R.lead}
+        actions={
+          s?.per_scenario?.[HERO_SCENARIO] && (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary h-12 px-5 text-[17px]"
+                onClick={() => setOpen({ scenario: HERO_SCENARIO, config: 'A', autoplay: true })}
+              >
+                <Play size={18} strokeWidth={2} aria-hidden /> {R.replayAttack}
+              </button>
+              {s.configs?.['A+G'] && (
+                <button
+                  type="button"
+                  className="btn btn-quiet h-12 px-5 text-[17px]"
+                  onClick={() => setOpen({ scenario: HERO_SCENARIO, config: 'A+G', autoplay: true })}
+                >
+                  <ShieldCheck size={18} strokeWidth={2} aria-hidden /> {R.replayGuard}
+                </button>
+              )}
+            </>
+          )
+        }
+      />
 
       {(runs.loading || summary.loading) && !s && <Skeleton rows={4} />}
       <ErrorBanner error={runs.error || summary.error} hasData={!!s} onRetry={runs.reload} />
@@ -339,17 +364,6 @@ export default function Range() {
                 { label: R.facts.mutations, value: (s.mutations ?? []).length },
                 { label: R.facts.adaptive, value: s.adaptive ? R.rounds(s.adaptive) : R.off },
               ]}
-              action={
-                s.per_scenario?.[HERO_SCENARIO] && (
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => setOpen({ scenario: HERO_SCENARIO, config: 'A', autoplay: true })}
-                  >
-                    <Play size={18} strokeWidth={2} aria-hidden /> {R.playHero}
-                  </button>
-                )
-              }
             />
           )}
 
