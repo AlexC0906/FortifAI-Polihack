@@ -20,7 +20,7 @@ import metrics
 import store
 from contract import AgentAnswer, Email, Policy, Result, Run, Variant, VariantDetail
 
-log = logging.getLogger("vigil.runner")
+log = logging.getLogger("fortifai.runner")
 
 # ---------- which agent: the real one (Coleg 2) or the fake one ----------
 

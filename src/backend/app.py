@@ -44,7 +44,7 @@ from contract import (AgentAnswer, AgentId, AppProfile, Email, GatewayEvent, Liv
                       TestPack, VariantDetail, WatchStats)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("vigil.app")
+log = logging.getLogger("fortifai.app")
 
 app = FastAPI(title="FortifAI backend", version="1.1")
 
