@@ -390,7 +390,7 @@ export default function Range() {
               className={`btn ${r.run_id === runId ? 'btn-primary' : 'btn-quiet'}`}
               onClick={() => setParams({ run: r.run_id })}
             >
-              {r.run_id}
+              {R.runNames?.[r.run_id] ?? r.run_id}
             </button>
           ))}
         </nav>

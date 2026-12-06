@@ -395,7 +395,9 @@ def _send_attack(variant: dict) -> str:
     msg = send_mail.build_message(variant, to=ATTACK_TO, recipients=ATTACK_RECIPIENTS)
     try:
         with smtplib.SMTP("127.0.0.1", int(os.getenv("VIGIL_SMTP_PORT", "1025")), timeout=3) as smtp:
-            smtp.send_message(msg)
+            # delivered only to the SOC mailbox, like send_mail.py: the Cc colleagues are the blast radius
+            # the mailbox counts (To + Cc minus envelope); sending to all of them made it count 0
+            smtp.send_message(msg, to_addrs=[ATTACK_TO])
         return "email"
     except (OSError, smtplib.SMTPException) as e:
         log.info("attack %s: test mailbox not reachable (%s), handing it straight to the agent", variant["id"], e)
