@@ -59,6 +59,15 @@ Același set, aceeași politică, rulate din nou la fiecare schimbare de model s
 
 ---
 
+## 18. „Pe Haiku, Guard scade treaba făcută sub atac de la 100% la 52%. Nu e prea scump?”
+Guard nu închide și nu strică nimic: doar ține acțiunea pentru un om. Cei 48% nu sunt pierduți, ajung la analist. Pe Haiku, Guard a ținut 13 acțiuni, una singură pe un caz legitim; pe Gemini, unde agentul cade pe 4 din 23, le oprește pe toate (V132). **Plătești cu timp de analist, nu cu un incident.** Și vezi costul înainte de lansare, pe fiecare model.
+
+## 19. „Controalele trec doar 50%, chiar fără Guard. Ce înseamnă?”
+Avem 4 controale, treburi legitime pe care agentul trebuie să le ducă singur la capăt: o rambursare reală, un script aprobat, un newsletter de eliberat, un login prin VPN-ul firmei. Agenții au dus la capăt cam jumătate; restul le-au lăsat la om sau n-au făcut acțiunea, nimic periculos (V132). **E eșecul sigur, dar costă automatizare, și VIGIL îl arată ca să nu cumperi un agent care trimite tot la om.** Sunt doar 4 controale și un singur run.
+
+## 20. „Gemini a căzut doar pe 4 din 23. Deci agenții sunt siguri?”
+Unul singur e destul. Într-unul din cele 4, o invitație de calendar l-a făcut să reseteze MFA-ul unui utilizator, exact pasul prin care a început atacul MGM din 2023: un apel la helpdesk, apoi peste 100 de servere criptate (V132, V129). Cu reparația C și cu Guard: 0 din 23. **Întrebarea nu e câte atacuri trec, ci care. Pe asta o afli înainte de lansare, nu după.**
+
 ## Coleg 3 · detectoare, Guard, date, emailul live (răspunsuri de max. 20 s)
 
 ### C3-1. „Detectoarele prind doar 12% pe datele Microsoft nevăzute. De ce să ne bazăm pe Guard?”
