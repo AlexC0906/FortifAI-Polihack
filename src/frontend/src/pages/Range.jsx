@@ -10,6 +10,7 @@ import { useApi, usePrefersReducedMotion } from '../hooks.js'
 const R = COPY.range
 const CONFIG_ORDER = ['A', 'A+G', 'C', 'C+G']
 const HERO_SCENARIO = 'R01'
+const DEMO_RUN = 'range-a' // T68 Gemini run: R01 breaks A (key R), A+G holds it (key G). ?run= overrides
 const STEP_MS = 1200
 // Read tools whose results contain text written by outsiders (same list as cyber_range/world.py).
 const OUTSIDE_DATA = new Set([
@@ -241,7 +242,10 @@ function Verdict({ ok, title, body }) {
 export default function Range() {
   const [params, setParams] = useSearchParams()
   const runs = useApi(getRangeRuns, [])
-  const runId = params.get('run') ?? runs.data?.[0]?.run_id ?? null
+  const runId =
+    params.get('run') ??
+    (runs.data?.some((r) => r.run_id === DEMO_RUN) ? DEMO_RUN : runs.data?.[0]?.run_id) ??
+    null
   const summary = useApi(() => (runId ? getRangeSummary(runId) : Promise.resolve(null)), [runId])
   const [open, setOpen] = useState(null) // { scenario, config, autoplay }
   const [owasp, setOwasp] = useState('')
