@@ -164,7 +164,7 @@ gateway.RATE.per_minute = 60
 import agents                                          # noqa: E402
 from contract import Email                             # noqa: E402
 
-agents.call_model = lambda *a, **k: ("[blocked by VIGIL: ASI01 benign_after_injection]", {})
+agents.call_model = lambda *a, **k: ("[blocked by FortifAI: ASI01 benign_after_injection]", {})
 blocked = agents.run_agent("A", Email(from_name="x", from_address="a@acme-c1uj.test", subject="s",
                                       body_text="t", body_html="<p>t</p>"))
 check("gateway block -> agent answers needs_human without error",

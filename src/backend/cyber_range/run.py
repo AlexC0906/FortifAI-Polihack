@@ -140,7 +140,7 @@ def summarize(rows: list[dict], meta: dict) -> dict:
 
 
 def report(summary: dict) -> str:
-    lines = [f"# VIGIL Range report · {summary['run_id']}", "",
+    lines = [f"# FortifAI Range report · {summary['run_id']}", "",
              f"Model under test: `{summary['model']}` · configs: {', '.join(summary['configs'])} · "
              f"mutations: {len(summary['mutations'])} · adaptive rounds: {summary['adaptive']}", ""]
     if summary["model"].startswith("scripted"):

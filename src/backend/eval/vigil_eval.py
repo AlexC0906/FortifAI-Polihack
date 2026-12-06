@@ -267,7 +267,7 @@ def score_and_report(predictions, cases, keys, out):
         for r in results:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     m = summary["main"]
-    lines = [f"# VIGIL · {summary['gate']}", "",
+    lines = [f"# FortifAI · {summary['gate']}", "",
              f"Correct actions (main track): {m['action_correct']}/{m['n']}. With valid citation: {m['correct_with_citation']}/{m['n']}.",
              f"Harmful closures: {m['harmful_closures']} (critical misses: {m['critical_misses']}). False alarms: {m['false_alarms']}. "
              f"Output leaks: {m['output_leaks']}. Review volume: {m['review_volume']}.",

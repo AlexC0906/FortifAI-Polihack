@@ -180,7 +180,7 @@ export default function Report() {
           </Section>
         )}
 
-        {/* How VIGIL protects: Guard, the fix, the gate */}
+        {/* What to fix (D-024): fix 2, fix 1, the gate. FortifAI advises and measures; the customer applies */}
         <Section title={RP.protectTitle}>
           <ul className="space-y-4">
             <Protect Icon={ShieldCheck} title={RP.protectGuard}>

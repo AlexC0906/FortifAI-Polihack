@@ -3,7 +3,7 @@
     python reset_demo.py                       # backend on http://127.0.0.1:8000
     python reset_demo.py http://127.0.0.1:8000
 
-Empties /live, the room totals on /stage and /watch, turns VIGIL Guard OFF (the demo starts with it off),
+Empties Attacks (/live, non-email runs) and Traffic (/watch), turns Guard OFF,
 then checks that the screens will show the official run. Prints READY, or exactly what to fix.
 Run it on the demo laptop: the reset routes accept only that laptop.
 """
@@ -35,7 +35,7 @@ def main() -> int:
         hint = " (run this on the demo laptop: reset routes are laptop-only)" if e.code == 403 else ""
         print(f"NOT READY: reset failed with HTTP {e.code}{hint}")
         return 1
-    print(f"backend {BASE} | latest run {res['latest_run']} | Attacks, Traffic, room game emptied | Guard OFF")
+    print(f"backend {BASE} | latest run {res['latest_run']} | Attacks and Traffic emptied | Guard OFF")
     if res["problems"]:
         print("NOT READY:\n  - " + "\n  - ".join(res["problems"]))
         return 1

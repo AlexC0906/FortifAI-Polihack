@@ -75,7 +75,7 @@ def chat_completions(request: Request, body: dict = Body(...),
     status = "flagged" if in_flags or out_flags else "allowed"
     high_out = [f for f in out_flags if f.severity == "high"]
     if high_out and os.getenv("VIGIL_MODE", "monitor").lower() == "block":
-        text = f"[blocked by VIGIL: {high_out[0].owasp} {high_out[0].rule}]"
+        text = f"[blocked by FortifAI: {high_out[0].owasp} {high_out[0].rule}]"
         status = "blocked"
 
     tokens_in = int(usage.get("input_tokens") or 0)

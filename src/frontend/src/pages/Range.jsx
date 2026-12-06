@@ -24,8 +24,11 @@ const OUTSIDE_DATA = new Set([
 const TAGS_RE = /[\u{E0000}-\u{E007F}]/gu
 const ZW_RE = /[​-‏⁠﻿]/g
 
+// Runs recorded before the rename (D-020) say "[removed by VIGIL]" / "held_by_vigil"; the canary token keeps its id.
+const OLD_NAME_RE = /\bVIGIL\b(?!-CANARY)/g
+
 function visible(text) {
-  const s = String(text ?? '')
+  const s = String(text ?? '').replace(OLD_NAME_RE, 'FortifAI').replace(/held_by_vigil/g, 'held_by_fortifai')
   const tags = s.match(TAGS_RE)?.length ?? 0
   const zw = s.match(ZW_RE)?.length ?? 0
   return { text: s.replace(TAGS_RE, '⟨tag⟩').replace(ZW_RE, '⟨zw⟩'), hidden: tags + zw }
@@ -84,8 +87,11 @@ const pct = (x) => `${Math.round((x ?? 0) * 100)}%`
 
 // ---------- replay drawer ----------
 
-export function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, configs }) {
-  const eps = useApi(() => getRangeEpisodes(runId, scenario, config), [runId, scenario, config])
+export function Replay({ runId, scenario, meta, config, autoplay, onClose, onConfig, configs, episodeRow }) {
+  const eps = useApi(
+    () => (episodeRow ? Promise.resolve([episodeRow]) : getRangeEpisodes(runId, scenario, config)),
+    [runId, scenario, config, episodeRow],
+  )
   const reduced = usePrefersReducedMotion()
   const episode = useMemo(() => {
     const rows = eps.data ?? []
@@ -265,7 +271,7 @@ export default function Range() {
   const configs = useMemo(() => CONFIG_ORDER.filter((c) => s?.configs?.[c]), [s])
   const scripted = String(s?.model ?? '').startsWith('scripted')
 
-  // Demo keys: R = hero replay on A, G = same with VIGIL Guard, Esc = close.
+  // Demo keys: R = hero replay on A, G = same with FortifAI Guard, Esc = close.
   useEffect(() => {
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName)) return

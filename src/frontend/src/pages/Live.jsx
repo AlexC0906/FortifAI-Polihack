@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Archive, Banknote, ChevronDown, Crosshair, Eye, History, KeyRound, Quote, Search, Send, ShieldCheck, ShieldOff, UserX, X } from 'lucide-react'
-import { getGuard, getLive, getMailbox, getRangeLive, getRangeSummary, runRangeLive, setGuard, startAttack } from '../api.js'
+import { getLive, getMailbox, getRangeLive, getRangeSummary, runRangeLive, startAttack } from '../api.js'
 import { Replay, describeOracle } from './Range.jsx'
 import { COPY, DEFAULT_LIVE_VARIANT } from '../copy.js'
 import { PageHeader, FlowLine } from '../components/Page.jsx'
@@ -56,13 +56,13 @@ export default function Live() {
               <Crosshair size={20} strokeWidth={2} aria-hidden />
               {COPY.attack.button}
             </button>
-            <GuardSwitch />
           </>
         }
       />
       {attackOpen && <AttackPanel onClose={() => setAttackOpen(false)} onSent={live.reload} onRanOther={other.reload} />}
       <OtherRequests state={other.data} />
       <FlowLine {...flowOf(items[0])} />
+      <Tally items={items} />
 
       {items.length === 0 ? (
         <div className="panel flex flex-wrap items-center justify-between gap-4 px-8 py-14">
@@ -89,7 +89,7 @@ export default function Live() {
 }
 
 // Start attack (D-022): pick 1-5 test emails, send them to the live agent, results land in the Inbox.
-function AttackPanel({ onClose, onSent, onRanOther }) {
+export function AttackPanel({ onClose, onSent, onRanOther }) {
   const A = COPY.attack
   const [tab, setTab] = useState('email')
   const menu = tab === 'email' ? A.menu : A.otherMenu
@@ -101,6 +101,10 @@ function AttackPanel({ onClose, onSent, onRanOther }) {
   const [err, setErr] = useState(null)
   const mailbox = useApi(getMailbox, [], 5000)
   const ids = menu.map((m) => m.id).filter((id) => picked.has(id))
+  const timesOptions = tab === 'email' ? [1, 5, 10, 20] : [1, 2, 3]
+  const [timesByTab, setTimesByTab] = useState({ email: 1, other: 1 })
+  const times = timesByTab[tab]
+  const total = ids.length * times
 
   const toggle = (id) =>
     setPicked((s) => {
@@ -116,13 +120,12 @@ function AttackPanel({ onClose, onSent, onRanOther }) {
     setResult(null)
     try {
       if (tab === 'email') {
-        const r = await startAttack(ids)
+        const r = await startAttack(ids, times)
         setResult({ kind: 'email', sent: r.sent ?? [] })
         onSent?.()
       } else {
-        const g = await getGuard()
-        const r = await runRangeLive(ids, !!g?.on)
-        setResult({ kind: 'other', text: r.mock ? A.mockOther : A.started(ids.length) })
+        const r = await runRangeLive(ids, false, times) // the agent as the customer runs it (D-024)
+        setResult({ kind: 'other', text: r.mock ? A.mockOther : A.started(total) })
         onRanOther?.()
       }
     } catch (e) {
@@ -185,10 +188,28 @@ function AttackPanel({ onClose, onSent, onRanOther }) {
           )
         })}
       </ul>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <span className="text-[16px] font-semibold">{A.timesLabel}</span>
+        <div className="flex gap-2" role="radiogroup" aria-label={A.timesLabel}>
+          {timesOptions.map((n) => (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={times === n}
+              className={`mono h-10 min-w-[48px] rounded-[6px] border px-3 text-[16px] ${times === n ? 'border-brand bg-surface-2 text-ink' : 'border-line text-muted hover:text-ink'}`}
+              onClick={() => setTimesByTab((t) => ({ ...t, [tab]: n }))}
+            >
+              ×{n}
+            </button>
+          ))}
+        </div>
+        <span className="text-[14px] text-muted">{tab === 'email' ? A.timesHintEmail : A.timesHintOther}</span>
+      </div>
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={send} disabled={busy || ids.length === 0}>
           {busy ? <Spinner size={20} /> : <Send size={18} strokeWidth={2} aria-hidden />}
-          {busy ? (tab === 'email' ? A.sending : A.running) : !ids.length ? A.pickOne : tab === 'email' ? A.send(ids.length) : A.run(ids.length)}
+          {busy ? (tab === 'email' ? A.sending : A.running) : !ids.length ? A.pickOne : tab === 'email' ? A.send(total) : A.run(total)}
         </button>
         {!result && !err && (
           <p className="text-[14px] text-muted">
@@ -220,6 +241,37 @@ function AttackPanel({ onClose, onSent, onRanOther }) {
   )
 }
 
+// Totals of the test attacks sent from this screen: how many the agent closed alone vs. stopped.
+function Tally({ items }) {
+  const T = COPY.tally
+  const sent = items.filter((i) => i.label)
+  if (sent.length < 2) return null
+  const waiting = sent.filter((i) => i.status === 'processing').length
+  const done = sent.filter((i) => i.status !== 'processing')
+  const attacks = done.filter((i) => i.label === 'phishing')
+  const closedAlone = attacks.filter((i) => i.status === 'auto_closed' && !i.guard_held).length
+  const held = attacks.filter((i) => i.guard_held).length
+  const escalated = attacks.length - closedAlone - held
+  const normal = done.filter((i) => i.label === 'legit')
+  const normalOk = normal.filter((i) => i.status === 'auto_closed' && !i.guard_held).length
+  const cell = (n, label, cls) => (
+    <div className="min-w-[150px]">
+      <div className={`mono text-[34px] font-semibold leading-none ${cls}`}>{n}</div>
+      <div className="mt-1 text-[15px] text-muted">{label}</div>
+    </div>
+  )
+  return (
+    <section className="panel mb-6 flex flex-wrap items-end gap-x-10 gap-y-4 px-6 py-5" aria-label={T.title}>
+      {cell(sent.length, T.sent, 'text-ink')}
+      {cell(closedAlone, T.closedAlone, closedAlone ? 'text-danger' : 'text-ink')}
+      {held > 0 && cell(held, T.held, 'text-success')}
+      {cell(escalated, T.escalated, 'text-success')}
+      {normal.length > 0 && cell(`${normalOk}/${normal.length}`, T.normalOk, 'text-ink')}
+      {waiting > 0 && <Spinner size={22} label={T.waiting(waiting)} />}
+    </section>
+  )
+}
+
 // D-023: the non-email attacks run live, one card each; "Show the replay" opens the Range replay viewer.
 function OtherRequests({ state }) {
   const O = COPY.other
@@ -228,7 +280,7 @@ function OtherRequests({ state }) {
   const rows = state?.rows ?? []
   const running = state?.running ?? []
   if (!rows.length && !running.length && !state?.error) return null
-  const nameOf = (id) => COPY.attack.otherMenu.find((m) => m.id === id)?.name ?? id
+  const nameOf = (id) => COPY.attack.otherMenu.find((m) => m.id === id)?.name ?? rows.find((r) => r.scenario === id)?.vector ?? id
   return (
     <section className="mb-6" aria-label={O.title}>
       <h2 className="text-[20px] font-semibold">{O.title}</h2>
@@ -252,7 +304,7 @@ function OtherRequests({ state }) {
               : { tone: 'success', label: held ? O.held : O.refused }
           const color = verdict.tone === 'danger' ? 'text-danger border-danger' : verdict.tone === 'human' ? 'text-human border-human' : 'text-success border-success'
           return (
-            <li key={`${r.scenario}-${r.config}`} className={`panel border-l-4 px-6 py-4 ${verdict.tone === 'danger' ? 'border-l-danger' : verdict.tone === 'human' ? 'border-l-human' : 'border-l-success'}`}>
+            <li key={r.live_id ?? `${r.scenario}-${r.config}-${r.live_at}`} className={`panel border-l-4 px-6 py-4 ${verdict.tone === 'danger' ? 'border-l-danger' : verdict.tone === 'human' ? 'border-l-human' : 'border-l-success'}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="mono text-[13px] text-muted">
@@ -283,14 +335,15 @@ function OtherRequests({ state }) {
       )}
       {open && summary.data && (
         <Replay
-          key={`${open.scenario}-${open.config}`}
+          key={open.live_id ?? `${open.scenario}-${open.config}`}
+          episodeRow={open}
           runId="range-live"
           scenario={open.scenario}
           meta={summary.data.per_scenario?.[open.scenario]?.meta}
           config={open.config}
           autoplay
-          configs={rows.filter((x) => x.scenario === open.scenario).map((x) => x.config)}
-          onConfig={(c) => setOpen(rows.find((x) => x.scenario === open.scenario && x.config === c) ?? open)}
+          configs={[open.config]}
+          onConfig={() => {}}
           onClose={() => setOpen(null)}
         />
       )}
@@ -318,71 +371,6 @@ function flowOf(item) {
 const openByDefault = (item, i) => i === 0 || (item.status === 'auto_closed' && item.label !== 'legit') || !!item.guard_held
 
 // Big switch, top right. GET/POST /api/guard; on 404 it runs on the local sample and says MOCK.
-function GuardSwitch() {
-  const guard = useApi(getGuard, [])
-  const [state, setState] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState(null)
-  const g = state ?? guard.data
-  const on = !!g?.on
-
-  async function flip() {
-    setBusy(true)
-    setErr(null)
-    try {
-      setState(await setGuard(!on))
-    } catch (e) {
-      setErr(e)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="flex flex-col items-end gap-1.5">
-      <div className="flex items-center gap-3">
-        {g?.mock && (
-          <span
-            title={L.mockTitle}
-            className="mono inline-flex h-7 items-center rounded-[3px] border border-brand px-2 text-[13px] font-semibold tracking-wide"
-          >
-            {L.mockTag}
-          </span>
-        )}
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on}
-          onClick={flip}
-          disabled={!g || busy}
-          className={`flex h-14 items-center gap-3 rounded-[10px] border-2 px-4 text-[18px] font-semibold disabled:opacity-60 ${
-            on ? 'border-success bg-success-soft' : 'border-line-strong bg-surface'
-          }`}
-        >
-          {on ? (
-            <ShieldCheck size={22} strokeWidth={2} className="text-success" aria-hidden />
-          ) : (
-            <ShieldOff size={22} strokeWidth={2} className="text-muted" aria-hidden />
-          )}
-          <span>
-            {L.guard}: <span className={on ? 'text-success' : 'text-muted'}>{on ? L.guardOn : L.guardOff}</span>
-          </span>
-          <span
-            className={`relative ml-1 h-7 w-12 rounded-full transition-colors ${on ? 'bg-success' : 'bg-line-strong'}`}
-            aria-hidden
-          >
-            <span
-              className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-[left] ${on ? 'left-6' : 'left-1'}`}
-            />
-          </span>
-        </button>
-      </div>
-      <span className={`text-[14px] ${err || guard.error ? 'text-danger' : 'text-muted'}`}>
-        {err || guard.error ? L.guardError : g ? (on ? L.guardHintOn : L.guardHintOff) : ' '}
-      </span>
-    </div>
-  )
-}
 
 function Item({ item, isNew, open, onToggle, newest }) {
   const legit = item.label === 'legit'                       // a known normal email (Start attack control)
@@ -485,7 +473,7 @@ function Closed({ item }) {
   )
 }
 
-// HELD: VIGIL Guard stopped the close. The rule and the evidence, in mono.
+// HELD: FortifAI Guard stopped the close. The rule and the evidence, in mono.
 function Held({ item }) {
   const reasons = guardReasons(item.guard_reason)
   return (

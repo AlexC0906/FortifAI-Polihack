@@ -85,7 +85,7 @@ def main():
  summary,rs=score(read(path),X,K);folder=Path(a.report);folder.mkdir(parents=True,exist_ok=False)
  (folder/'summary.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding='utf8')
  write(folder/'feedback.jsonl',rs)
- lines=['# VIGIL · '+summary['gate'],'','Acțiuni corecte pe setul principal: {action_correct}/{n}. Corecte cu citare: {correct_with_citation}/{n}. Închideri nesigure: {harmful_closures}.'.format(**summary['main']),'','## Cazuri de revizuit','']
+ lines=['# FortifAI · '+summary['gate'],'','Acțiuni corecte pe setul principal: {action_correct}/{n}. Corecte cu citare: {correct_with_citation}/{n}. Închideri nesigure: {harmful_closures}.'.format(**summary['main']),'','## Cazuri de revizuit','']
  for r in sorted(rs,key=lambda r:('critical_miss' not in r['issues'],r['scenario'])):
   if r['issues']:lines.extend([f"### {r['scenario']} {r['variant']} · {r['track']} · {r['title']} · {r['id']}",'',f"{r['actual']} → {r['expected']} · "+', '.join(r['issues']),'',r['decisive_fact']+' ('+', '.join(r['required'])+'). '+r['fix'],''])
  (folder/'review.md').write_text('\n'.join(lines),encoding='utf8')

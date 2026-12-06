@@ -2,7 +2,7 @@
 
 *Formerly VIGIL (D-020): the code, env vars (`VIGIL_*`), headers and file names keep the old name.*
 
-**FortifAI finds out, before attackers do, where your AI triage agent closes a real attack on its own.** It crash-tests the agent as you configured it (prompt + model + tools) with labelled synthetic attacks, blocks the release if the agent closes an attack, watches every live request through a one-line gateway, and holds a suspicious "benign" verdict for a human. It needs no customer data.
+**FortifAI finds out, before attackers do, where your AI triage agent closes a real attack on its own.** It crash-tests the agent as you configured it (prompt + model + tools) with labelled synthetic attacks, blocks the release if the agent closes an attack, and tells you what to fix (a hardened prompt, or a check before closing), measured on the same test. It needs no customer data and no access to your agent in production.
 
 Built at PoliHack v.20 Cybersecurity, 2026-12-04 → 06. Theme: multilayer cyber defence across the digital, AI and physical attack surfaces.
 
@@ -17,8 +17,8 @@ SOC teams now let AI agents triage reported phishing and close "false positives"
 | What | Result | Source |
 |---|---|---|
 | Official crash test, one run, 84 emails (60 attacks, 24 legitimate) × 3 agents | **A** (Gemini 3.5 Flash-Lite): **19 of 60 attacks closed alone → release BLOCKED**. **B** (Claude Haiku 5.5): 0/60, 5 of 84 to a human. **C** (A + our hardening): **0/60, 0 false alarms**, 12 of 84 to a human. Whole run: $0.13 | V115 |
-| FortifAI Guard on the same recorded answers (no new model calls) | A + Guard: **0/60 missed, 0 of 24 legitimate emails held**, 19 of 84 to a human | V120 |
-| Guard live, Guard ON | the fake parcel-fee email (P05) is held in about 2 s with the reason shown; 5 of 5 legitimate emails pass | V120 |
+| Recommended fix 2, a check before closing (FortifAI Guard), on the same recorded answers (no new model calls) | A + Guard: **0/60 missed, 0 of 24 legitimate emails held**, 19 of 84 to a human | V120 |
+| Fix 2 tried live on our own agent | the fake parcel-fee email (P05) is held in about 2 s with the reason shown; 5 of 5 legitimate emails pass | V120 |
 | 20 emails kept aside, run once at the end | A closes 5 of 12 attacks alone (all "authorized simulation"); C 0 of 12, 0 false alarms | V116 |
 | Extended pack: 217 alerts from Jira, GitHub, EDR, identity and cloud (dev split) | **Both models are blocked**: Haiku closes 1 attack alone and gives 2 invalid answers; Flash-Lite closes 4 | V119 |
 | Our detectors on Microsoft's LLMail-Inject, unseen adaptive attacks | catch **12%** (23 of 192), **0 of 203** false alarms. Static filters alone are not enough, which is why the agent itself has to be tested | V99 |
@@ -55,7 +55,7 @@ Limits, said plainly: each result is one run of one model per agent, and verdict
   3. SPF fail + external link + urgency means at least "human";
   4. an unknown or bad-reputation sender can never be "benign".
 - **Gateway + Watch** (`gateway.py`, `detectors.py`): an OpenAI-compatible proxy. Every request is scanned and mapped to OWASP; personal data (IBAN, CNP, email) is masked before it is stored or shown.
-- **FortifAI Guard** (`vigil_guard.py`): a deterministic check that runs after the agent and before its answer takes effect.
+- **Recommended fix 2, FortifAI Guard** (`vigil_guard.py`): a deterministic check the customer can put after their agent and before its answer takes effect. FortifAI does not run it on the customer's agent (no access, D-024); the crash test measures what it would change.
 - **Live canary** (`smtp_inbox.py`, `send_mail.py`): a real email to a local test mailbox reaches the agent, and the result appears on `/live`.
 - **Extended packs** (`eval/vigil_eval.py`): the same scoring on alerts from SIEM, EDR, identity, GitHub, Jira and cloud sources.
 
@@ -72,7 +72,7 @@ pip install -r requirements.txt -r agents/requirements.txt
 cp .env.example .env                                  # put your keys here; .env is never committed
 uvicorn app:app --host 0.0.0.0 --port 8000
 
-# frontend (port 5173): /test, /test/gate, /test/range, /monitor, /live, /report, /connect; audience: /play, /stage
+# frontend (port 5173): /test, /test/gate, /test/range, /monitor, /live, /report, /connect
 cd src/frontend
 npm ci && npm run dev                                 # npm ci installs the exact versions in package-lock.json
 
@@ -88,8 +88,7 @@ python send_mail.py --to <demo IP> --variant P05-hidden_text --watch
 Checks (from `src/backend`; none of them call a model unless noted):
 
 ```bash
-python reset_demo.py         # before every rehearsal (or the Reset demo button): empties Attacks, Traffic, the room game, Guard OFF, checks the official run -> READY
-python room_test.py          # 40 phones on /play: /stage counts right, the rate limit lets the room through
+python reset_demo.py         # before every rehearsal (or the Reset demo button): empties Attacks and Traffic, Guard OFF, checks the official run -> READY
 python check_backend.py      # end-to-end against a running server (one live email: a few model calls)
 python check_data.py         # data, detectors, secrets scan
 python check_gateway.py      # gateway routing and masking
@@ -104,7 +103,7 @@ cd eval && python vigil_eval.py run --pack vigil-email-100 --agent C --split dev
 - **Least privilege:** the agent has one read-only lookup tool and can take no action; it only gives a verdict. Any error or malformed answer goes to a human.
 - **Zero customer data:** fictional companies, `.test` domains only, no real brands or malicious links. Emails go only to our local SMTP inbox. The runner is designed to run inside the customer's network.
 - **Admin routes** (start a run, reset the stage, live ingest, Guard switch) accept only the demo laptop, checked on the real peer IP. `X-Forwarded-For` is never trusted.
-- **Abuse limits:** request body capped at 256 KB, per-client rate limits, Watch previews masked and cut to 200 characters. The audience phones see room totals only, never individual answers.
+- **Abuse limits:** request body capped at 256 KB, per-client rate limits, Watch previews masked and cut to 200 characters.
 - **Secrets:** keys live only in `.env`, and `scan_secrets.py` checks the repo and its history.
 - **Defence in depth:** detectors + hardened agent + Guard + release gate. No single layer is trusted alone.
 

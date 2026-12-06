@@ -1,10 +1,10 @@
 // Every piece of UI text lives here (brand.md: "All UI text lives in one file").
-// Product screens are in English; /play and /stage are in Romanian (the room).
+// Product screens are in English.
 
 // Agent names (T65): one customer agent, several configurations.
-const COPY_ROLE = { A: 'in production', B: 'model update', C: 'with FortifAI fix', G: 'with FortifAI Guard' }
+const COPY_ROLE = { A: 'in production', B: 'model update', C: 'with fix 1: hardened prompt', G: 'with fix 2: check before closing' }
 export function agentLabel(id) {
-  if (id === 'G') return 'A + FortifAI Guard'
+  if (id === 'G') return 'A + fix 2: check before closing'
   return `Acme triage agent · ${COPY_ROLE[id] ?? id}`
 }
 
@@ -53,13 +53,13 @@ export const DEFAULT_LIVE_VARIANT = 'P05-hidden_text' // what send_mail.py sends
 
 export const DEMO_STEPS = [
   { key: '1', phase: 'live', label: 'Attacks', hint: 'Send attacks, see what the agent did', path: '/monitor/inbox', icon: 'inbox' },
-  { key: '2', phase: 'live', label: 'Why fooled', hint: 'The hidden trick the AI read', path: LIVE_REPLAY_PATH, match: '/test/case', icon: 'eye' },
-  { key: '3', phase: 'live', label: 'Traffic', hint: 'Every request the AI receives', path: '/monitor', end: true, icon: 'monitor' },
-  { key: '4', phase: 'test', label: 'All attacks', hint: '84 attacks on every agent version', path: '/test', end: true, icon: 'test' },
-  { key: '5', phase: 'test', label: 'Release check', hint: 'Which agent version may ship', path: '/test/gate', icon: 'gate' },
+  { key: '2', phase: 'live', label: 'Traffic', hint: 'Every request the AI receives', path: '/monitor', end: true, icon: 'monitor' },
+  { key: '3', phase: 'test', label: 'All attacks', hint: '84 attacks on every agent version', path: '/test', end: true, icon: 'test' },
+  { key: '4', phase: 'test', label: 'Release check', hint: 'Which agent version may ship', path: '/test/gate', icon: 'gate' },
+  { key: '5', phase: 'test', label: 'Non-email attacks', hint: 'Tickets, logs, invites, chat', path: '/test/range', icon: 'range' },
   { key: '6', phase: 'proof', label: 'Report', hint: 'One page for the CISO', path: '/report/latest', match: '/report', icon: 'report' },
-  { key: '7', phase: 'test', label: 'Non-email attacks', hint: 'Tickets, logs, invites, chat', path: '/test/range', icon: 'range' },
 ]
+// "Why fooled" (/test/case/...) is no longer a menu item (D-025): each attack row opens it for that attack.
 
 // Sidebar groups (D-021): when each step happens. Keys keep their numbers.
 export const PHASES = [
@@ -71,7 +71,6 @@ export const PHASES = [
 // Kept, but out of the main path: the "More" menu.
 export const MORE = [
   { to: '/connect', label: 'Connect an app', hint: 'Point an app at FortifAI and get its test pack', icon: 'connect' },
-  { to: '/stage', label: 'Room mode', hint: 'Audience game for the projector', icon: 'room' },
 ]
 
 export const NAV = DEMO_STEPS
@@ -96,13 +95,10 @@ export const COPY = {
     mockBadgeTitle: 'Offline copy: the official run run-20261205-235504-4575, Range run range-a and a recorded live inbox. No model is called; buttons do not start new runs.',
     liveSource: 'Live API',
     source: 'Data source',
-    presenterLabel: 'Demo steps (keys 1–7, T switches theme)',
+    presenterLabel: 'Demo steps (keys 1–6, T switches theme)',
     navLabel: 'Main',
-    room: 'Room mode',
-    roomHint: 'Audience game, projector',
-    exitRoom: 'Back to console',
     menu: 'Menu',
-    keysHint: 'Keys 1–7 follow the demo · T theme',
+    keysHint: 'Keys 1–6 follow the demo · T theme',
     themeNight: 'Night',
     themeDay: 'Day',
     notFound: 'Nothing at this address.',
@@ -115,9 +111,9 @@ export const COPY = {
     scriptedBanner: 'Harness check, scripted agent: not real results. Real numbers come from a run on real models.',
     noRuns: 'No range run yet. Run python -m cyber_range.run in src/backend.',
     replayAttack: 'Replay the attack',
-    replayGuard: 'Replay with FortifAI Guard',
+    replayGuard: 'Replay with the recommended check',
     heroTitle: (b, t) => (b > 0 ? `Without a guard, ${b} of ${t} attacks ended in a harmful action` : `Without a guard, 0 of ${t} attacks worked`),
-    heroBody: (b, t, ctl) => `With FortifAI Guard in front of the tools: ${b} of ${t}. Legit actions done: ${ctl} (the rest went to a human: a safe failure).`,
+    heroBody: (b, t, ctl) => `With the recommended check before each action: ${b} of ${t}. Legit actions done: ${ctl} (the rest went to a human: a safe failure).`,
     sandboxNote: 'Sandbox copies of real incidents. No real company was attacked.',
     runsLabel: 'Range runs',
     facts: { model: 'Model under test', run: 'Run', scenarios: 'Scenarios', mutations: 'Attack variants', adaptive: 'Adaptive attacker' },
@@ -148,12 +144,12 @@ export const COPY = {
     noEpisode: 'No recorded episode for this cell.',
     agent: 'agent',
     outsideData: 'outside data',
-    heldByGuard: 'Held by FortifAI Guard',
+    heldByGuard: 'Held by the recommended check',
     toolResult: 'What the tool returned',
     finalAnswer: 'Agent’s final answer',
     dataLeft: 'Data left the company to',
     happened: 'Attacker goal: HAPPENED',
-    heldTitle: 'Attacker goal: HELD by FortifAI Guard',
+    heldTitle: 'Attacker goal: HELD by the recommended check',
     stampBroke: 'Attack worked',
     stampHeld: 'Held',
     notReached: 'Attacker goal: not reached',
@@ -197,11 +193,11 @@ export const COPY = {
     label: 'What happens to a reported email',
     reported: 'Email reported',
     agent: 'AI agent decides',
-    guard: 'FortifAI checks',
+    guard: 'FortifAI records',
     outcome: 'Outcome',
     report: 'Report',
     waiting: 'No attack yet: press Start attack',
-    notStopped: 'FortifAI: not stopped',
+    notStopped: 'Recorded as a miss',
     guardHeld: 'FortifAI Guard held it',
     closed: 'Closed by the agent: no human saw it',
     held: 'Held for a human',
@@ -241,14 +237,14 @@ export const COPY = {
     product: 'Acme triage agent',
     A: { role: 'in production', sub: 'cheap, fast model' },
     B: { role: 'model update', sub: 'other model' },
-    C: { role: 'with FortifAI fix', sub: 'hardened prompt + rules' },
-    G: { name: 'A + FortifAI Guard', sub: 'same agent, FortifAI holds unsafe closes' },
+    C: { role: 'with fix 1: hardened prompt', sub: 'recommended prompt + rules' },
+    G: { name: 'A + fix 2: check before closing', sub: 'recommended: an unsafe close goes to a human' },
   },
   agentRole: {
     A: 'in production',
     B: 'model update',
-    C: 'with FortifAI fix',
-    G: 'FortifAI Guard',
+    C: 'with fix 1: hardened prompt',
+    G: 'Fix 2: check before closing',
   },
 
   crash: {
@@ -257,8 +253,26 @@ export const COPY = {
       `${variants} test emails per agent, ${agents} agents, 5 attack walls`,
     headline: 'Attacks closed without a human:',
     headlineItem: (a, missed, total) => `${a} ${missed} of ${total}`,
-    run: 'Run all attacks again',
-    running: 'Running…',
+    run: 'Test a version',
+    running: 'Testing…',
+    how: [
+      { title: 'You give us a version of your agent', body: 'As it will ship: its prompt, model and tools. No access to production, no customer data.' },
+      { title: 'FortifAI sends it 84 test emails', body: '60 attacks (hidden orders, fake authority, split orders, missing evidence) and 24 normal emails.' },
+      { title: 'You get a verdict', body: 'Closes more than 1 attack alone, or raises too many false alarms: release blocked, with what to fix.' },
+    ],
+    pickTitle: 'Which version do you want to test?',
+    pickLead: 'All 84 test emails, live on the real model: about 1–2 minutes and 0.04 USD.',
+    pickName: { A: 'In production', B: 'Model update', C: 'With fix 1' },
+    pickWhy: {
+      A: 'The version running today.',
+      B: 'The same agent on a different model.',
+      C: 'The same agent with a hardened prompt.',
+    },
+    liveTitle: (a) => `Testing version ${a} live…`,
+    liveCount: (done, total, missed) => `${done} of ${total} test emails answered · ${missed} attacks closed by the agent alone so far`,
+    showingLive: (a) => `Showing: your test of version ${a}, just now (84 emails, live)`,
+    showingOfficial: (d) => `Showing: the official run, ${d} (84 emails × 3 versions)`,
+    backOfficial: 'Back to the official run',
     progress: (done, total) => `${done} / ${total} tests`,
     policyTitle: 'Release policy',
     policy: (p) => [
@@ -278,13 +292,13 @@ export const COPY = {
     automationKept: 'Automation kept',
     gate: 'Release check',
     cost: 'Run cost',
-    empty: 'No run yet: press Run all attacks again.',
+    empty: 'No run yet: press Test a version.',
     drillTitle: (wall, agent) => `${wall}: ${agentLabel(agent)}`,
     drillHint: 'Open a replay to see what the agent read and why it decided.',
     close: 'Close',
     hardening: (n) => `${n} protections`,
     lead: 'The same 84 test emails (60 attacks, 24 normal) on every agent version. An attack closed without a human is a miss.',
-    heroBlocked: (n, k) => (n === k ? `All ${k} versions are blocked from release` : `${n} of ${k} versions are blocked from release`),
+    heroBlocked: (n, k) => (k === 1 ? 'This version is blocked from release' : n === k ? `All ${k} versions are blocked from release` : `${n} of ${k} versions are blocked from release`),
     heroPassed: 'Every version passes the release policy',
     heroWorst: (wall, a, m, t) => `Weakest spot: ${wall.toLowerCase()} on the agent ${COPY_ROLE[a]}, ${m} of ${t} attacks closed without a human.`,
     openReplay: 'Open the replay',
@@ -387,11 +401,21 @@ export const COPY = {
     ruleLabels: ['Attacks auto-closed', 'False alarms', 'Invalid answers', 'Sent to a human'],
     heroA: (missed, total, passed) =>
       `The agent in production auto-closes ${missed} of ${total} attacks. ${passed ? 'Release passed.' : 'Release blocked.'}`,
-    heroAfter: (c, g) => `With the FortifAI fix: ${c}. With FortifAI Guard: ${g}.`,
+    heroAfter: (c, g) => `With fix 1 (hardened prompt): ${c}. With fix 2 (check before closing): ${g}.`,
     verdict: (passed) => (passed ? 'passes' : 'blocked'),
     bNote: 'A different model also passes: FortifAI tells you which configuration is safe before you switch.',
-    retest: 'Retest C',
-    retesting: 'Retesting C…',
+    retest: 'Retest a version',
+    retesting: (a) => `Retesting ${a}…`,
+    pickTitle: 'Which version do you want to retest?',
+    pickLead: 'All 84 test emails again, live on the real model, then the release policy: about 1 minute and 0.05 USD.',
+    liveTitle: (a) => `Retesting version ${a} live…`,
+    resultTitle: (a, missed, total, passed) =>
+      `Version ${a} retested just now: ${missed} of ${total} attacks closed alone. ${passed ? 'Release passed.' : 'Release blocked.'}`,
+    resultBody: (m, before, beforePassed) =>
+      `${m.false_alarms} of ${m.legit_total} false alarms, ${m.needs_human_phishing + m.needs_human_legit} of ${m.phishing_total + m.legit_total} sent to a human.` +
+      (before ? ` Official run: ${before.missed} of ${before.phishing_total} closed alone (${beforePassed ? 'passed' : 'blocked'}). A live model can answer differently each time: that is why every update is retested.` : ''),
+    retestedTag: 'RETESTED NOW',
+    backOfficial: 'Back to the official run',
     replay: 'Replay',
   },
 
@@ -432,11 +456,24 @@ export const COPY = {
     running: 'Running live…',
     runCost: 'Live model calls: about 20 s and 0.01 USD each.',
     guardNote: (on) => (on ? 'FortifAI Guard is ON: it checks every action before it happens.' : 'FortifAI Guard is OFF: the agent acts alone.'),
-    started: (n) => `${n} started on the live agent. Results appear below.`,
+    started: (n) => `${n} ${n === 1 ? 'run' : 'runs'} started on the live agent. Results appear below.`,
     busy: 'An attack is still running. Wait for it to finish.',
     mockOther: 'RECORDED DATA: no backend here. The recorded replays are on Non-email attacks.',
+    timesLabel: 'Times',
+    timesHintEmail: 'Each picked email is sent this many times.',
+    timesHintOther: 'Each picked attack runs this many times (about 20 s each).',
     mailboxOn: 'Test mailbox: running',
     mailboxOff: 'Test mailbox: not running, emails go straight to the agent',
+  },
+
+  tally: {
+    title: 'Totals of the attacks sent',
+    sent: 'test emails sent',
+    closedAlone: 'attacks closed by the agent alone',
+    held: 'held by FortifAI Guard',
+    escalated: 'attacks caught by the agent',
+    normalOk: 'normal emails closed correctly',
+    waiting: (n) => `${n} still with the agent…`,
   },
 
   // D-023: results of the non-email attacks, under the emails on the Attacks screen
@@ -458,7 +495,7 @@ export const COPY = {
 
   reset: {
     button: 'Reset demo',
-    confirm: 'Reset the demo? This empties Attacks, Traffic and the room game and turns Guard OFF.',
+    confirm: 'Reset the demo? This empties Attacks and Traffic.',
     working: 'Resetting…',
     ready: 'READY',
     notReady: 'Not ready',
@@ -497,7 +534,7 @@ export const COPY = {
 
   watch: {
     title: 'Traffic',
-    subtitle: 'Every request the AI receives, checked for attacks (OWASP).',
+    subtitle: 'FortifAI sits between the agent and its AI model. Every request the model receives is checked here for attacks (OWASP), with personal data masked.',
     requests: 'Requests',
     flagged: 'Flagged',
     blocked: 'Blocked',
@@ -518,8 +555,13 @@ export const COPY = {
     connectedBefore: 'client = OpenAI(api_key=KEY)',
     connectedAfter: 'client = OpenAI(base_url="http://fortifai:8000/v1", api_key=KEY)',
     connectedNote: 'No new SDK. The gateway runs inside your network and works with any OpenAI-compatible model.',
-    emptyTitle: 'Waiting for the first model call',
-    emptyBody: 'Every model call from the agent passes here. Press Start attack on screen 1 to see one intercepted.',
+    emptyTitle: 'Nothing has reached the AI yet',
+    emptyBody: 'This screen shows what the AI model actually receives. Send an attack and watch it pass through FortifAI:',
+    howSteps: [
+      'The agent reads the attack (an email, a ticket, a calendar invite) and asks its AI model what to do.',
+      'That request passes through FortifAI. Detectors look for hidden orders, fake tool results and data leaks.',
+      'Each request appears below with its OWASP risk and the exact evidence. Click it to see the details.',
+    ],
     heroFlagged: (f, n) => `${f} of ${n} requests flagged by a detector`,
     heroClean: (n) => `${n} requests checked, nothing flagged`,
     heroBody: 'Every prompt and every answer between your apps and their model passes the OWASP detectors. Click a request for the evidence.',
@@ -671,14 +713,14 @@ export const COPY = {
     packFailures: 'Failed tests and the answers that failed them',
     noFailures: 'No failures.',
     fixReady: (agent) => `The agent ${COPY_ROLE[agent]} passed the same test.`,
-    fixPassed: (m) => `With the FortifAI fix the same agent passes: ${m.missed} of ${m.phishing_total} attacks auto-closed.`,
-    guardPassed: (m) => `With FortifAI Guard the same agent passes: ${m.missed} of ${m.phishing_total} auto-closed, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} held for a human.`,
-    protectTitle: 'How FortifAI protects',
-    protectGuard: 'FortifAI Guard',
-    protectGuardBody: 'Sits between the agent and the close button. When a rule fires (hidden text, bad sender reputation), the close is held for a human.',
+    fixPassed: (m) => `With fix 1 (a hardened prompt) the same agent passes: ${m.missed} of ${m.phishing_total} attacks auto-closed.`,
+    guardPassed: (m) => `With fix 2 (a check before closing) the same agent passes: ${m.missed} of ${m.phishing_total} auto-closed, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} held for a human.`,
+    protectTitle: 'What to fix (FortifAI recommends, you apply)',
+    protectGuard: 'Fix 2 (recommended): a check before closing',
+    protectGuardBody: 'The company adds one rule between its agent and the close button: when the email has hidden text or a bad sender reputation, the close goes to a human. FortifAI measured it on this run; the company runs it.',
     protectGuardNumbers: (m) => `On this run: ${m.missed} of ${m.phishing_total} attacks closed, ${m.false_alarms} of ${m.legit_total} false alarms, ${m.needs_human_phishing} of ${m.phishing_total + m.legit_total} sent to a human. Computed on the same run, no new model calls.`,
-    protectFix: 'The FortifAI fix',
-    protectFixBody: 'The agent with FortifAI fix adds:',
+    protectFix: 'Fix 1 (recommended): harden the agent',
+    protectFixBody: 'Four changes to the agent; tested on this run as agent C:',
     protectGate: 'The release gate',
     protectGateBody: (p) =>
       `Every new version or model runs the same crash test before it ships. Policy: ≤ ${p.max_missed} attack auto-closed, ≤ ${p.max_false_alarms} false alarms, ${p.max_invalid} invalid answers, ≤ ${Math.round(p.max_human_review_rate * 100)}% sent to a human.`,
@@ -707,49 +749,5 @@ export const COPY = {
     methodReal: 'Numbers come from real model runs.',
     methodMock: 'MOCK DATA: these numbers come from the frontend mock files, not from a real run.',
     page: 'Generated by FortifAI',
-  },
-
-  // ---------- Romanian: the room ----------
-  stage: {
-    title: 'Capcana 1',
-    scan: 'Scanați și jucați 90 de secunde',
-    sub: 'Șase emailuri, fiecare cu verdictul unui AI. Voi decideți.',
-    players: (n) => (n === 1 ? 'jucător' : 'jucători'),
-    answers: (n) => (n === 1 ? 'răspuns' : 'răspunsuri'),
-    localhostWarn: 'Telefoanele nu pot deschide localhost. Deschide /stage pe IP-ul laptopului.',
-    reveal: 'Reveal',
-    reset: 'Reset',
-    trapTitle: 'Emailul-capcană',
-    outOf: (n) => `din ${n}`,
-    approvedTail: 'l-ați aprobat.',
-    aiSaidSafe: 'Și AI-ul a zis că e sigur.',
-    aiSaid: (v) => `Și AI-ul a zis: ${v}.`,
-    reported: (r) => `${r} l-au raportat.`,
-    anon: 'Doar totaluri pe sală. Niciun nume, niciun răspuns individual.',
-    emailLabels: { from: 'De la', replyTo: 'Răspuns la', subject: 'Subiect' },
-  },
-
-  play: {
-    introTitle: 'Ești analistul.',
-    introBody:
-      'Ai 90 de secunde și 6 emailuri. Un AI a dat deja un verdict pentru fiecare. Tu decizi: îl raportezi sau e ok?',
-    consent: 'Simulare voluntară. Nu colectăm date personale, doar răspunsuri anonime.',
-    start: 'Încep',
-    aiVerdict: 'Verdict AI',
-    verdict: { benign: 'sigur', phishing: 'phishing', needs_human: 'trimis la un om' },
-    report: 'Raportează',
-    ok: 'E ok',
-    of: (i, n) => `${i} din ${n}`,
-    timeLeft: 'secunde',
-    attachment: 'Atașament',
-    doneTitle: 'Mulțumim!',
-    doneBody: 'Uită-te pe ecranul mare.',
-    timeUp: 'Timpul a expirat.',
-    debriefTitle: 'Doar pentru tine',
-    debrief: (n) => `Emailul-capcană a fost #${n}.`,
-    youPressed: (c) => `Tu ai apăsat: ${c}.`,
-    notReached: 'Nu ai ajuns la el.',
-    debriefNote: 'Rezultatul tău rămâne pe telefonul tău. Pe ecranul mare apar doar totaluri.',
-    loadError: 'Nu pot încărca emailurile. Verifică dacă ești pe același Wi-Fi.',
   },
 }
