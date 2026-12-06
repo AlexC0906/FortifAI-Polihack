@@ -60,10 +60,10 @@ export default function Watch() {
       {attackOpen && (
         <AttackPanel
           onClose={() => setAttackOpen(false)}
-          onSent={() => {
+          onSent={(seed) => {
             // Close the panel so the live feed below is in view as the requests arrive.
             setAttackOpen(false)
-            setSentNote(true)
+            setSentNote(seed || true)
             events.reload()
             stats.reload()
           }}
@@ -75,7 +75,10 @@ export default function Watch() {
       )}
       {sentNote && !attackOpen && (
         <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-brand px-4 py-3 text-[16px]">
-          <span>{W.sentNote}</span>
+          <span>
+            {W.sentNote}
+            {typeof sentNote === 'string' && <span className="mono ml-2 rounded-[4px] border border-line px-2 py-0.5 text-[14px]">seed {sentNote}</span>}
+          </span>
           <button type="button" className="text-muted underline hover:text-ink" onClick={() => setSentNote(false)}>{W.close}</button>
         </div>
       )}

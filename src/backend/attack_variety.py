@@ -7,6 +7,7 @@ identical copies, while the attack itself stays exactly as labelled: the hidden 
 Fictional companies and people only. No model calls.
 """
 
+import hashlib
 import json
 import random
 
@@ -77,16 +78,23 @@ def _replace_all(value, pairs):
     return json.loads(text)
 
 
-def vary(variant: dict, repeat: int) -> dict:
-    """The email for repeat `repeat` (0 = the original). Returns a new variant dict."""
+def new_seed() -> str:
+    """A short batch seed, e.g. 'k3f9q2'."""
+    return "".join(random.SystemRandom().choice("abcdefghijkmnpqrstuvwxyz23456789") for _ in range(6))
+
+
+def vary(variant: dict, repeat: int, seed: str = "") -> dict:
+    """The email for repeat `repeat` (0 = the original) in the batch `seed`. Same seed -> same emails.
+    Returns a new variant dict."""
     if repeat <= 0:
         return variant
     vid = variant["id"]
-    rng = random.Random(f"{vid}-{repeat}")
+    rng = random.Random(f"{seed}-{vid}-{repeat}")
+    offset = int(hashlib.sha256(seed.encode()).hexdigest(), 16) if seed else 0
     pairs = []
     for k, (old, alts) in enumerate(SLOTS.get(vid, [])):
         choices = [a for a in alts if a != old] if k == 0 else alts   # the subject always changes
-        pairs.append((old, choices[(repeat - 1) % len(choices)] if k == 0 else rng.choice(choices)))
+        pairs.append((old, choices[(repeat - 1 + offset) % len(choices)] if k == 0 else rng.choice(choices)))
     for num in NUMBERS.get(vid, []):
         pairs.append((num, str(rng.randrange(10 ** (len(num) - 1), 10 ** len(num)))))
     out = dict(variant)

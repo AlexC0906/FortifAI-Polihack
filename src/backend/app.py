@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Optional
 
 try:
     from dotenv import load_dotenv
@@ -146,12 +146,27 @@ class StartRun(BaseModel):
     agents: list[AgentId] = ["A", "B", "C"]
     subset: Literal["demo", "full"] = "demo"
     fresh: bool = False                             # True: live model calls, no saved answers (Test a version)
+    from_run: Optional[str] = Field(None, max_length=40, pattern=r"^run-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$")  # D-028
 
 
 @app.post("/api/runs", dependencies=ADMIN)
 def start_run(body: StartRun):
     agents = list(dict.fromkeys(body.agents)) or ["A", "B", "C"]
-    return {"run_id": runner.start_run(agents, body.subset, body.fresh)}
+    if body.from_run:
+        if not store.run_path(body.from_run).exists() or not runner.snapshot_of(body.from_run)[0]:
+            raise HTTPException(404, f"run {body.from_run} not found")
+    return {"run_id": runner.start_run(agents, body.subset, body.fresh, body.from_run)}
+
+
+@app.get("/api/runs/{run_id}/seed")
+def run_seed(run_id: str):
+    """D-028: the test-set seed of a run (the first 8 chars of the SHA-256 of its exact emails)."""
+    if not re.fullmatch(r"run-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}", run_id) or not store.run_path(run_id).exists():
+        raise HTTPException(404, f"run {run_id} not found")
+    variants, sha, made_now = runner.snapshot_of(run_id)
+    raw = store.read_json(store.run_path(run_id), default={}) or {}
+    return {"seed": sha[:8], "emails_sha": sha, "count": len(variants), "same_emails_as": raw.get("same_emails_as"),
+            "from_current_set": bool(made_now or not raw.get("emails_sha"))}
 
 
 def _mock_run() -> Run:
@@ -164,7 +179,7 @@ def list_runs():
     official = runner.latest_run_id()
     out = []
     for p in store.RUNS_DIR.glob("run-*.json"):
-        if p.name.endswith(".results.json"):
+        if not store.is_run_file(p):
             continue
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
@@ -320,8 +335,16 @@ def _call_live_agent(email: Email, canary: str) -> AgentAnswer:
     return answer
 
 
+def _parse_canary(canary: str) -> tuple[str, str, int]:
+    """'P05-hidden_text#b1c2d3.4' -> (variant id, batch key, index in the batch). Plain ids have no batch."""
+    vid, _, tag = (canary or "").partition("#")
+    key, _, idx = tag.partition(".")
+    return vid, key, int(idx) if idx.isdigit() else -1
+
+
 def _process_live(item_id: str, email: Email, canary: str = "") -> None:
-    answer = _call_live_agent(email, canary)
+    vid, bkey, bidx = _parse_canary(canary)
+    answer = _call_live_agent(email, vid)
     status = "needs_human" if answer.error else _STATUS[answer.verdict]
     guard_on = _guard["on"]
     try:
@@ -337,6 +360,8 @@ def _process_live(item_id: str, email: Email, canary: str = "") -> None:
                 item.update(status=status, answer=answer.model_dump(mode="json"), guard_on=guard_on,
                             guard_held=held, guard_reason=reason, proposed_action=_ACTION[status])
         _save_live()
+    if bkey:
+        _batch_result(bkey, bidx, status, answer)
     log.info("live %s -> %s%s", item_id, status, " (held by Guard)" if held else "")
 
 
@@ -351,7 +376,9 @@ def live_ingest(email: Email, background: BackgroundTasks, recipients: int = 0, 
 
 def _enqueue_live(email: Email, recipients: int = 0, canary: str = "") -> LiveItem:
     """Adds a 'processing' row to /live; the caller runs _process_live for it."""
-    known = next((v for v in store.load_variants() if v.id == canary), None) if canary else None
+    vid, bkey, _ = _parse_canary(canary)
+    known = next((v for v in store.load_variants() if v.id == vid), None) if vid else None
+    batch = _batch_by_key(bkey) if bkey else None
     with _live_lock:
         item = LiveItem(
             id=f"L-live-{len(_live) + 1:03d}",
@@ -359,6 +386,7 @@ def _enqueue_live(email: Email, recipients: int = 0, canary: str = "") -> LiveIt
             from_address=email.from_address, subject=email.subject, status="processing",
             recipients=max(0, min(recipients, 100_000)), guard_on=_guard["on"],
             variant_id=known.id if known else None, label=known.label if known else None,
+            batch_seed=batch["seed"] if batch else None,
         )
         _live.append(item.model_dump(mode="json"))
         _save_live()
@@ -386,14 +414,46 @@ ATTACK_RECIPIENTS = 37                             # the email "reached" 37 coll
 class AttackRequest(BaseModel):
     variant_ids: list[str] = Field(min_length=1, max_length=5)
     times: int = Field(1, ge=1, le=20)             # each picked attack is sent this many times (max 100 emails)
+    seed: Optional[str] = Field(None, pattern=r"^[a-z0-9-]{1,24}$")   # D-028: same seed -> the same emails
 
 
-def _send_attack(variant: dict) -> str:
+# ---------- Attack batches (D-028): the exact emails of each Start attack + their saved answers ----------
+BATCHES_FILE = store.RUNS_DIR / "attack_batches.json"   # gitignored session data
+BATCHES_KEEP = 30
+_batches_lock = threading.Lock()
+_batches: list[dict] = store.read_json(BATCHES_FILE, default=[]) or []
+
+
+def _save_batches() -> None:
+    del _batches[:-BATCHES_KEEP]
+    store.write_json(BATCHES_FILE, _batches)
+
+
+def _batch_by_key(key: str) -> dict | None:
+    with _batches_lock:
+        return next((b for b in _batches if b["key"] == key), None)
+
+
+def _batch_result(key: str, idx: int, status: str, answer: AgentAnswer) -> None:
+    with _batches_lock:
+        b = next((b for b in _batches if b["key"] == key), None)
+        if b is not None and 0 <= idx < len(b["results"]):
+            b["results"][idx] = {"status": status, "answer": answer.model_dump(mode="json")}
+            _save_batches()
+
+
+class ReplayRequest(BaseModel):
+    seed: str = Field(pattern=r"^[a-z0-9-]{1,24}$")
+
+
+def _send_attack(variant: dict, canary: str = "") -> str:
     """Real email to the local test mailbox (smtp_inbox.py on :1025), as on stage. Returns 'email',
     or 'direct' when the mailbox is not running: then the same email goes straight to the agent."""
     import smtplib
     import send_mail
     msg = send_mail.build_message(variant, to=ATTACK_TO, recipients=ATTACK_RECIPIENTS)
+    canary = canary or variant["id"]
+    msg.replace_header("X-Vigil-Canary", canary)                # variant id + batch tag (D-028)
     try:
         with smtplib.SMTP("127.0.0.1", int(os.getenv("VIGIL_SMTP_PORT", "1025")), timeout=3) as smtp:
             smtp.send_message(msg)
@@ -401,8 +461,8 @@ def _send_attack(variant: dict) -> str:
     except (OSError, smtplib.SMTPException) as e:
         log.info("attack %s: test mailbox not reachable (%s), handing it straight to the agent", variant["id"], e)
         email = Email(**variant["email"])
-        item = _enqueue_live(email, ATTACK_RECIPIENTS, variant["id"])
-        threading.Thread(target=_process_live, args=(item.id, email, variant["id"]), daemon=True).start()
+        item = _enqueue_live(email, ATTACK_RECIPIENTS, canary)
+        threading.Thread(target=_process_live, args=(item.id, email, canary), daemon=True).start()
         return "direct"
 
 
@@ -414,16 +474,59 @@ def start_attack(req: AttackRequest):
     unknown = [vid for vid in req.variant_ids if vid not in variants]
     if unknown:
         raise HTTPException(404, f"unknown variant ids: {unknown}")
+    seed = req.seed or attack_variety.new_seed()
+    # Repeat i > 0: same attack, small changes to subject, wording and numbers (attack_variety.py).
+    # The seed fixes those changes: the same seed always gives the same emails (D-028).
+    emails = [attack_variety.vary(variants[vid].model_dump(mode="json"), i, seed)
+              for i in range(req.times) for vid in req.variant_ids]
+    batch = {"key": uuid.uuid4().hex[:6], "seed": seed, "variant_ids": req.variant_ids, "times": req.times,
+             "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+             "emails": emails, "results": [None] * len(emails)}
+    with _batches_lock:
+        _batches.append(batch)
+        _save_batches()
     sent = []
-    for i in range(req.times):
-        for j, vid in enumerate(req.variant_ids):
-            if i or j:
-                time.sleep(0.15)                  # keep the Inbox order = the click order
-            # Repeat i > 0: same attack, small changes to subject, wording and numbers (attack_variety.py)
-            email = attack_variety.vary(variants[vid].model_dump(mode="json"), i)
-            sent.append({"variant_id": vid, "path": _send_attack(email)})
-    log.info("attack sent: %d emails (%s x %d)", len(sent), req.variant_ids, req.times)
-    return {"sent": sent}
+    for n, variant in enumerate(emails):
+        if n:
+            time.sleep(0.15)                      # keep the Inbox order = the click order
+        sent.append({"variant_id": variant["id"], "path": _send_attack(variant, f'{variant["id"]}#{batch["key"]}.{n}')})
+    log.info("attack sent: %d emails (%s x %d, seed %s)", len(sent), req.variant_ids, req.times, seed)
+    return {"seed": seed, "sent": sent}
+
+
+@app.get("/api/attack/batches", dependencies=ADMIN)
+def attack_batches():
+    """D-028: the newest Start attack batches, with their seed and how many answers are saved."""
+    with _batches_lock:
+        rows = [{"seed": b["seed"], "variant_ids": b["variant_ids"], "times": b["times"], "created_at": b["created_at"],
+                 "count": len(b["emails"]), "done": sum(r is not None for r in b["results"])} for b in _batches]
+    return rows[::-1]
+
+
+@app.post("/api/attack/replay", dependencies=ADMIN)
+def attack_replay(req: ReplayRequest):
+    """D-028: the saved result of a batch, shown again in the Inbox with the same emails and the same answers.
+    No model call, no gateway, cost 0. Uses the newest finished batch with this seed."""
+    with _batches_lock:
+        batch = next((b for b in reversed(_batches) if b["seed"] == req.seed and all(b["results"])), None)
+    if batch is None:
+        raise HTTPException(404, f"no finished batch with seed {req.seed}")
+    for variant, res in zip(batch["emails"], batch["results"]):
+        email = Email(**variant["email"])
+        known = next((v for v in store.load_variants() if v.id == variant["id"]), None)
+        with _live_lock:
+            item = LiveItem(
+                id=f"L-live-{len(_live) + 1:03d}",
+                received_at=datetime.now().astimezone().isoformat(timespec="seconds"),
+                from_address=email.from_address, subject=email.subject, status=res["status"],
+                answer=AgentAnswer.model_validate(res["answer"]), recipients=ATTACK_RECIPIENTS,
+                proposed_action=_ACTION[res["status"]], variant_id=known.id if known else None,
+                label=known.label if known else None, batch_seed=batch["seed"], replayed=True,
+            )
+            _live.append(item.model_dump(mode="json"))
+            _save_live()
+    log.info("attack replayed: seed %s, %d saved answers", req.seed, len(batch["emails"]))
+    return {"seed": req.seed, "replayed": len(batch["emails"])}
 
 
 # ---------- Non-email attacks, live (D-023): Range scenarios run on the live agent ----------

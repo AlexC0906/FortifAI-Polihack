@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Archive, Banknote, ChevronDown, Crosshair, Eye, History, KeyRound, Quote, Search, Send, ShieldCheck, ShieldOff, UserX, X } from 'lucide-react'
-import { getLive, getMailbox, getRangeLive, getRangeSummary, runRangeLive, startAttack } from '../api.js'
+import { Archive, Banknote, ChevronDown, Crosshair, Eye, Film, History, KeyRound, Quote, RotateCcw, Search, Send, ShieldCheck, ShieldOff, UserX, X } from 'lucide-react'
+import { getLive, getMailbox, getRangeLive, getRangeSummary, replayAttack, runRangeLive, startAttack } from '../api.js'
 import { Replay, describeOracle } from './Range.jsx'
 import { COPY, DEFAULT_LIVE_VARIANT } from '../copy.js'
 import { PageHeader, FlowLine } from '../components/Page.jsx'
@@ -99,6 +99,9 @@ export function AttackPanel({ onClose, onSent, onRanOther }) {
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null) // { kind: 'email', sent } | { kind: 'other', text }
   const [err, setErr] = useState(null)
+  const [seedIn, setSeedIn] = useState('')
+  const [last, setLast] = useState(null) // { seed, ids, times } of the last email batch (D-028)
+  const [replayMsg, setReplayMsg] = useState(null)
   const mailbox = useApi(getMailbox, [], 5000)
   const ids = menu.map((m) => m.id).filter((id) => picked.has(id))
   const timesOptions = tab === 'email' ? [1, 5, 10, 20] : [1, 2, 3]
@@ -114,15 +117,18 @@ export function AttackPanel({ onClose, onSent, onRanOther }) {
       return n
     })
 
-  async function send() {
+  async function send(again = null) {
     setBusy(true)
     setErr(null)
     setResult(null)
+    setReplayMsg(null)
     try {
       if (tab === 'email') {
-        const r = await startAttack(ids, times)
-        setResult({ kind: 'email', sent: r.sent ?? [] })
-        onSent?.()
+        const batch = again ?? { ids, times, seed: seedIn.trim() }
+        const r = await startAttack(batch.ids, batch.times, batch.seed)
+        setResult({ kind: 'email', sent: r.sent ?? [], same: !!again })
+        setLast({ seed: r.seed, ids: batch.ids, times: batch.times })
+        onSent?.(r.seed)
       } else {
         const r = await runRangeLive(ids, false, times) // the agent as the customer runs it (D-024)
         setResult({ kind: 'other', text: r.mock ? A.mockOther : A.started(total) })
@@ -133,6 +139,19 @@ export function AttackPanel({ onClose, onSent, onRanOther }) {
       setErr(m.startsWith('403') ? A.forbidden : m.startsWith('409') ? A.busy : `${A.failed}: ${m}`)
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function replay() {
+    setErr(null)
+    setReplayMsg(null)
+    try {
+      const r = await replayAttack(last.seed)
+      setReplayMsg(A.replayed(r.replayed))
+      onSent?.(last.seed)
+    } catch (e) {
+      const m = String(e.message ?? e)
+      setErr(m.startsWith('404') ? A.notFinished : `${A.failed}: ${m}`)
     }
   }
 
@@ -206,8 +225,21 @@ export function AttackPanel({ onClose, onSent, onRanOther }) {
         </div>
         <span className="text-[14px] text-muted">{tab === 'email' ? A.timesHintEmail : A.timesHintOther}</span>
       </div>
+      {tab === 'email' && (
+        <label className="mt-3 flex flex-wrap items-center gap-3">
+          <span className="text-[16px] font-semibold">{A.seedLabel}</span>
+          <input
+            type="text"
+            value={seedIn}
+            onChange={(e) => setSeedIn(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24))}
+            placeholder="k3f9q2"
+            className="mono h-10 w-[140px] rounded-[6px] border border-line bg-surface px-3 text-[16px] text-ink"
+          />
+          <span className="text-[14px] text-muted">{A.seedHint}</span>
+        </label>
+      )}
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={send} disabled={busy || ids.length === 0}>
+        <button type="button" className="btn btn-primary h-12 px-5 text-[17px]" onClick={() => send()} disabled={busy || ids.length === 0}>
           {busy ? <Spinner size={20} /> : <Send size={18} strokeWidth={2} aria-hidden />}
           {busy ? (tab === 'email' ? A.sending : A.running) : !ids.length ? A.pickOne : tab === 'email' ? A.send(total) : A.run(total)}
         </button>
@@ -223,7 +255,7 @@ export function AttackPanel({ onClose, onSent, onRanOther }) {
             {count('email') > 0 && <span className="font-semibold">{A.sentEmail(count('email'))} </span>}
             {count('direct') > 0 && <span className="font-semibold">{A.sentDirect(count('direct'))} </span>}
             {count('mock') > 0 && <span className="font-semibold">{A.sentMock(count('mock'))} </span>}
-            <span className="text-muted">{A.liveNote}</span>
+            <span className="text-muted">{result.same ? A.sameNote : A.liveNote}</span>
           </p>
         )}
         {result?.kind === 'other' && (
@@ -237,6 +269,20 @@ export function AttackPanel({ onClose, onSent, onRanOther }) {
           </p>
         )}
       </div>
+      {tab === 'email' && last?.seed && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <span className="text-[16px]">
+            {A.batchSeed} <span className="mono rounded-[4px] border border-brand px-2 py-0.5 font-semibold">{last.seed}</span>
+          </span>
+          <button type="button" className="btn btn-quiet h-10 px-4" onClick={() => send(last)} disabled={busy}>
+            <RotateCcw size={16} aria-hidden /> {A.sendSame}
+          </button>
+          <button type="button" className="btn btn-quiet h-10 px-4" onClick={replay} disabled={busy}>
+            <Film size={16} aria-hidden /> {A.replaySaved}
+          </button>
+          {replayMsg && <span className="text-[15px] font-semibold" role="status">{replayMsg}</span>}
+        </div>
+      )}
     </section>
   )
 }
@@ -268,6 +314,7 @@ function Tally({ items }) {
       {cell(escalated, T.escalated, 'text-success')}
       {normal.length > 0 && cell(`${normalOk}/${normal.length}`, T.normalOk, 'text-ink')}
       {waiting > 0 && <Spinner size={22} label={T.waiting(waiting)} />}
+      {sent.some((i) => i.replayed) && <span className="text-[14px] text-muted">{T.replayedNote(sent.filter((i) => i.replayed).length)}</span>}
     </section>
   )
 }
@@ -395,6 +442,8 @@ function Item({ item, isNew, open, onToggle, newest }) {
               <span className="mono">{timeOf(item.received_at)}</span>
               <span className="mono break-all">{item.from_address}</span>
               {newest && <span className="font-semibold text-ink">{L.newest}</span>}
+              {item.batch_seed && <span className="mono rounded-[3px] border border-line px-1.5 text-[13px]">seed {item.batch_seed}</span>}
+              {item.replayed && <span className="mono rounded-[3px] border border-brand px-1.5 text-[13px] font-semibold text-ink">{L.replayedTag}</span>}
             </span>
             <span className="mt-0.5 block text-[21px] font-semibold leading-snug">{item.subject}</span>
             <span className="text-[15px] text-muted">{L.reportedBy}</span>

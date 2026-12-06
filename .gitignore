@@ -28,6 +28,11 @@ mlruns/
 # cache.json and run-*.json stay committed (cached full run = plan B)
 src/backend/data/runs/play_answers.json
 src/backend/data/runs/live.json
+# D-028: attack batches (seeds + saved answers) and test-run email snapshots are session data;
+# only the official run's snapshot is committed
+src/backend/data/runs/attack_batches.json
+src/backend/data/runs/*.emails.json
+!src/backend/data/runs/run-20261205-235504-4575.emails.json
 
 # OS / editor
 .DS_Store

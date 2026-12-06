@@ -449,6 +449,14 @@ export const COPY = {
     sentDirect: (n) => `Test mailbox not running: ${n} handed straight to the agent.`,
     sentMock: (n) => `${n} shown as sent (RECORDED DATA: no backend here, nothing was sent).`,
     liveNote: 'Live model: verdicts can differ from the recorded run.',
+    seedLabel: 'Seed',
+    seedHint: 'Empty = new emails. Type a seed to send exactly the same emails again.',
+    batchSeed: 'Batch seed',
+    sendSame: 'Send the same emails again',
+    replaySaved: 'Replay the saved result',
+    replayed: (n) => `${n} saved answers shown again in the Inbox (no model call, cost 0).`,
+    notFinished: 'Not finished yet: wait until every email of this batch has an answer.',
+    sameNote: 'Same emails, live: the model may answer a little differently. For the identical result, use Replay the saved result.',
     forbidden: 'Only the demo laptop can start an attack.',
     failed: 'Could not send the attack',
     // D-023: two kinds of attack in one panel
@@ -484,6 +492,7 @@ export const COPY = {
     escalated: 'attacks caught by the agent',
     normalOk: 'normal emails closed correctly',
     waiting: (n) => `${n} still with the agent…`,
+    replayedNote: (n) => `${n} of them replayed from saved answers`,
   },
 
   // D-023: results of the non-email attacks, under the emails on the Attacks screen
@@ -513,6 +522,7 @@ export const COPY = {
   },
 
   live: {
+    replayedTag: 'REPLAYED · saved answer',
     title: 'Attacks',
     subtitle: 'Send an attack to the real AI agent and see what it does: close it, or hold it for a human.',
     empty: 'No attack yet. Press Start attack, or wait for an employee to report an email.',
@@ -723,6 +733,17 @@ export const COPY = {
     stampFor: (agent) => agentLabel(agent),
     packFailures: 'Failed tests and the answers that failed them',
     reportOn: 'Report on',
+    seedTitle: 'Test set seed',
+    seedLine: (n) => `Test set: ${n} emails saved with this report · seed`,
+    seedShort: 'Seed',
+    seedFromSet: '(snapshot of the current test set: this run is older than the seeds)',
+    rerun: 'Run again with the same emails',
+    rerunning: 'Running again…',
+    rerunHint: (k) => `Live on the real model, same versions: about ${k} min and ${(0.05 * k).toFixed(2)} USD. The model may answer a little differently; this report stays as the saved result.`,
+    rerunProgress: (d, t) => `${d} of ${t} answered…`,
+    sameAs: (id) => `Same emails as ${id}. Attacks closed alone, saved → now:`,
+    compare: (a, before, now) => `${a} ${before} → ${now}`,
+    openSaved: 'Open the saved result',
     optOfficial: (d) => `Official run · ${d} · A, B, C`,
     optTest: (a, d) => `Test of version ${a} · ${d}`,
     noFailures: 'No failures.',

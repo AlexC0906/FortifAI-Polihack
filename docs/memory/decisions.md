@@ -14,6 +14,12 @@
 
 -->
 
+### D-028 · 2026-12-06 · Seeds: the same emails again, and the saved result again
+- Decision: every Start attack batch gets a seed (or takes one typed in); the same seed always produces byte-identical emails (attack_variety.py), and the batch keeps its emails and the agent's answers (data/runs/attack_batches.json, gitignored). Buttons: "Send the same emails again" (live) and "Replay the saved result" (the saved answers back in the Inbox, marked REPLAYED, no model call, cost 0). Every test run saves its exact emails (<run>.emails.json); the first 8 characters of their SHA-256 are the report's seed. Report: "Run again with the same emails" (live, same versions) and, on the rerun, "saved → now" per version with "Open the saved result". Runs older than this get their snapshot once from the current test set, labelled as such.
+- Why: the user wants to rerun a report or an attack batch on the same inputs. Honest limit: a live model is not deterministic (A closed 19/60 in the official run and 16/60 in a live retest on identical emails), so only the saved answers give the identical result; the UI says so.
+- Owner: Coleg 2 (D-019)
+- Status: active. (D-027 is FortifAI Connect on feat/T87-connect.)
+
 ### D-026 · 2026-12-06 · Room mode removed (/play, /stage)
 - Decision: the audience game is gone: phone page /play, projector page /stage, their API (/api/play/*, /api/stage*), room_test.py, fill_play_verdicts.py and the "Room mode" menu item. Reset demo empties Attacks and Traffic only. data/play_emails.json stays (also a variants fallback). T34 (phones on the hotspot) is cut.
 - Why: the demo now runs from buttons on the agent (D-022..D-025); the room game is no longer part of it (user, 2026-12-06).

@@ -126,7 +126,7 @@ def clean(run_id: str, pack_id: str, pack_run_id: str, live_id: str) -> None:
     """Remove what this check wrote, so the stage shows the official run and an empty /live (T57).
     Only this check's own files; the server still holds them in memory until it restarts."""
     import store
-    for path in (store.run_path(run_id), store.results_path(run_id),
+    for path in (store.run_path(run_id), store.results_path(run_id), store.emails_path(run_id),
                  store.RUNS_DIR / f"{pack_run_id}.json", store.DATA_DIR / "packs" / "generated" / f"{pack_id}.json"):
         path.unlink(missing_ok=True)
     live = store.read_json(store.LIVE_FILE, default=[]) or []

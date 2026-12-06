@@ -6,6 +6,8 @@
 - the Run object is rebuilt after every answer, so the frontend progress bar moves.
 """
 
+import hashlib
+import json
 import logging
 import os
 import secrets
@@ -156,9 +158,46 @@ _runs: dict[str, RunState] = {}
 _runs_lock = threading.Lock()
 
 
-def start_run(agents: list[str], subset: str = "demo", fresh: bool = False) -> str:
+# ---------- the exact emails of a run (D-028) ----------
+
+def _sha_of(variants: list[Variant]) -> str:
+    blob = json.dumps(sorted((v.model_dump(mode="json") for v in variants), key=lambda d: d["id"]),
+                      ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def save_snapshot(run_id: str, variants: list[Variant]) -> str:
+    """Writes <run>.emails.json (once) and returns the SHA-256 of the emails."""
+    path = store.emails_path(run_id)
+    if not path.exists():
+        store.write_json(path, [v.model_dump(mode="json") for v in variants])
+    return _sha_of(variants)
+
+
+def snapshot_of(run_id: str) -> tuple[list[Variant], str, bool]:
+    """(emails, sha, made_now) of a finished run. A run older than D-028 has no snapshot: it is made once from
+    the current test set, limited to the variant ids that run actually answered (made_now=True)."""
+    raw = store.read_json(store.emails_path(run_id), default=None)
+    if raw:
+        variants = [Variant.model_validate(v) for v in raw]
+        return variants, _sha_of(variants), False
+    ids = {r.get("variant_id") for r in store.load_results(run_id)}
+    variants = [v for v in store.load_variants() if v.id in ids]
+    if not variants:
+        return [], "", False
+    return variants, save_snapshot(run_id, variants), True
+
+
+def start_run(agents: list[str], subset: str = "demo", fresh: bool = False, from_run: Optional[str] = None) -> str:
+    """from_run: use exactly the emails of that run (its snapshot), live (D-028)."""
     run_id = datetime.now().strftime("run-%Y%m%d-%H%M%S-") + secrets.token_hex(2)
-    state = RunState(run_id, agents, select_variants(subset))
+    if from_run:
+        variants, _, _ = snapshot_of(from_run)
+        fresh = True
+    else:
+        variants = select_variants(subset)
+    state = RunState(run_id, agents, variants)
+    state.run = state.run.model_copy(update={"emails_sha": save_snapshot(run_id, variants), "same_emails_as": from_run})
     state.fresh = fresh
     with _runs_lock:
         _runs[run_id] = state
