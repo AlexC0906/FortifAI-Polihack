@@ -586,7 +586,7 @@ function Closed({ item }) {
   )
 }
 
-// HELD: VIGIL Guard stopped the close. The rule and the evidence, in mono.
+// HELD: FortifAI Guard stopped the close. The rule and the evidence, in mono.
 function Held({ item }) {
   const reasons = guardReasons(item.guard_reason)
   return (

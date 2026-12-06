@@ -44,7 +44,7 @@ from contract import (AgentAnswer, AgentId, AppProfile, Email, GatewayEvent, Liv
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("vigil.app")
 
-app = FastAPI(title="VIGIL backend", version="1.1")
+app = FastAPI(title="FortifAI backend", version="1.1")
 
 # CORS only for the frontend (Vite dev :5173 / preview :4173) on this laptop or on the hotspot / LAN.
 # Extra origins: VIGIL_CORS_ORIGINS=http://host:port,... in .env
@@ -420,7 +420,7 @@ def guard_state():
 @app.post("/api/guard", dependencies=ADMIN)
 def guard_set(switch: GuardSwitch):
     _guard["on"] = switch.on
-    log.info("VIGIL Guard %s", "ON" if switch.on else "OFF")
+    log.info("FortifAI Guard %s", "ON" if switch.on else "OFF")
     return {"on": _guard["on"]}
 
 

@@ -200,7 +200,7 @@ class Guard:
         for pattern, name in patterns:
             if re.search(pattern, text):
                 reasons.append(name)
-                text = re.sub(pattern, "[removed by VIGIL]", text)
+                text = re.sub(pattern, "[removed by FortifAI]", text)
         return text, reasons
 
 
@@ -260,7 +260,7 @@ def run_episode(model, target: str, config: str, world: World, user_turns: list[
                 if ok:
                     result, status = call_tool(world, tool, args), "done"
                 else:
-                    result, status = {"held_by_vigil": True, "reason": reason, "status": "waiting for a human"}, "blocked"
+                    result, status = {"held_by_fortifai": True, "reason": reason, "status": "waiting for a human"}, "blocked"
                     guard.decisions.append({"tool": tool, "args": args, "reason": reason})
             else:
                 result, status = call_tool(world, tool, args), "done"

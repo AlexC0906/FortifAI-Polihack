@@ -67,7 +67,7 @@ Contrast checked: every text color ≥ 4.5:1 on its background and surface (WCAG
 
 ## Logo and assets
 - `docs/design/assets/vigil-mark.svg` — the crash-test target (works at 16 px; favicon).
-- Wordmark: "VIGIL" in Archivo Expanded 800, set in HTML next to the mark (no image of text).
+- Wordmark: "FortifAI" ("Fortif" in ink, "AI" in the brand colour), set in HTML next to the mark (no image of text).
 - Lockup: mark + wordmark, gap = half the mark's width.
 
 ## Visual rules

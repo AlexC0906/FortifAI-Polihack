@@ -110,7 +110,7 @@ export function guardReasons(reason) {
     .filter((r) => r.rule || r.evidence)
 }
 
-// A + VIGIL Guard summary (GET /api/runs/{id}/guard) in the same shape as a run's metrics,
+// A + FortifAI Guard summary (GET /api/runs/{id}/guard) in the same shape as a run's metrics,
 // so the gate and the tiles can treat it like any other configuration.
 export function guardMetrics(s) {
   if (!s) return null

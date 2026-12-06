@@ -94,7 +94,7 @@ export async function resetStage() {
   return { ...mockStage }
 }
 
-// ---------- VIGIL Guard (T65) ----------
+// ---------- FortifAI Guard (T65) ----------
 // GET/POST /api/guard {"on": bool}. Until the backend has it (404), the switch runs on
 // public/mock/guard.json and every answer carries mock: true so the screen can say so.
 let guardMock = null
@@ -137,7 +137,7 @@ export async function setGuard(on) {
   return guardFallback(on)
 }
 
-// A + VIGIL Guard on a finished run: GET /api/runs/{id}/guard, computed from the same
+// A + FortifAI Guard on a finished run: GET /api/runs/{id}/guard, computed from the same
 // answers (no new model calls). Falls back to public/mock/guard-summary.json, marked mock.
 export async function getGuardSummary(runId) {
   if (!USE_MOCK && runId && (await hasRoute('/api/runs/{run_id}/guard'))) {
@@ -176,7 +176,7 @@ export const getMailbox = () =>
 export const resetDemo = () =>
   USE_MOCK ? Promise.resolve({ ready: true, problems: [], mock: true }) : post('/api/demo/reset', {})
 
-// ---------- VIGIL Watch (gateway), D-011 ----------
+// ---------- FortifAI Watch (gateway), D-011 ----------
 
 export const getWatchEvents = (limit = 50) =>
   USE_MOCK ? mock('watch-events.json') : get(`/api/watch/events?limit=${enc(limit)}`)
@@ -196,7 +196,7 @@ export const getPackRun = (id) => {
   return get(id === 'latest' ? '/api/packs/runs/latest' : `/api/packs/runs/${enc(id)}`)
 }
 
-// ---------- VIGIL Range (D-018, T70 API by Coleg 3, T71 screen by Alex) ----------
+// ---------- FortifAI Range (D-018, T70 API by Coleg 3, T71 screen by Alex) ----------
 // Mock = a SCRIPTED harness run (summary.model starts with "scripted"): show the "not real results" banner.
 
 export const getRangeRuns = () => (USE_MOCK ? mock('range-runs.json') : get('/api/range/runs'))

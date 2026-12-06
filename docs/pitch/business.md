@@ -1,4 +1,4 @@
-# Business — VIGIL (Polihack v20)
+# Business — FortifAI (Polihack v20)
 
 > Built 2026-12-05 from the research in `docs/research/evidence.md`. Every number points to an `E#` row there.
 > Prices are hypotheses until an interview says otherwise. Scope and trust model: D-007, D-008. Evidence IDs `V#` are in `docs/research/evidence.md`.
@@ -26,7 +26,7 @@
 
 **What the attacker controls in a reported email** (where the walls go):
 
-| Field | Attacker controls? | Read by real agents | VIGIL wall |
+| Field | Attacker controls? | Read by real agents | FortifAI wall |
 |---|---|---|---|
 | Display name, subject | fully | yes | split attack (piece 1) |
 | Visible body | fully | yes | no trick / persona hijack |
@@ -48,7 +48,7 @@
 | Customer worry (mentor) | Our answer |
 |---|---|
 | "We won't give you our logs." | We don't want them. We bring labelled synthetic cases. You give a **test endpoint** (staging copy of your agent) or a **test mailbox** in your real reporting flow. We only read verdicts for our own cases. |
-| "You become a new way in." | The runner can run **inside your network** (one container, signed offline test pack). No production access, no write rights, keys stay in your vault, rotated after the test. A breach of VIGIL leaks test cases, not your data. Third-party breaches doubled to 30% (V69); we are built not to be one. |
+| "You become a new way in." | The runner can run **inside your network** (one container, signed offline test pack). No production access, no write rights, keys stay in your vault, rotated after the test. A breach of FortifAI leaks test cases, not your data. Third-party breaches doubled to 30% (V69); we are built not to be one. |
 | "What do you do between tests?" | **Proactive canaries:** tagged synthetic emails go through the real flow on a schedule; you get an alert when one is auto-closed. Plus a re-test on every model or prompt change (release gate). |
 | "Can you test our other AI?" | Same engine for **customer chatbots**: conversation + expected behaviour (no promises the policy forbids, no other customer's data, no insults, escalate). Anchors: Libra "Lia" insulted a customer (V64); Air Canada paid for its bot's wrong promise (V65). |
 
@@ -64,14 +64,14 @@
 - "Independent crash-test lab": strong, familiar frame, supported (V19, V24).
 - "and for the humans who approve their verdicts": supported by V22, but we don't sell a human product. Keep it in the demo, not in the category.
 
-**Recommended:** "VIGIL is the independent crash test for AI security agents — run it before you let them close alerts on their own, and after every update."
+**Recommended:** "FortifAI is the independent crash test for AI security agents — run it before you let them close alerts on their own, and after every update."
 Sub-line for the slide: "Their 98% is graded against their own analysts on a normal day. We test the bad day."
 
 ### 3b. Positioning update after mentor feedback (D-011, 2026-12-05 18:00)
 - **Category stays "crash test", scope widens:** test + gate + watch for any LLM app or agent, starting from the OWASP Top 10 for LLM Applications 2025 (V89) and the OWASP Top 10 for Agentic Applications 2026 (V90).
 - **"The Xiaomi of AI security testing":** the most coverage for the least money and effort. One line to connect (`base_url`), three questions to get a custom test pack, works with any model, runs on the customer's machine, priced for a 5-person team.
 - **Debut market:** small product teams adding chatbots and agents to their apps without a security engineer (Cluj dev shops, Druid-style builders, V76), and MSSPs that must prove their AI triage is safe (§4c). Problem stat for the slide: IBM 2025 — 13% of organisations reported breaches of AI models or apps, 97% of those lacked AI access controls, and over three quarters of breached organisations did no adversarial testing on their models (V91).
-- **One-line pitch:** "Point your AI app at VIGIL, answer three questions, and in three minutes see which OWASP attacks get through — before and after every update."
+- **One-line pitch:** "Point your AI app at FortifAI, answer three questions, and in three minutes see which OWASP attacks get through — before and after every update."
 
 ## 4. Who pays (C) — ideal customer profiles
 
@@ -96,7 +96,7 @@ Sub-line for the slide: "Their 98% is graded against their own analysts on a nor
 
 **Tier A — design partners to approach this week (they build or run AI that decides, and sell it to smaller companies)**
 
-| Company | Why them (evidence) | What they would test with VIGIL | Way in |
+| Company | Why them (evidence) | What they would test with FortifAI | Way in |
 |---|---|---|---|
 | **Safetech Innovations** (Bucharest, BVB) | >500 clients, own SOC; uses in-house AI tools in service delivery; building **CYBER-IN-A-BOX, an AI security toolkit for SMEs** (V73) | its AI triage/toolkit before it ships to SMEs; a white-label "independently crash-tested" report for those SMEs | mentors, DefCamp, investor relations contact on BVB |
 | **Bitdefender** (MDR + GravityZone, RO) | CLAIRE agentic triage across customer environments (V17); AI Guardian for agent actions (V74); MDR for MSPs and small businesses | outside-in crash test of a triage flow; independent numbers next to AI Guardian | the Bitdefender mentor at PoliHack |
@@ -108,7 +108,7 @@ Sub-line for the slide: "Their 98% is graded against their own analysts on a nor
 | Company | Why | What they buy |
 |---|---|---|
 | RebelDot, Linnify, AscentCore, Tapptitude, X2 Labs (V72) | build AI products for clients | per-project pre-launch test + report at hand-over |
-| CUBE alliance (Cyber Global, Evozon, Atracore…) (V71) | sells data & AI plus cybersecurity & compliance | VIGIL inside their compliance offer |
+| CUBE alliance (Cyber Global, Evozon, Atracore…) (V71) | sells data & AI plus cybersecurity & compliance | FortifAI inside their compliance offer |
 | Synorix (Cluj, agent governance) (V71) | governs agents, does not crash-test them | partner: they govern, we test |
 
 **Tier C — large deployers (later, longer sales)**
@@ -261,7 +261,7 @@ Rules (AGENTS.md §7): pitch 5 min + 2 min Q&A; technical demo 5 min incl. Q&A; 
 
 **The landscape in one line:** AI security testing is being bought by the big platforms (Promptfoo → OpenAI, Lakera → Check Point, Protect AI → Palo Alto, SPLX → Zscaler; V80–V82, competitors table), while independents still raise big rounds (Mindgard, HiddenLayer, Noma; V83). Nobody we found sells a crash test with **SOC ground truth** for triage agents.
 
-| Category | Named players | What they do | Where they stop | VIGIL's difference |
+| Category | Named players | What they do | Where they stop | FortifAI's difference |
 |---|---|---|---|---|
 | Generic AI red teaming | Promptfoo (OpenAI), Check Point AI Red Teaming (Lakera), Prisma AIRS (Protect AI), Zscaler (SPLX), Mindgard, HiddenLayer, Giskard, Noma | attack any LLM app: injection, jailbreak, tool misuse, data leaks | no "is this email phishing?" ground truth; no miss / false-alarm / unsafe-auto-close metrics; mostly owned by platform or model vendors; Giskard covers chat agents only (V84) | labelled SOC cases + decision metrics + release gate; independent of any platform |
 | Runtime guards | Bitdefender AI Guardian (V74), Check Point AI Agent Security, Noma, HiddenLayer runtime | block bad actions while the agent runs | don't measure if the agent's *decisions* are right | complementary: we measure, they block |
@@ -310,7 +310,7 @@ Sum of the five rounds: **$462M in 13 months** for AI SOC agents and the securit
 
 ### 9b. Microsoft Foundry and the frameworks (D-011)
 
-| | Microsoft Foundry AI Red Teaming Agent | VIGIL |
+| | Microsoft Foundry AI Red Teaming Agent | FortifAI |
 |---|---|---|
 | Built on | PyRIT, Microsoft's open-source red-teaming toolkit, inside Foundry (V92) | our own packs + deterministic detectors |
 | Getting started | Azure subscription + Foundry project + Azure AI Evaluation SDK (V92) | change one `base_url`, answer 3 questions |
@@ -318,9 +318,9 @@ Sum of the five rounds: **$462M in 13 months** for AI SOC agents and the securit
 | Tests | content-safety and agent risk categories, attack strategies from PyRIT | OWASP LLM + Agentic ids, the customer's own "never" rules, SOC ground truth |
 | Production | scheduled continuous red-teaming runs (V92) | gateway sees every live request, flags, drift per version |
 
-**Say it this way:** "Foundry is excellent if you already live in Azure and have an AI platform team. VIGIL is for the team of five that shipped a chatbot last month and has nobody to test it." Never claim Foundry is bad or expensive without a source.
+**Say it this way:** "Foundry is excellent if you already live in Azure and have an AI platform team. FortifAI is for the team of five that shipped a chatbot last month and has nobody to test it." Never claim Foundry is bad or expensive without a source.
 
-**Frameworks are integrations, not rivals:** Microsoft Agent Framework has agent-run, function-calling and chat-client middleware that can inspect and modify inputs and outputs (V93), so a VIGIL middleware is a natural adapter. MLflow traces OpenAI calls with one `autolog()` line and is free and open source (V94), so VIGIL results can land in a team's existing MLflow. Both are roadmap items; tonight we show the gateway.
+**Frameworks are integrations, not rivals:** Microsoft Agent Framework has agent-run, function-calling and chat-client middleware that can inspect and modify inputs and outputs (V93), so a FortifAI middleware is a natural adapter. MLflow traces OpenAI calls with one `autolog()` line and is free and open source (V94), so FortifAI results can land in a team's existing MLflow. Both are roadmap items; tonight we show the gateway.
 
 ## 10. Roadmap (D-011)
 
@@ -347,7 +347,7 @@ Sum of the five rounds: **$462M in 13 months** for AI SOC agents and the securit
 | **T1 / Junior SOC analyst (gross/yr)** | ~102k–154k RON (**~€20k–31k** at 5 RON/€) | **€35,000–55,000** | RO net 5,000–7,500 RON/mo; EU excludes employer social taxes and shift premiums |
 | **T2 / Mid SOC analyst (gross/yr)** | ~164k–257k RON (**~€33k–51k** at 5 RON/€) | **€55,000–85,000** | RO net 8,000–12,500 RON/mo; Western EU hubs (DE/NL) sit higher (V151) |
 | **AI SOC analyst (last public list price, V142)** | — | ~$36,000/yr (~$9/investigation, cap 4,000) | Dropzone AI last public pricing |
-| **VIGIL crash test + gate (V115, V117–V118, §5)** | **$0.13** per 252-call run; Team €49/mo · SOC gate **€6k–18k/yr** | same | Agents run at $0.34–0.62 per 1,000 alerts; VIGIL gate is a fraction of one T1/T2 analyst |
+| **FortifAI crash test + gate (V115, V117–V118, §5)** | **$0.13** per 252-call run; Team €49/mo · SOC gate **€6k–18k/yr** | same | Agents run at $0.34–0.62 per 1,000 alerts; FortifAI gate is a fraction of one T1/T2 analyst |
 
 - **Why organisations cannot just "hire more humans":** the EU faced an estimated shortage of **299,000** cybersecurity pros in 2024 (**+9% YoY**, V152), with **81%** of surveyed companies calling hiring difficulty a key cyberattack risk (2024 Eurobarometer, V152) and ENISA mapping 12 ECSF profiles to NIS2 obligations (V154). Globally, ISC2 measured a **4.76M** workforce gap in 2024 (+19.1%) and found **25%** of organisations turning to AI and automation in 2025 to mitigate skills shortages (V153). In Romania, DNSC ended 2025 at **17.69% staffing** (188/1,063 posts) and flags incident-response talent scarcity as a top organizational risk (V154).
-- **Pitch line:** "Romania lost **285M lei** across **53,672** manipulated bank payments in 2025 (BNR data via Snoop, V148), while the EU is short **299,000** cyber pros (V152) and even one T1–T2 SOC analyst costs **€20k–51k/yr** gross in Romania or **€35k–85k/yr** in the EU (V150–V151). Teams deploy AI agents because they have to — VIGIL spends **$0.13** a run to stop those agents from auto-closing the next attack (V115)."
+- **Pitch line:** "Romania lost **285M lei** across **53,672** manipulated bank payments in 2025 (BNR data via Snoop, V148), while the EU is short **299,000** cyber pros (V152) and even one T1–T2 SOC analyst costs **€20k–51k/yr** gross in Romania or **€35k–85k/yr** in the EU (V150–V151). Teams deploy AI agents because they have to — FortifAI spends **$0.13** a run to stop those agents from auto-closing the next attack (V115)."

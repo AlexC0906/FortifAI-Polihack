@@ -29,7 +29,7 @@ Pentru detectoare, da, și de aceea pe slide punem doar cifra pe date nevăzute 
 Modelele și apelurile sunt reale (Gemini, Claude), verdictele, timpii și costul sunt măsurate. Datele sunt sintetice: firme fictive, domenii `.test`, nicio dată de la clienți. **Agentul nu ia nicio acțiune, doar dă un verdict, iar scorul e calculat în cod, nu de un AI.**
 
 ## 9. „Merge cu agentul / modelul nostru?”
-Da: o linie, `base_url` către gateway-ul VIGIL, pentru orice client compatibil OpenAI. Agenții noștri sunt pe LangChain și schimbă modelul din `.env`; am rulat Gemini, Claude și Kimi (D-015). **Rulează la voi, pe modelul vostru, fără să ne trimiteți date.**
+Da: o linie, `base_url` către gateway-ul FortifAI, pentru orice client compatibil OpenAI. Agenții noștri sunt pe LangChain și schimbă modelul din `.env`; am rulat Gemini, Claude și Kimi (D-015). **Rulează la voi, pe modelul vostru, fără să ne trimiteți date.**
 
 ## Întrebări grele de la juriu (runda 2)
 
