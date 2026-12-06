@@ -212,6 +212,40 @@ Why lower than the 9.2 in the team brief: that score assumed interviews done and
 
 **Verdict**: we lose the most points right now on **validation and market (no interviews, no price signal)**, and the biggest risk is the **live demo** (half the score).
 
+### 7b. Patrocle at feature freeze (2026-12-06 02:30, Coleg 3)
+
+Rules (AGENTS.md §7): pitch 5 min + 2 min Q&A; technical demo 5 min incl. Q&A; code on GitHub before the end of working time (Art. 6.8); slides `Cybersecurity_NumeEchipa` (Art. 6.9). Weights: demo 50%, pitch 25%, validation 12.5%, market 12.5%.
+
+| Criterion | Weight | Full marks means | What the jury sees now | Score now | Cost to raise | Points per hour |
+|---|---|---|---|---|---|---|
+| Demo | 50% | live, never breaks, one story | built and verified: live email OFF → ON in 3.4 s / 1.6 s, crash test V115, Guard V120, Watch, CISO report, offline plan B, phones simulated (40/40). **Zero timed rehearsals, real phones and second laptop untested, Range screen not built** | 8.0 | 3 rehearsals + T34 + T30 (~2 h, all) | highest |
+| Pitch | 25% | problem in 10 s, every criterion visibly ticked | story with 6 moments on Coleg 4's branch, Q&A 25 answers with V#; **deck not in main, slide 7 still on V113, story.md "The room" empty on main** | 7.5 | merge deck + slide 7 + rubric words on slides (~1 h) | high |
+| Validation | 12.5% | proof the problem is real + people who would use it | 135 sourced rows, own measurements V95–V133, 3 mentors gave feedback (Alex plan 01:00); **0 interviews logged in evidence.md, labels not checked by 2 humans** | 6.5 | log the 3 mentor talks as evidence rows (with permission) + 1 money question + T22 (~1 h) | high |
+| Market | 12.5% | who pays, how much, how many | ICPs, offer, V27 (Gartner 70%/15%), V134 market range, costs V117/V118; **no bottom-up SOM, no competitor prices, no price signal** | 6.5 | B1–B3 (Coleg 2) + 1 price question to a mentor (~1.5 h) | medium |
+| **Weighted** | | | | **7.5** | | **8.6 with the top 3 moves** |
+
+**Hidden criteria**
+- Theme "digital, AI and physical surface": digital (email, Watch) and AI (agents, Range) are strong; **physical is the weakest**: the printed QR for the phone game and the human who reports the email. Say it plainly in one sentence, with a printed QR on the table.
+- Security mentors reward measured numbers and admitted limits: keep "12% on unseen data" and "computed on the same run" on screen.
+- Easy to defend in Q&A: every number on a slide has a V#; Range numbers only after T68 (real models), never the scripted harness.
+
+**Disqualifiers (check before submission)**
+- [ ] Art. 6.8: the jury can open the code on GitHub. **The repo is private**: make it public or add the organisers before the deadline (Alex decides, T66 licence in the same step).
+- [ ] Art. 6.9: slides file named `Cybersecurity_<team name>` (current file `Cybersecurity_LowCortisol.pptx`) and exported to PDF.
+- [ ] Demo and pitch within time (5 + 2 min, 5 min demo incl. Q&A): timed in T35.
+- [ ] No keys, `.env`, real IPs or real names in slides, video or screenshots (T67); `scan_secrets.py` clean on main (2026-12-06 01:58).
+- [ ] Reused data credited: LLMail-Inject (MIT) in README (done), OWASP lists named.
+- [ ] Ask the organisers: code written before the event / AI-assisted code allowed? (one message, Coleg 4).
+
+**Top 3 moves (points per hour)**
+1. **Demo unbreakable (50%)**: 3 timed rehearsals on main with real phones on the hotspot and the email from a second laptop; backup video from rehearsal 2; Range enters the demo only if T68 + T71 are ready before rehearsal 2, otherwise one slide.
+2. **Validation in the jury's words (12.5%)**: turn the 3 mentor conversations into evidence rows (who, role, date, quote, permission) + ask one of them the money question; 2 humans confirm the labels (T22) and the Range scenarios (T72).
+3. **Pitch ticks every criterion (25%)**: deck merged into main with slide 7 on V115, a market slide (V27 + V134 + Coleg 2's SOM), the mentor slide, and the rubric words ("demo", "validation", "market") visible on slides; the jury can see the code (public repo).
+
+**Stop doing**: new detector rules, new Range features beyond T68/T71, more Q&A beyond the 25 answers, any new endpoint.
+
+**Verdict**: we lose the most points right now on **validation and market evidence the jury can see (no logged interviews, no bottom-up SOM, no price signal)**, and the biggest risk is still the **untested live demo (50%)**.
+
 ## 8. Psychology — 4 improvements for the demo and pitch
 
 | Principle | Source | Change | How to check |
