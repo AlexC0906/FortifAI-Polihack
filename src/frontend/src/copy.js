@@ -85,8 +85,8 @@ export const COPY = {
   app: {
     name: 'FortifAI',
     tagline: 'Crash tests for AI security analysts.',
-    mockBadge: 'MOCK DATA',
-    mockBadgeTitle: 'Numbers come from src/shared/mock, not from a real run.',
+    mockBadge: 'RECORDED DATA',
+    mockBadgeTitle: 'Offline copy: the official run run-20261205-235504-4575, Range run range-a and a recorded live inbox. No model is called; buttons do not start new runs.',
     liveSource: 'Live API',
     source: 'Data source',
     presenterLabel: 'Demo steps (keys 1–7, T switches theme)',
