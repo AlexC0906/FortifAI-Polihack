@@ -1,6 +1,6 @@
 # FortifAI — crash tests for AI security analysts
 
-*Formerly VIGIL (D-020): the code, env vars (`VIGIL_*`), headers and file names keep the old name.*
+*Formerly VIGIL (D-020). Everything you see says FortifAI; env vars (`VIGIL_*`), internal file names and canary tokens keep the old name, and the old `X-Vigil-*` headers are still accepted.
 
 **FortifAI finds out, before attackers do, where your AI triage agent closes a real attack on its own.** It crash-tests the agent as you configured it (prompt + model + tools) with labelled synthetic attacks, blocks the release if the agent closes an attack, and tells you what to fix (a hardened prompt, or a check before closing), measured on the same test. It needs no customer data and no access to your agent in production.
 
