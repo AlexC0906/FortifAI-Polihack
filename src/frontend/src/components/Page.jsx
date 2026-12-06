@@ -7,12 +7,12 @@ import { COPY } from '../copy.js'
 export function PageHeader({ title, lead, actions, tabs }) {
   return (
     <div className="mb-6">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 md:flex-nowrap">
+        <div className="min-w-0 flex-1">
           <h1 className="heading text-[34px] sm:text-[40px]">{title}</h1>
           {lead && <div className="mt-2 max-w-[70ch] text-[17px] leading-snug text-muted">{lead}</div>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
       </div>
       {tabs && <Tabs items={tabs} />}
     </div>

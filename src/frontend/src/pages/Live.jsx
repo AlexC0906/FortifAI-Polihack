@@ -273,7 +273,7 @@ function Tally({ items }) {
 }
 
 // D-023: the non-email attacks run live, one card each; "Show the replay" opens the Range replay viewer.
-function OtherRequests({ state }) {
+export function OtherRequests({ state }) {
   const O = COPY.other
   const [open, setOpen] = useState(null) // row
   const summary = useApi(() => (open ? getRangeSummary('range-live') : Promise.resolve(null)), [open])
