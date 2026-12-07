@@ -71,6 +71,8 @@ def rate_limit_for(path: str, host: str) -> tuple[str, int] | None:
         if host in LOCAL_HOSTS:
             return "v1-local", _env_int("VIGIL_RATE_V1_LOCAL", 600)
         return "v1", _env_int("VIGIL_RATE_V1", 60)
+    if path.startswith("/c/"):                       # FortifAI Connect proxy (customer apps)
+        return "connect", _env_int("VIGIL_RATE_CONNECT", 600)
     return None
 
 

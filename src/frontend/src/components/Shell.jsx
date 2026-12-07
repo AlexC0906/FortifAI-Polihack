@@ -30,7 +30,7 @@ function crumbsOf(pathname) {
     return [{ label: COPY.nav.test }]
   }
   if (section === 'monitor') return [{ label: sub === 'inbox' ? COPY.nav.inbox : COPY.nav.monitor }]
-  if (section === 'connect') return [{ label: COPY.nav.more }, { label: COPY.nav.connect }]
+  if (section === 'connect') return [{ label: COPY.nav.more }, { label: sub === 'apps' ? COPY.apps.title : COPY.nav.connect }]
   if (section === 'report') return [{ label: COPY.nav.report }, { label: decodeURIComponent(sub ?? ''), mono: true }]
   return []
 }
@@ -101,7 +101,7 @@ function MoreMenu({ onNavigate }) {
         <ul className="mt-1 flex flex-col gap-1">
           {MORE.map((m) => {
             const Icon = ICONS[m.icon]
-            const active = pathname.startsWith(m.to)
+            const active = pathname === m.to || pathname.startsWith(`${m.to}/`) && !MORE.some((o) => o.to !== m.to && pathname.startsWith(o.to) && o.to.length > m.to.length)
             return (
               <li key={m.to}>
                 <Link

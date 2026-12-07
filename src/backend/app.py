@@ -111,6 +111,15 @@ def require_admin(request: Request) -> None:
 
 ADMIN = [Depends(require_admin)]
 
+# ---------- FortifAI Connect (D-027): one env var per customer app, crash test on its own config ----------
+# /c/<org-key>/<app>/v1/* is authenticated by the org key (the customer's apps are not on this laptop);
+# /api/connect/* manages it and is admin only.
+
+import connect  # noqa: E402
+
+app.include_router(connect.proxy_router)
+app.include_router(connect.admin_router, dependencies=ADMIN)
+
 
 # ---------- health ----------
 

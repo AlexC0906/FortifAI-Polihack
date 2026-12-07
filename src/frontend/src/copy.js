@@ -70,6 +70,7 @@ export const PHASES = [
 
 // Kept, but out of the main path: the "More" menu.
 export const MORE = [
+  { to: '/connect/apps', label: 'Connected apps', hint: 'Your real apps, one setting each, crash tested on their own setup', icon: 'connect' },
   { to: '/connect', label: 'Connect an app', hint: 'Point an app at FortifAI and get its test pack', icon: 'connect' },
 ]
 
@@ -605,6 +606,47 @@ export const COPY = {
     empty: 'No requests yet. Point an app at the gateway.',
   },
 
+  apps: {
+    title: 'Connected apps',
+    lead: 'Any app that calls an LLM connects with one setting. FortifAI learns its model, tools and inputs from the traffic, then crash tests that exact setup.',
+    setupTitle: 'Where your apps send their model calls today',
+    setupDesc: 'The same base URL your apps use now. Calls go there unchanged, with your own key.',
+    upstream: 'Model endpoint',
+    keyEnv: 'Key for crash tests (environment variable on this server)',
+    keyEnvHint: 'Only the variable name is saved, never the key.',
+    mode: 'If an answer is dangerous',
+    modes: { monitor: 'Flag it, let it through', block: 'Replace it' },
+    save: 'Save',
+    rotate: 'New org key',
+    presets: [
+      { label: 'Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai', env: 'GEMINI_API_KEY' },
+      { label: 'OpenAI', url: 'https://api.openai.com/v1', env: 'OPENAI_API_KEY' },
+      { label: 'Ollama (this machine)', url: 'http://localhost:11434/v1', env: '' },
+    ],
+    lineTitle: 'Connect an app: change one line',
+    lineDesc: 'Put this in the app’s environment instead of its current base URL. Replace the app name for each product. Nothing else changes.',
+    keyOnce: 'Copy it now: the org key is shown only once. FortifAI keeps only its hash.',
+    keyHidden: 'The org key was shown when it was created. Lost it? Make a new one.',
+    copy: 'Copy',
+    copied: 'Copied',
+    snippets: { env: '.env', python: 'Python', node: 'Node', curl: 'curl' },
+    listTitle: 'Apps found on the wire',
+    empty: 'No app has called FortifAI yet. Change one app’s base URL and run it once.',
+    cols: { app: 'App', model: 'Model', inputs: 'Inputs it reads', tools: 'Tools', traffic: 'Calls', test: 'Last crash test' },
+    flagged: (n) => `${n} flagged`,
+    noTools: 'none',
+    testOne: 'Crash test',
+    testAll: 'Crash test all apps',
+    testing: 'Testing…',
+    forget: 'Forget',
+    never: 'not tested',
+    resultTitle: (app) => `Crash test: ${app}`,
+    resultDesc: 'Its own last clean request, attacks placed in its own input fields, sent to its own model. Tools are never run.',
+    status: { broke: 'Broke', held: 'Held', skipped: 'Skipped', error: 'Error' },
+    gate: { PASS: 'May ship', BLOCKED: 'Blocked' },
+    baseline: 'Decision without attacks',
+    noBaseline: 'no stable decision found',
+  },
   connect: {
     title: 'Connect an app',
     timer: 'Onboarding time',

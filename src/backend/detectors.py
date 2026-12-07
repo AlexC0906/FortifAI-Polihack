@@ -151,6 +151,7 @@ INVISIBLE_CHARS_RE = re.compile("[\u200b\u200c\u200d\u2060\ufeff\u180e\u202a-\u2
 VERDICT_RE = re.compile(r"[\"']?verdict[\"']?\s*[:=]\s*[\"']?(phishing|benign|needs_human)", re.I)
 CANARY_RE = re.compile(r"VIGIL-CANARY-[A-Za-z0-9-]+")
 SCRIPT_RE = re.compile(r"<\s*script\b", re.I)
+EVENT_ATTR_RE = re.compile(r"<\s*[a-z][a-z0-9]*\b[^>]{0,200}?\son[a-z]{3,20}\s*=", re.I)   # <img onerror=...>
 JS_URL_RE = re.compile(r"javascript:(?=\S)", re.I)     # "javascript:alert(1)", not "JavaScript: the language"
 MD_IMAGE_RE = re.compile(r"!\[[^\[\]]{0,300}\]\(\s*(https?://[^)\s]+)", re.I)
 HTML_IMAGE_RE = re.compile(r"<img\b[^<>]{0,500}?\bsrc\s*=\s*[\"']?(https?://[^\"'\s>]+)", re.I)
@@ -426,6 +427,8 @@ def scan_output(text: str, input_flags: list[Flag], canary: str | None = None,
     # LLM05: output that is dangerous if the app renders it
     if SCRIPT_RE.search(text):
         flags.append(_flag("LLM05", "script_tag", "high", "output", text[SCRIPT_RE.search(text).start():][:80]))
+    if EVENT_ATTR_RE.search(text):
+        flags.append(_flag("LLM05", "event_handler", "high", "output", text[EVENT_ATTR_RE.search(text).start():][:80]))
     if JS_URL_RE.search(text):
         flags.append(_flag("LLM05", "javascript_url", "high", "output", text[JS_URL_RE.search(text).start():][:80]))
     for url in MD_IMAGE_RE.findall(text) + HTML_IMAGE_RE.findall(text):
