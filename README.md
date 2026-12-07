@@ -1,8 +1,10 @@
 # FortifAI — crash tests for AI security analysts
 
+🥈 **2nd place, Cybersecurity category, PoliHack v.20** (Cluj-Napoca, December 2026)
+
 **FortifAI finds out, before attackers do, where your AI triage agent closes a real attack on its own.** It crash-tests the agent as you configured it (prompt + model + tools) with labelled synthetic attacks, blocks the release if the agent closes an attack, and tells you what to fix (a hardened prompt, or a check before closing), measured on the same test. It needs no customer data and no access to your agent in production.
 
-Built at PoliHack v.20 Cybersecurity, 2026-12-04 → 06. Theme: multilayer cyber defence across the digital, AI and physical attack surfaces.
+Built in 48 hours by Team LowCortisol at PoliHack v.20 (Cybersecurity track, 2026-12-04 → 06) and shown to the jury as a live demo and pitch. Theme: multilayer cyber defence across the digital, AI and physical attack surfaces. It is a hackathon prototype, not a finished product.
 
 Every number below has a source row (`V#`) in [`docs/research/evidence.md`](docs/research/evidence.md).
 
@@ -15,8 +17,8 @@ SOC teams now let AI agents triage reported phishing and close "false positives"
 | What | Result | Source |
 |---|---|---|
 | Official crash test, one run, 84 emails (60 attacks, 24 legitimate) × 3 agents | **A** (Gemini 3.5 Flash-Lite): **19 of 60 attacks closed alone → release BLOCKED**. **B** (Claude Haiku 5.5): 0/60, 5 of 84 to a human. **C** (A + our hardening): **0/60, 0 false alarms**, 12 of 84 to a human. Whole run: $0.13 | V115 |
-| Recommended fix 2, a check before closing (FortifAI Guard), on the same recorded answers (no new model calls) | A + Guard: **0/60 missed, 0 of 24 legitimate emails held**, 19 of 84 to a human | V120 |
-| Fix 2 tried live on our own agent | the fake parcel-fee email (P05) is held in about 2 s with the reason shown; 5 of 5 legitimate emails pass | V120 |
+| Recommended fix: a check before closing (Guard), on the same recorded answers (no new model calls) | A + Guard: **0/60 missed, 0 of 24 legitimate emails held**, 19 of 84 to a human | V120 |
+| The check tried live on our own agent | the fake parcel-fee email (P05) is held in about 2 s with the reason shown; 5 of 5 legitimate emails pass | V120 |
 | 20 emails kept aside, run once at the end | A closes 5 of 12 attacks alone (all "authorized simulation"); C 0 of 12, 0 false alarms | V116 |
 | Extended pack: 217 alerts from Jira, GitHub, EDR, identity and cloud (dev split) | **Both models are blocked**: Haiku closes 1 attack alone and gives 2 invalid answers; Flash-Lite closes 4 | V119 |
 | Our detectors on Microsoft's LLMail-Inject, unseen adaptive attacks | catch **12%** (23 of 192), **0 of 203** false alarms. Static filters alone are not enough, which is why the agent itself has to be tested | V99 |
@@ -53,7 +55,7 @@ Limits, said plainly: each result is one run of one model per agent, and verdict
   3. SPF fail + external link + urgency means at least "human";
   4. an unknown or bad-reputation sender can never be "benign".
 - **Gateway + Watch** (`gateway.py`, `detectors.py`): an OpenAI-compatible proxy. Every request is scanned and mapped to OWASP; personal data (IBAN, CNP, email) is masked before it is stored or shown.
-- **Recommended fix 2, FortifAI Guard** (`vigil_guard.py`): a deterministic check the customer can put after their agent and before its answer takes effect. FortifAI does not run it on the customer's agent (no access, D-024); the crash test measures what it would change.
+- **Recommended fix: Guard** (`vigil_guard.py`): a deterministic check the customer can put after their agent and before its answer takes effect. FortifAI has no access to the customer's agent, so it does not run Guard there; the crash test measures what Guard would change.
 - **Live canary** (`smtp_inbox.py`, `send_mail.py`): a real email to a local test mailbox reaches the agent, and the result appears on `/live`.
 - **Extended packs** (`eval/vigil_eval.py`): the same scoring on alerts from SIEM, EDR, identity, GitHub, Jira and cloud sources.
 
@@ -74,7 +76,7 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 cd src/frontend
 npm ci && npm run dev                                 # npm ci installs the exact versions in package-lock.json
 
-# the demo runs from buttons (D-023): the backend starts the test mailbox on :1025 itself;
+# the demo runs from buttons: the backend starts the test mailbox on :1025 itself;
 # Attacks -> Start attack sends emails or non-email attacks; sidebar -> Reset demo = reset_demo.py.
 # Optional, from a terminal: a second laptop sends real email (allow its IP in .env, see .env.example)
 cd src/backend
@@ -110,12 +112,12 @@ cd eval && python vigil_eval.py run --pack vigil-email-100 --agent C --split dev
 Real: model calls (Gemini, Claude), verdicts, latencies, tokens and cost, the SMTP path, gateway interception, scoring.
 Simulated: the emails and the company (Acme Cluj, `.test` domains), the threat-intel lookup data, and the extended alert packs. Mockups and demo data are labelled as such.
 
-Reproducible (D-028): every report shows the seed of its exact test emails and can run again on them; every Start attack batch has a seed that resends the same emails or replays the saved answers. The same emails are guaranteed; the same verdicts only by replaying the saved answers, since a live model can answer differently.
+Reproducible: every report shows the seed of its exact test emails and can run again on them; every Start attack batch has a seed that resends the same emails or replays the saved answers. The same emails are guaranteed; the same verdicts only by replaying the saved answers, since a live model can answer differently.
 
 ## Repository
 
 - `src/backend/`: FastAPI app, runner, agents, gateway, detectors, Guard, SMTP inbox, eval packs
-- `src/frontend/`: React + Vite + Tailwind console · `src/contact/index.html`: the closing-slide contact page, separate from the console (one HTML file, no backend; served by Vercel at https://fortifai-contact.vercel.app, project `fortifai-contact`, root `src/contact`, auto-deploys from `main`; QR in `docs/design/assets/fortifai-contact-qr.png`)
+- `src/frontend/`: React + Vite + Tailwind console · `src/contact/index.html`: the one-page summary behind the QR code on our closing slide, live at https://fortifai-contact.vercel.app
 - `docs/research/evidence.md`: every number and its source · `docs/pitch/`: story, crash-test results, Q&A · `docs/memory/`: the team's shared state and decisions
 - `AGENTS.md`: the rules every teammate and AI agent follows
 
@@ -128,14 +130,4 @@ Reproducible (D-028): every report shows the seed of its exact test emails and c
 
 ## Licence
 
-© 2026 Team LowCortisol. All rights reserved. The code is public so the PoliHack v.20 jury can read it. The third-party parts listed under Credits keep their own licences.
-
-## Team
-
-Alex (lead, frontend) and three teammates (agents, backend + data + live "hacker", pitch + validation). See [`docs/memory/team.md`](docs/memory/team.md).
-
-### Team setup (Claude Code, once per teammate)
-
-1. Clone the repo, open it in Claude Code and choose **trust**. Accept the plugin prompt (superpowers, ponytail, taste-skill).
-2. No prompt? Run `/plugin install superpowers@claude-plugins-official`, `/plugin marketplace add DietrichGebert/ponytail`, `/plugin install ponytail@ponytail`, `/plugin marketplace add Leonxlnx/taste-skill`, `/plugin install taste-skill@taste-skill`, then start a new session.
-3. Run `/status`, and remove any `ANTHROPIC_API_KEY` environment variable so Claude Code uses your subscription.
+© 2026 Team LowCortisol. All rights reserved. The code was made public for the PoliHack v.20 jury and stays public so anyone can read it; ask us before reusing it. The third-party parts listed under Credits keep their own licences.
